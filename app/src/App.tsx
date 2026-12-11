@@ -269,13 +269,13 @@ export default function App() {
             </h1>
 
             <section className="card">
-              <button className="big-button" onClick={startLesson}>
+              <button className="big-button" disabled={!content} onClick={startLesson}>
                 New Lesson
                 {lessonsRemaining != null && homeLevel
                   ? ` (${lessonsRemaining} left in ${homeLevel.toUpperCase()})`
                   : ''}
               </button>
-              <button className="big-button" onClick={() => push({ name: 'review' })}>
+              <button className="big-button" disabled={!content} onClick={() => push({ name: 'review' })}>
                 Review{dueCount != null && dueCount > 0 ? ` (${dueCount} due)` : ''}
               </button>
             </section>

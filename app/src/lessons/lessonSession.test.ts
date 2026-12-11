@@ -54,6 +54,20 @@ describe('buildQuestion', () => {
     expect(q.optionIds).not.toContain('word:2') // exact duplicate gloss 'Japan'
   })
 
+  it('honours an externally supplied (manual) pair set over content pairs', () => {
+    const content = fixtureContent() // no pairs in content
+    const manual = new Set([['word:1', 'word:5'].sort().join('|')])
+    for (const rng of [() => 0, () => 0.99, Math.random]) {
+      const q = buildQuestion(content, { type: 'word', id: 'word:1' }, {
+        preferredIds: new Set(words.map((w) => w.id)),
+        confusions: new Map(),
+        confusablePairs: manual,
+        rng,
+      })
+      expect(q.optionIds).not.toContain('word:5')
+    }
+  })
+
   it('never offers a curated confusable pair, even with confusion weight', () => {
     const content = fixtureContent([['word:1', 'word:5']])
     const confusions = new Map([['word:1|word:5', 9]])
