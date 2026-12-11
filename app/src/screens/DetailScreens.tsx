@@ -23,7 +23,7 @@ export function KanjiDetail({ content, char, cardsById, onOpenWord }: KanjiProps
 
   return (
     <div className="detail-screen">
-      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char, 120, 24) }}>
+      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char, 150, 24) }}>
         {k.char}
       </div>
       <p className="center muted">
@@ -84,7 +84,7 @@ export function WordDetail({ content, wordId, cardsById, onOpenKanji }: WordProp
 
   return (
     <div className="detail-screen">
-      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 120, 24) }}>
+      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 150, 24) }}>
         {w.written}
       </div>
       <p className="center word-reading-big">{w.reading}</p>

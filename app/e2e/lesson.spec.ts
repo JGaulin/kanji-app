@@ -49,7 +49,7 @@ test('prompt sizing: glyphs grow when the viewport gets taller', async ({ page }
   await expect(prompt).toBeVisible() // 4th teach item is 行う (text includes furigana)
   const fontSize = () => prompt.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
   const small = await fontSize()
-  expect(small).toBeGreaterThanOrEqual(90) // stage has room at SE size; not squeezed tiny
+  expect(small).toBeGreaterThanOrEqual(110) // glyph block fills its stage at SE size; not squeezed tiny
   await page.setViewportSize({ width: 430, height: 932 })
   await expect.poll(fontSize).toBeGreaterThan(small + 8)
 })
