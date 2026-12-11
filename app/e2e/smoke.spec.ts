@@ -4,7 +4,7 @@ test('app loads and shows the home screen', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('h1')).toContainText('漢字')
   // first launch seeds all 390 N5 items as known
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
 })
 
 test('importing a backup restores progress', async ({ page }) => {
@@ -28,5 +28,6 @@ test('importing a backup restores progress', async ({ page }) => {
     buffer: Buffer.from(JSON.stringify(backup)),
   })
   await expect(page.getByTestId('message')).toHaveText('Backup imported.')
-  await expect(page.getByTestId('card-count')).toHaveText('1')
+  // the imported card has no FSRS progress, so it counts as neither known nor learning
+  await expect(page.getByTestId('words-known')).toHaveText('0')
 })

@@ -1,4 +1,4 @@
-"""Generate iOS launch (splash) images: white 字 on deep green.
+"""Generate iOS launch (splash) images: white handwritten 字 on dark green.
 Requires Pillow (`pip install pillow`). Run: python3 scripts/make-splash.py"""
 import glob
 import os
@@ -7,8 +7,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
 os.makedirs(OUT, exist_ok=True)
+FONTS = os.path.join(os.path.dirname(__file__), 'fonts')
 
-GREEN = (15, 94, 55)
+GREEN = (8, 76, 44)
 YELLOW = (240, 190, 40)
 
 # (css width, css height, scale) -> pixel sizes for common iPhones (portrait)
@@ -19,7 +20,10 @@ SIZES = [
 ]
 
 
-def find_marufont(size):
+def find_glyph_font(size):
+    local = os.path.join(FONTS, 'Yomogi-Regular.ttf')
+    if os.path.exists(local):
+        return ImageFont.truetype(local, size)
     candidates = glob.glob('/System/Library/Fonts/*ProN*.ttc') + glob.glob(
         '/System/Library/Fonts/*丸ゴ*W4.ttc')
     for path in candidates:
@@ -30,7 +34,7 @@ def find_marufont(size):
                 break
             if 'Maru' in font.getname()[0]:
                 return font
-    raise RuntimeError('Hiragino Maru Gothic font not found on this Mac')
+    raise RuntimeError('No glyph font found (scripts/fonts/Yomogi-Regular.ttf or macOS Maru Gothic)')
 
 
 def splash(path, w, h, dev):
@@ -38,7 +42,7 @@ def splash(path, w, h, dev):
     d = ImageDraw.Draw(img)
     if dev:
         d.rectangle([0, int(h * 0.92), w, h], fill=YELLOW)
-    font = find_marufont(int(w * 0.42))
+    font = find_glyph_font(int(w * 0.55))
     d.text((w / 2, h * 0.45), '字', font=font, fill=(255, 255, 255), anchor='mm')
     img.save(path)
 

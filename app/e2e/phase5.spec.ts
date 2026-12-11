@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('detail suspend flows through the suspended list', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: 'Browse' }).click()
   await page.getByTestId('level-n5').click()
   await page.getByTestId('kanji-grid').getByRole('button', { name: '日' }).click()
@@ -18,11 +18,11 @@ test('detail suspend flows through the suspended list', async ({ page }) => {
   await expect(page.getByText('Nothing suspended.')).toBeVisible()
 })
 
-test('pair exclusion: manual pair added and removed (1488 built-in seeded)', async ({ page }) => {
+test('pair exclusion: manual pair added and removed (1597 built-in seeded)', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1488')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1597')
   await page.getByRole('button', { name: 'Home' }).click()
 
   await page.getByRole('button', { name: 'Browse' }).click()
@@ -36,12 +36,12 @@ test('pair exclusion: manual pair added and removed (1488 built-in seeded)', asy
 
   await page.getByRole('button', { name: 'Home' }).click()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1489')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1598')
   await page.getByRole('button', { name: /Excluded pairs/ }).click()
   const row = page.locator('.manage-row').filter({ hasText: '日本' })
   await row.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('button', { name: '← Back' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1488')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1597')
 })
 
 test('leech sweep: imported card at 5 lapses is flagged and auto-suspended', async ({ page }) => {
@@ -131,7 +131,7 @@ test('review: Suspend after a wrong pick removes the card from the session', asy
 
 test('quiz: Suspend button appears after a wrong pick and skips the item', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Auto-advance' }).click() // manual mode
   await page.getByRole('button', { name: 'Home' }).click()

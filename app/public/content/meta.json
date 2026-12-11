@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T08:01:11.516222+00:00",
+ "generatedAt": "2026-12-11T08:07:21.643432+00:00",
  "sources": {
   "openjlpt": "https://github.com/evanclan/OpenJLPT (CC BY-SA 4.0)",
   "jmdict": "JMdict_e (EDRDG, CC BY-SA)",
@@ -46,7 +46,7 @@
   "kanji": 2542,
   "words": 7811,
   "unlistedKanji": 159,
-  "confusablePairs": 1488
+  "confusablePairs": 1597
  },
  "stats": {
   "jmdict_matched": 7800,

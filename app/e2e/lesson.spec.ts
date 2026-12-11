@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 }) // iPhone SE size
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
 
   await page.getByRole('button', { name: /New Lesson/ }).click()
   await expect(page.getByTestId('lesson-teach')).toBeVisible()
@@ -36,13 +36,22 @@ test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', a
 
   await expect(page.getByTestId('lesson-done')).toBeVisible({ timeout: 5000 })
   await page.getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByTestId('card-count')).toHaveText('394')
+  // 390 seeded + 4 lesson items now counted across known/learning stats
+  await expect.poll(() =>
+    page.evaluate(() => {
+      const num = (id: string) => {
+        const line = document.querySelector(`[data-testid="${id}"]`)?.parentElement?.textContent ?? ''
+        return (line.match(/\d+/g) ?? []).reduce((a, b) => a + parseInt(b, 10), 0)
+      }
+      return num('kanji-known') + num('words-known')
+    }),
+  ).toBe(394)
 })
 
 test('prompt sizing: glyphs grow when the viewport gets taller', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 }) // iPhone SE
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: /New Lesson/ }).click()
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
   const prompt = page.locator('.prompt-stage .detail-word')

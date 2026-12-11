@@ -20,6 +20,7 @@ import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/set
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, speakJa } from './lib/speech'
+import { summarizeCards, type ProgressStats } from './lib/stats'
 import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
@@ -40,7 +41,9 @@ export default function App() {
   const [stack, setStack] = useState<Screen[]>([{ name: 'home' }])
   const [content, setContent] = useState<Content | null>(null)
   const [contentError, setContentError] = useState('')
-  const [cardCount, setCardCount] = useState<number | null>(null)
+  const [stats, setStats] = useState<ProgressStats>({
+    kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0,
+  })
   const [dueCount, setDueCount] = useState<number | null>(null)
   const [introducedIds, setIntroducedIds] = useState<ReadonlySet<string>>(new Set())
   const [suspendedIds, setSuspendedIds] = useState<ReadonlySet<string>>(new Set())
@@ -51,7 +54,11 @@ export default function App() {
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
   const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
   const [definitionEdits, setDefinitionEdits] = useState<Map<string, string[]>>(new Map())
-  const combinedPairs = new Set<string>([...(content?.confusablePairs ?? []), ...dbPairKeys])
+  // Once seeded, the DB pair list is authoritative (removals stick);
+  // before seeding, fall back to content pairs.
+  const combinedPairs = settings.pairsSeeded
+    ? dbPairKeys
+    : new Set<string>([...(content?.confusablePairs ?? []), ...dbPairKeys])
   const [message, setMessage] = useState('')
   const [tick, setTick] = useState(0)
   const refresh = () => setTick((t) => t + 1)
@@ -73,8 +80,8 @@ export default function App() {
   }, [content])
 
   const loadCounts = () => {
-    db.cards.count().then(setCardCount)
     db.cards.toArray().then((cards) => {
+      setStats(summarizeCards(cards))
       // Introduced = has FSRS progress (placeholder suspended cards don't count)
       setIntroducedIds(new Set(cards.filter((c) => c.fsrs != null || c.learnedAt > 0).map((c) => c.id)))
       setCardsById(new Map(cards.map((c) => [c.id, c])))
@@ -84,22 +91,30 @@ export default function App() {
     db.excludedPairs.toArray().then((rows) => setDbPairKeys(new Set(rows.map((r) => r.id))))
   }
 
-  // Seed built-in confusable pairs into the DB on first run (removable in-app after that)
+  // Seed built-in confusable pairs into the DB (removable in-app after that);
+  // re-seed missing pairs when the shipped content set grows (new pairs only —
+  // the seeded version is the content pair count at last seeding).
   useEffect(() => {
     if (!content || content.confusablePairs.size === 0) return
     ;(async () => {
-      const flag = await db.settings.get('seededPairs')
-      if (flag?.value === true) return
+      const versionRow = await db.settings.get('seededPairsVersion')
+      const version = typeof versionRow?.value === 'number' ? versionRow.value : 0
+      if (version >= content.confusablePairs.size) return
+      const existing = new Set((await db.excludedPairs.toArray()).map((r) => r.id))
       const t = now()
-      const rows = [...content.confusablePairs].map((key) => {
-        const [aId, bId] = key.split('|')
-        return { id: key, aId, bId, source: 'builtin' as const, createdAt: t }
-      })
+      const missing = [...content.confusablePairs]
+        .filter((key) => !existing.has(key))
+        .map((key) => {
+          const [aId, bId] = key.split('|')
+          return { id: key, aId, bId, source: 'builtin' as const, createdAt: t }
+        })
       await db.transaction('rw', db.excludedPairs, db.settings, async () => {
-        await db.excludedPairs.bulkPut(rows)
+        if (missing.length > 0) await db.excludedPairs.bulkPut(missing)
         await db.settings.put({ key: 'seededPairs', value: true })
+        await db.settings.put({ key: 'seededPairsVersion', value: content.confusablePairs.size })
       })
-      setDbPairKeys((prev) => new Set([...prev, ...rows.map((r) => r.id)]))
+      setDbPairKeys((prev) => new Set([...prev, ...missing.map((r) => r.id)]))
+      setSettings((s) => ({ ...s, pairsSeeded: true }))
     })()
   }, [content])
 
@@ -388,7 +403,10 @@ export default function App() {
 
             <section className="card">
               <div>
-                Cards in progress: <b data-testid="card-count">{cardCount ?? '…'}</b>
+                Kanji known: <b data-testid="kanji-known">{stats.kanjiKnown}</b> ({stats.kanjiLearning} learning)
+              </div>
+              <div>
+                Words known: <b data-testid="words-known">{stats.wordsKnown}</b> ({stats.wordsLearning} learning)
               </div>
               <div className="muted">Today: {new Date(now()).toDateString()}</div>
             </section>

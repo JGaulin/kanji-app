@@ -1,5 +1,6 @@
-"""Generate app icons: white 字 (Hiragino Maru Gothic) on deep green.
-Requires Pillow (`pip install pillow`). Run: python3 scripts/make-icons.py
+"""Generate app icons: white handwritten 字 (Yomogi, OFL — see scripts/fonts/)
+on dark green. Requires Pillow (`pip install pillow`).
+Run: python3 scripts/make-icons.py
 DEV variant adds a yellow band at the bottom (as before)."""
 import glob
 import os
@@ -8,12 +9,17 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
 os.makedirs(OUT, exist_ok=True)
+FONTS = os.path.join(os.path.dirname(__file__), 'fonts')
 
-GREEN = (15, 94, 55)  # matches the darkest step of the known-status gradient
+GREEN = (8, 76, 44)  # darker than the gradient's darkest step, per user request
 YELLOW = (240, 190, 40)
 
 
-def find_marufont(size):
+def find_glyph_font(size):
+    local = os.path.join(FONTS, 'Yomogi-Regular.ttf')
+    if os.path.exists(local):
+        return ImageFont.truetype(local, size)
+    # Fallback: Hiragino Maru Gothic (rounded) shipped with macOS.
     candidates = glob.glob('/System/Library/Fonts/*ProN*.ttc') + glob.glob(
         '/System/Library/Fonts/*丸ゴ*W4.ttc')
     for path in candidates:
@@ -24,7 +30,7 @@ def find_marufont(size):
                 break
             if 'Maru' in font.getname()[0]:
                 return font
-    raise RuntimeError('Hiragino Maru Gothic font not found on this Mac')
+    raise RuntimeError('No glyph font found (scripts/fonts/Yomogi-Regular.ttf or macOS Maru Gothic)')
 
 
 def icon(path, n, dev):
@@ -32,7 +38,7 @@ def icon(path, n, dev):
     d = ImageDraw.Draw(img)
     if dev:
         d.rectangle([0, int(n * 0.88), n, n], fill=YELLOW)
-    font = find_marufont(int(n * 0.72))
+    font = find_glyph_font(int(n * 0.85))
     d.text((n / 2, n / 2), '字', font=font, fill=(255, 255, 255), anchor='mm')
     img.save(path)
 

@@ -19,7 +19,7 @@ describe('loadSettings', () => {
     expect(s).toEqual({
       furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50,
       leechThreshold: 5, leechAutoSuspend: true, autoBackup: true,
-      autoBackupHours: 24, lastExportAt: null,
+      autoBackupHours: 24, lastExportAt: null, pairsSeeded: false,
     })
   })
   it('reads persisted values', async () => {

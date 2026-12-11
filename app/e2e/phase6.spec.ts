@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('definition editing: save custom wording, then reset to dictionary', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: 'Browse' }).click()
   await page.getByTestId('browse-search').fill('日本')
   await page.getByRole('button', { name: 'Words' }).click()
@@ -21,7 +21,7 @@ test('definition editing: save custom wording, then reset to dictionary', async 
 
 test('auto-backup: no download at lesson start; downloads on completion', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
 
   const earlyDownload = page.waitForEvent('download', { timeout: 1500 }).catch(() => null)
   await page.getByRole('button', { name: /New Lesson/ }).click()

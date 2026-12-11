@@ -17,6 +17,8 @@ export interface AppSettings {
   autoBackupHours: number
   /** Timestamp (app clock) of the last successful export, or null if never. */
   lastExportAt: number | null
+  /** Whether built-in confusable pairs have been seeded into the DB (internal). */
+  pairsSeeded: boolean
 }
 
 export const AUTO_BACKUP_HOURS_MAX = 168
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoBackup: true,
   autoBackupHours: 24,
   lastExportAt: null,
+  pairsSeeded: false,
 }
 
 export function clampLeechThreshold(n: number): number {
@@ -58,7 +61,7 @@ export function clampReviewLimit(n: number): number {
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
   const [
     furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
-    lastExportAt, autoBackup, autoBackupHours,
+    lastExportAt, autoBackup, autoBackupHours, seededPairs,
   ] = await Promise.all([
     db.settings.get('furigana'),
     db.settings.get('audioAutoplay'),
@@ -69,6 +72,7 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
     db.settings.get('lastExportAt'),
     db.settings.get('autoBackup'),
     db.settings.get('autoBackupHours'),
+    db.settings.get('seededPairs'),
   ])
   return {
     furigana: typeof furigana?.value === 'boolean' ? furigana.value : DEFAULT_SETTINGS.furigana,
@@ -96,5 +100,6 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof autoBackupHours?.value === 'number'
         ? clampAutoBackupHours(autoBackupHours.value)
         : DEFAULT_SETTINGS.autoBackupHours,
+    pairsSeeded: seededPairs?.value === true,
   }
 }

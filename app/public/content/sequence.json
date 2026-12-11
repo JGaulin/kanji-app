@@ -846,19 +846,19 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:飴"
-  },
-  {
-   "type": "word",
-   "id": "word:5d72771a3c"
-  },
-  {
-   "type": "kanji",
    "id": "kanji:賑"
   },
   {
    "type": "word",
    "id": "word:c17f97fafc"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:飴"
+  },
+  {
+   "type": "word",
+   "id": "word:5d72771a3c"
   },
   {
    "type": "word",
@@ -10306,51 +10306,11 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:尤"
-  },
-  {
-   "type": "word",
-   "id": "word:779c980843"
-  },
-  {
-   "type": "kanji",
    "id": "kanji:兎"
   },
   {
    "type": "word",
    "id": "word:fbbdf50bbb"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:咳"
-  },
-  {
-   "type": "word",
-   "id": "word:8eae03ec6e"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:塵"
-  },
-  {
-   "type": "word",
-   "id": "word:6e524d6fdc"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:濠"
-  },
-  {
-   "type": "word",
-   "id": "word:1151601f8e"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:鼠"
-  },
-  {
-   "type": "word",
-   "id": "word:38191588bb"
   },
   {
    "type": "kanji",
@@ -10362,27 +10322,27 @@
   },
   {
    "type": "kanji",
+   "id": "kanji:掴"
+  },
+  {
+   "type": "word",
+   "id": "word:331fc42604"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:吠"
+  },
+  {
+   "type": "word",
+   "id": "word:98d2fa2ac3"
+  },
+  {
+   "type": "kanji",
    "id": "kanji:諺"
   },
   {
    "type": "word",
    "id": "word:5b0d9b6282"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:嘩"
-  },
-  {
-   "type": "word",
-   "id": "word:c9366999ee"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:罹"
-  },
-  {
-   "type": "word",
-   "id": "word:60e92a64ac"
   },
   {
    "type": "kanji",
@@ -10402,19 +10362,43 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:吠"
+   "id": "kanji:尤"
   },
   {
    "type": "word",
-   "id": "word:98d2fa2ac3"
+   "id": "word:779c980843"
   },
   {
    "type": "kanji",
-   "id": "kanji:掴"
+   "id": "kanji:嘩"
   },
   {
    "type": "word",
-   "id": "word:331fc42604"
+   "id": "word:c9366999ee"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:濠"
+  },
+  {
+   "type": "word",
+   "id": "word:1151601f8e"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:鼠"
+  },
+  {
+   "type": "word",
+   "id": "word:38191588bb"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:咳"
+  },
+  {
+   "type": "word",
+   "id": "word:8eae03ec6e"
   },
   {
    "type": "kanji",
@@ -10431,6 +10415,22 @@
   {
    "type": "word",
    "id": "word:c33ec335f7"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:罹"
+  },
+  {
+   "type": "word",
+   "id": "word:60e92a64ac"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:塵"
+  },
+  {
+   "type": "word",
+   "id": "word:6e524d6fdc"
   },
   {
    "type": "word",
@@ -18840,34 +18840,6 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:囁"
-  },
-  {
-   "type": "word",
-   "id": "word:2c6792879b"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:碗"
-  },
-  {
-   "type": "word",
-   "id": "word:c1a788035c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:蝋"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:鹸"
-  },
-  {
-   "type": "word",
-   "id": "word:018b71a3e2"
-  },
-  {
-   "type": "kanji",
    "id": "kanji:馴"
   },
   {
@@ -18876,43 +18848,15 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:秤"
+   "id": "kanji:覗"
   },
   {
    "type": "word",
-   "id": "word:9d9cfcda72"
+   "id": "word:c49779952e"
   },
   {
    "type": "kanji",
-   "id": "kanji:咥"
-  },
-  {
-   "type": "word",
-   "id": "word:ab00e10adf"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:姪"
-  },
-  {
-   "type": "word",
-   "id": "word:0b3f7b2cf0"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:汲"
-  },
-  {
-   "type": "word",
-   "id": "word:1cbdf2b53c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:匙"
-  },
-  {
-   "type": "word",
-   "id": "word:4d2dd03405"
+   "id": "kanji:蝋"
   },
   {
    "type": "kanji",
@@ -18928,131 +18872,11 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:俄"
-  },
-  {
-   "type": "word",
-   "id": "word:7cd16edcd6"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:揉"
-  },
-  {
-   "type": "word",
-   "id": "word:a81e282d67"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:糊"
-  },
-  {
-   "type": "word",
-   "id": "word:8098fd19b1"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:襖"
-  },
-  {
-   "type": "word",
-   "id": "word:8d8f0273ec"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:這"
-  },
-  {
-   "type": "word",
-   "id": "word:c9e8c0c717"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:撒"
-  },
-  {
-   "type": "word",
-   "id": "word:2dcd1e6d1c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:煉"
-  },
-  {
-   "type": "word",
-   "id": "word:da17d2355a"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:佚"
-  },
-  {
-   "type": "word",
-   "id": "word:a86f29464a"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:箒"
-  },
-  {
-   "type": "word",
-   "id": "word:7d7ffe5b69"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:覗"
-  },
-  {
-   "type": "word",
-   "id": "word:c49779952e"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:焚"
-  },
-  {
-   "type": "word",
-   "id": "word:991f3cdf5d"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:蕎"
-  },
-  {
-   "type": "word",
-   "id": "word:5f30ae15e7"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:椀"
-  },
-  {
-   "type": "word",
-   "id": "word:bf1161cb2c"
-  },
-  {
-   "type": "kanji",
    "id": "kanji:睨"
   },
   {
    "type": "word",
    "id": "word:e062e45bac"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:掻"
-  },
-  {
-   "type": "word",
-   "id": "word:38ac1ca047"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:纏"
-  },
-  {
-   "type": "word",
-   "id": "word:929b330442"
   },
   {
    "type": "kanji",
@@ -19064,11 +18888,67 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:燭"
+   "id": "kanji:煉"
   },
   {
    "type": "word",
-   "id": "word:037cf136b2"
+   "id": "word:da17d2355a"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:鹸"
+  },
+  {
+   "type": "word",
+   "id": "word:018b71a3e2"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:焚"
+  },
+  {
+   "type": "word",
+   "id": "word:991f3cdf5d"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:椀"
+  },
+  {
+   "type": "word",
+   "id": "word:bf1161cb2c"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:糊"
+  },
+  {
+   "type": "word",
+   "id": "word:8098fd19b1"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:掻"
+  },
+  {
+   "type": "word",
+   "id": "word:38ac1ca047"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:佚"
+  },
+  {
+   "type": "word",
+   "id": "word:a86f29464a"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:秤"
+  },
+  {
+   "type": "word",
+   "id": "word:9d9cfcda72"
   },
   {
    "type": "kanji",
@@ -19081,6 +18961,126 @@
   {
    "type": "word",
    "id": "word:973d4dd61b"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:俄"
+  },
+  {
+   "type": "word",
+   "id": "word:7cd16edcd6"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:囁"
+  },
+  {
+   "type": "word",
+   "id": "word:2c6792879b"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:襖"
+  },
+  {
+   "type": "word",
+   "id": "word:8d8f0273ec"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:咥"
+  },
+  {
+   "type": "word",
+   "id": "word:ab00e10adf"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:燭"
+  },
+  {
+   "type": "word",
+   "id": "word:037cf136b2"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:撒"
+  },
+  {
+   "type": "word",
+   "id": "word:2dcd1e6d1c"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:纏"
+  },
+  {
+   "type": "word",
+   "id": "word:929b330442"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:揉"
+  },
+  {
+   "type": "word",
+   "id": "word:a81e282d67"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:箒"
+  },
+  {
+   "type": "word",
+   "id": "word:7d7ffe5b69"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:蕎"
+  },
+  {
+   "type": "word",
+   "id": "word:5f30ae15e7"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:這"
+  },
+  {
+   "type": "word",
+   "id": "word:c9e8c0c717"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:碗"
+  },
+  {
+   "type": "word",
+   "id": "word:c1a788035c"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:姪"
+  },
+  {
+   "type": "word",
+   "id": "word:0b3f7b2cf0"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:匙"
+  },
+  {
+   "type": "word",
+   "id": "word:4d2dd03405"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:汲"
+  },
+  {
+   "type": "word",
+   "id": "word:1cbdf2b53c"
   },
   {
    "type": "word",
@@ -39682,11 +39682,119 @@
   },
   {
    "type": "kanji",
+   "id": "kanji:悉"
+  },
+  {
+   "type": "word",
+   "id": "word:751e056741"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:伜"
+  },
+  {
+   "type": "word",
+   "id": "word:02d1463696"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:几"
+  },
+  {
+   "type": "word",
+   "id": "word:d5ab320203"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:鱈"
+  },
+  {
+   "type": "word",
+   "id": "word:bd3e76856f"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:皺"
+  },
+  {
+   "type": "word",
+   "id": "word:159906d23f"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:嗚"
+  },
+  {
+   "type": "word",
+   "id": "word:1cf257772e"
+  },
+  {
+   "type": "kanji",
    "id": "kanji:垢"
   },
   {
    "type": "word",
    "id": "word:3b72fad905"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:拗"
+  },
+  {
+   "type": "word",
+   "id": "word:b10eceb833"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:囀"
+  },
+  {
+   "type": "word",
+   "id": "word:03c235eae3"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:褄"
+  },
+  {
+   "type": "word",
+   "id": "word:134e796195"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:嗽"
+  },
+  {
+   "type": "word",
+   "id": "word:3b9ec31cf4"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:云"
+  },
+  {
+   "type": "word",
+   "id": "word:326a77ddc9"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:毟"
+  },
+  {
+   "type": "word",
+   "id": "word:4d0b322af9"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:咄"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:滲"
+  },
+  {
+   "type": "word",
+   "id": "word:fdb80c541c"
   },
   {
    "type": "kanji",
@@ -39702,219 +39810,11 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:嗟"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:褄"
-  },
-  {
-   "type": "word",
-   "id": "word:134e796195"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:几"
-  },
-  {
-   "type": "word",
-   "id": "word:d5ab320203"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:嗚"
-  },
-  {
-   "type": "word",
-   "id": "word:1cf257772e"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:椒"
-  },
-  {
-   "type": "word",
-   "id": "word:32fc7863a8"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:繍"
-  },
-  {
-   "type": "word",
-   "id": "word:8b1e86984f"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:呟"
-  },
-  {
-   "type": "word",
-   "id": "word:1d6e69684f"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:涸"
-  },
-  {
-   "type": "word",
-   "id": "word:4012ffd5eb"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:皺"
-  },
-  {
-   "type": "word",
-   "id": "word:159906d23f"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:辟"
-  },
-  {
-   "type": "word",
-   "id": "word:e9b4b3b383"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:滲"
-  },
-  {
-   "type": "word",
-   "id": "word:fdb80c541c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:脆"
-  },
-  {
-   "type": "word",
-   "id": "word:f6b83448e3"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:貶"
-  },
-  {
-   "type": "word",
-   "id": "word:0c0bb5782e"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:囀"
-  },
-  {
-   "type": "word",
-   "id": "word:03c235eae3"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:歎"
-  },
-  {
-   "type": "word",
-   "id": "word:789cb27c85"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:痺"
-  },
-  {
-   "type": "word",
-   "id": "word:3904257f59"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:饉"
-  },
-  {
-   "type": "word",
-   "id": "word:57726876db"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:悉"
-  },
-  {
-   "type": "word",
-   "id": "word:751e056741"
-  },
-  {
-   "type": "kanji",
    "id": "kanji:憫"
   },
   {
    "type": "word",
    "id": "word:2e2b2bb861"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:鼾"
-  },
-  {
-   "type": "word",
-   "id": "word:e21dfd4766"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:煽"
-  },
-  {
-   "type": "word",
-   "id": "word:774c34ef39"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:辿"
-  },
-  {
-   "type": "word",
-   "id": "word:1ad79e658f"
-  },
-  {
-   "type": "word",
-   "id": "word:91ef5b35f4"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:嗽"
-  },
-  {
-   "type": "word",
-   "id": "word:3b9ec31cf4"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:躾"
-  },
-  {
-   "type": "word",
-   "id": "word:f017c2a6b0"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:捲"
-  },
-  {
-   "type": "word",
-   "id": "word:f1d383593c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:咄"
-  },
-  {
-   "type": "word",
-   "id": "word:f291ca1d87"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:聳"
-  },
-  {
-   "type": "word",
-   "id": "word:475970fb6d"
   },
   {
    "type": "kanji",
@@ -39926,27 +39826,19 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:些"
+   "id": "kanji:踵"
   },
   {
    "type": "word",
-   "id": "word:a8e61e8f39"
+   "id": "word:408b1b2559"
   },
   {
    "type": "kanji",
-   "id": "kanji:掬"
+   "id": "kanji:脆"
   },
   {
    "type": "word",
-   "id": "word:aee9789002"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:咎"
-  },
-  {
-   "type": "word",
-   "id": "word:c4a19532a5"
+   "id": "word:f6b83448e3"
   },
   {
    "type": "kanji",
@@ -39958,59 +39850,51 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:筈"
+   "id": "kanji:婉"
   },
   {
    "type": "word",
-   "id": "word:a98d722351"
+   "id": "word:93fe84e748"
   },
   {
    "type": "kanji",
-   "id": "kanji:董"
+   "id": "kanji:涸"
   },
   {
    "type": "word",
-   "id": "word:4951764bd4"
+   "id": "word:4012ffd5eb"
   },
   {
    "type": "kanji",
-   "id": "kanji:籤"
+   "id": "kanji:歎"
   },
   {
    "type": "word",
-   "id": "word:90bc8fc506"
+   "id": "word:789cb27c85"
   },
   {
    "type": "kanji",
-   "id": "kanji:踵"
+   "id": "kanji:屎"
   },
   {
    "type": "word",
-   "id": "word:408b1b2559"
+   "id": "word:67174ad4d8"
   },
   {
    "type": "kanji",
-   "id": "kanji:黴"
+   "id": "kanji:饉"
   },
   {
    "type": "word",
-   "id": "word:4fe5047b84"
+   "id": "word:57726876db"
   },
   {
    "type": "kanji",
-   "id": "kanji:云"
+   "id": "kanji:捲"
   },
   {
    "type": "word",
-   "id": "word:326a77ddc9"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:檻"
-  },
-  {
-   "type": "word",
-   "id": "word:2d13e31758"
+   "id": "word:f1d383593c"
   },
   {
    "type": "kanji",
@@ -40026,6 +39910,54 @@
   },
   {
    "type": "kanji",
+   "id": "kanji:嗟"
+  },
+  {
+   "type": "word",
+   "id": "word:f291ca1d87"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:貶"
+  },
+  {
+   "type": "word",
+   "id": "word:0c0bb5782e"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:夥"
+  },
+  {
+   "type": "word",
+   "id": "word:8fa321af86"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:鼾"
+  },
+  {
+   "type": "word",
+   "id": "word:e21dfd4766"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:嘴"
+  },
+  {
+   "type": "word",
+   "id": "word:388eca3ffa"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:蕾"
+  },
+  {
+   "type": "word",
+   "id": "word:a72d0a162f"
+  },
+  {
+   "type": "kanji",
    "id": "kanji:碌"
   },
   {
@@ -40038,27 +39970,31 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:奢"
+   "id": "kanji:躾"
   },
   {
    "type": "word",
-   "id": "word:904529718c"
+   "id": "word:f017c2a6b0"
   },
   {
    "type": "kanji",
-   "id": "kanji:甥"
+   "id": "kanji:嫋"
   },
   {
    "type": "word",
-   "id": "word:4fe63ccd71"
+   "id": "word:192cd7a066"
   },
   {
    "type": "kanji",
-   "id": "kanji:夥"
+   "id": "kanji:辿"
   },
   {
    "type": "word",
-   "id": "word:8fa321af86"
+   "id": "word:1ad79e658f"
+  },
+  {
+   "type": "word",
+   "id": "word:91ef5b35f4"
   },
   {
    "type": "kanji",
@@ -40070,11 +40006,83 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:婉"
+   "id": "kanji:奢"
   },
   {
    "type": "word",
-   "id": "word:93fe84e748"
+   "id": "word:904529718c"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:呟"
+  },
+  {
+   "type": "word",
+   "id": "word:1d6e69684f"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:辟"
+  },
+  {
+   "type": "word",
+   "id": "word:e9b4b3b383"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:椒"
+  },
+  {
+   "type": "word",
+   "id": "word:32fc7863a8"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:聳"
+  },
+  {
+   "type": "word",
+   "id": "word:475970fb6d"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:甥"
+  },
+  {
+   "type": "word",
+   "id": "word:4fe63ccd71"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:咎"
+  },
+  {
+   "type": "word",
+   "id": "word:c4a19532a5"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:籤"
+  },
+  {
+   "type": "word",
+   "id": "word:90bc8fc506"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:蝿"
+  },
+  {
+   "type": "word",
+   "id": "word:cca92e4195"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:繍"
+  },
+  {
+   "type": "word",
+   "id": "word:8b1e86984f"
   },
   {
    "type": "kanji",
@@ -40094,11 +40102,67 @@
   },
   {
    "type": "kanji",
-   "id": "kanji:蕾"
+   "id": "kanji:些"
   },
   {
    "type": "word",
-   "id": "word:a72d0a162f"
+   "id": "word:a8e61e8f39"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:痺"
+  },
+  {
+   "type": "word",
+   "id": "word:3904257f59"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:筈"
+  },
+  {
+   "type": "word",
+   "id": "word:a98d722351"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:黴"
+  },
+  {
+   "type": "word",
+   "id": "word:4fe5047b84"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:掬"
+  },
+  {
+   "type": "word",
+   "id": "word:aee9789002"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:董"
+  },
+  {
+   "type": "word",
+   "id": "word:4951764bd4"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:檻"
+  },
+  {
+   "type": "word",
+   "id": "word:2d13e31758"
+  },
+  {
+   "type": "kanji",
+   "id": "kanji:煽"
+  },
+  {
+   "type": "word",
+   "id": "word:774c34ef39"
   },
   {
    "type": "kanji",
@@ -40107,70 +40171,6 @@
   {
    "type": "word",
    "id": "word:d80fc9667c"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:伜"
-  },
-  {
-   "type": "word",
-   "id": "word:02d1463696"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:蝿"
-  },
-  {
-   "type": "word",
-   "id": "word:cca92e4195"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:嫋"
-  },
-  {
-   "type": "word",
-   "id": "word:192cd7a066"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:嘴"
-  },
-  {
-   "type": "word",
-   "id": "word:388eca3ffa"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:拗"
-  },
-  {
-   "type": "word",
-   "id": "word:b10eceb833"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:屎"
-  },
-  {
-   "type": "word",
-   "id": "word:67174ad4d8"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:鱈"
-  },
-  {
-   "type": "word",
-   "id": "word:bd3e76856f"
-  },
-  {
-   "type": "kanji",
-   "id": "kanji:毟"
-  },
-  {
-   "type": "word",
-   "id": "word:4d0b322af9"
   },
   {
    "type": "word",
