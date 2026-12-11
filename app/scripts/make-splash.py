@@ -1,4 +1,4 @@
-"""Generate iOS launch (splash) images: white handwritten 字 on dark green.
+"""Generate iOS launch (splash) images: white brush-calligraphy 字 on dark green.
 Requires Pillow (`pip install pillow`). Run: python3 scripts/make-splash.py"""
 import glob
 import os
@@ -21,7 +21,7 @@ SIZES = [
 
 
 def find_glyph_font(size):
-    local = os.path.join(FONTS, 'Yomogi-Regular.ttf')
+    local = os.path.join(FONTS, 'YujiSyuku-Regular.ttf')
     if os.path.exists(local):
         return ImageFont.truetype(local, size)
     candidates = glob.glob('/System/Library/Fonts/*ProN*.ttc') + glob.glob(
@@ -34,7 +34,7 @@ def find_glyph_font(size):
                 break
             if 'Maru' in font.getname()[0]:
                 return font
-    raise RuntimeError('No glyph font found (scripts/fonts/Yomogi-Regular.ttf or macOS Maru Gothic)')
+    raise RuntimeError('No glyph font found (scripts/fonts/YujiSyuku-Regular.ttf or macOS Maru Gothic)')
 
 
 def splash(path, w, h, dev):

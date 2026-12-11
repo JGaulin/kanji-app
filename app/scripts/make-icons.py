@@ -1,5 +1,5 @@
-"""Generate app icons: white handwritten 字 (Yomogi, OFL — see scripts/fonts/)
-on dark green. Requires Pillow (`pip install pillow`).
+"""Generate app icons: white brush-calligraphy 字 (Yuji Syuku, OFL — see
+scripts/fonts/) on dark green. Requires Pillow (`pip install pillow`).
 Run: python3 scripts/make-icons.py
 DEV variant adds a yellow band at the bottom (as before)."""
 import glob
@@ -16,7 +16,7 @@ YELLOW = (240, 190, 40)
 
 
 def find_glyph_font(size):
-    local = os.path.join(FONTS, 'Yomogi-Regular.ttf')
+    local = os.path.join(FONTS, 'YujiSyuku-Regular.ttf')
     if os.path.exists(local):
         return ImageFont.truetype(local, size)
     # Fallback: Hiragino Maru Gothic (rounded) shipped with macOS.
@@ -30,7 +30,7 @@ def find_glyph_font(size):
                 break
             if 'Maru' in font.getname()[0]:
                 return font
-    raise RuntimeError('No glyph font found (scripts/fonts/Yomogi-Regular.ttf or macOS Maru Gothic)')
+    raise RuntimeError('No glyph font found (scripts/fonts/YujiSyuku-Regular.ttf or macOS Maru Gothic)')
 
 
 def icon(path, n, dev):
@@ -38,7 +38,7 @@ def icon(path, n, dev):
     d = ImageDraw.Draw(img)
     if dev:
         d.rectangle([0, int(n * 0.88), n, n], fill=YELLOW)
-    font = find_glyph_font(int(n * 0.85))
+    font = find_glyph_font(int(n * 0.62))
     d.text((n / 2, n / 2), '字', font=font, fill=(255, 255, 255), anchor='mm')
     img.save(path)
 
