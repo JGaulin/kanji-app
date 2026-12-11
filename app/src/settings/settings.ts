@@ -11,8 +11,10 @@ export interface AppSettings {
   leechThreshold: number
   /** Suspend leeches automatically when they cross the threshold (default on). */
   leechAutoSuspend: boolean
-  /** Days without a backup before the home reminder appears (default 7). */
+  /** Days without a backup before auto-backup/reminder kicks in (default 2). */
   backupReminderDays: number
+  /** Download a backup automatically on launch when the last one is stale (default on). */
+  autoBackup: boolean
   /** Timestamp (app clock) of the last successful export, or null if never. */
   lastExportAt: number | null
 }
@@ -31,7 +33,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewLimit: 50,
   leechThreshold: 5,
   leechAutoSuspend: true,
-  backupReminderDays: 7,
+  backupReminderDays: 2,
+  autoBackup: true,
   lastExportAt: null,
 }
 
@@ -53,7 +56,7 @@ export function clampReviewLimit(n: number): number {
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
   const [
     furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
-    backupReminderDays, lastExportAt,
+    backupReminderDays, lastExportAt, autoBackup,
   ] = await Promise.all([
     db.settings.get('furigana'),
     db.settings.get('audioAutoplay'),
@@ -63,6 +66,7 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
     db.settings.get('leechAutoSuspend'),
     db.settings.get('backupReminderDays'),
     db.settings.get('lastExportAt'),
+    db.settings.get('autoBackup'),
   ])
   return {
     furigana: typeof furigana?.value === 'boolean' ? furigana.value : DEFAULT_SETTINGS.furigana,
@@ -88,5 +92,7 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
         : DEFAULT_SETTINGS.backupReminderDays,
     lastExportAt:
       typeof lastExportAt?.value === 'number' ? lastExportAt.value : null,
+    autoBackup:
+      typeof autoBackup?.value === 'boolean' ? autoBackup.value : DEFAULT_SETTINGS.autoBackup,
   }
 }

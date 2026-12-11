@@ -149,9 +149,15 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           value={settings.leechAutoSuspend}
           onToggle={() => onChange('leechAutoSuspend', !settings.leechAutoSuspend)}
         />
+        <ToggleRow
+          label="Auto-backup on launch"
+          description="Download a backup automatically when the last one is older than the interval below (lands in Downloads, which is in iCloud Drive by default)"
+          value={settings.autoBackup}
+          onToggle={() => onChange('autoBackup', !settings.autoBackup)}
+        />
         <StepperRow
-          label="Backup reminder"
-          description="Remind me to export a backup after this many days without one"
+          label="Backup interval"
+          description="Auto-backup and remind me after this many days without a backup"
           value={settings.backupReminderDays}
           min={1}
           max={30}

@@ -19,11 +19,35 @@ test('definition editing: save custom wording, then reset to dictionary', async 
   await expect(page.getByText('Japan (country)')).toHaveCount(0)
 })
 
-test('backup reminder: shown when never exported, clears after export', async ({ page }) => {
+test('auto-backup: first launch downloads kanji-latest.json and clears the reminder', async ({ page }) => {
+  const downloadPromise = page.waitForEvent('download', { timeout: 10000 })
   await page.goto('/')
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('kanji-latest.json')
+  await expect(page.getByTestId('backup-banner')).toHaveCount(0)
+})
+
+test('backup reminder: shown when stale (auto-backup off), clears after manual export', async ({ page }) => {
+  await page.goto('/')
+  page.on('dialog', (d) => d.accept())
+  const backup = {
+    app: 'kanji-app', schema: 1, exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [], reviewLogs: [], confusions: [], definitionEdits: [], excludedPairs: [],
+      settings: [
+        { key: 'autoBackup', value: false },
+        { key: 'lastExportAt', value: 0 },
+        { key: 'backupReminderDays', value: 2 },
+      ],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
   const banner = page.getByTestId('backup-banner')
   await expect(banner).toBeVisible()
-  await expect(banner).toContainText('haven\'t exported')
   await banner.getByRole('button', { name: 'Export backup' }).click()
   await expect(banner).toHaveCount(0)
 })

@@ -48,3 +48,16 @@ export async function importBackup(db: KanjiDB, backup: Backup): Promise<void> {
 export function backupFileName(): string {
   return `kanji-backup-${new Date(now()).toISOString().slice(0, 10)}.json`
 }
+
+/** Trigger a browser download of the current backup (used by auto-backup on launch). */
+export async function downloadBackupFile(db: KanjiDB, filename = 'kanji-latest.json'): Promise<void> {
+  const blob = new Blob([JSON.stringify(await exportBackup(db), null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}

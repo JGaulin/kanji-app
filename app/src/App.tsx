@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { backupFileName, exportBackup, importBackup, parseBackup } from './backup/backup'
+import { useEffect, useRef, useState } from 'react'
+import { backupFileName, downloadBackupFile, exportBackup, importBackup, parseBackup } from './backup/backup'
 import { backupReminderDue, daysSinceBackup } from './backup/reminder'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
@@ -46,6 +46,8 @@ export default function App() {
   const [suspendedIds, setSuspendedIds] = useState<ReadonlySet<string>>(new Set())
   const [cardsById, setCardsById] = useState<Map<string, Card>>(new Map())
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS)
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
+  const autoBackupAttemptedRef = useRef<string | null>(null)
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
   const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
   const [definitionEdits, setDefinitionEdits] = useState<Map<string, string[]>>(new Map())
@@ -109,9 +111,31 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
+  // Auto-backup: on launch, if the last backup is stale, download kanji-latest.json
+  // (lands in the browser's Downloads folder — iCloud Drive by default on iOS).
+  useEffect(() => {
+    if (!content || !settingsLoaded || !settings.autoBackup) return
+    if (!backupReminderDue(settings.lastExportAt, now(), settings.backupReminderDays)) return
+    const key = String(settings.lastExportAt)
+    if (autoBackupAttemptedRef.current === key) return
+    autoBackupAttemptedRef.current = key
+    downloadBackupFile(db)
+      .then(async () => {
+        const t = now()
+        await db.settings.put({ key: 'lastExportAt', value: t })
+        setSettings((s) => ({ ...s, lastExportAt: t }))
+      })
+      .catch(() => {
+        // leave the reminder banner visible as the fallback
+      })
+  }, [content, settingsLoaded, settings.autoBackup, settings.backupReminderDays, settings.lastExportAt])
+
   useEffect(() => {
     navigator.storage?.persist?.()
-    loadSettings(db).then(setSettings)
+    loadSettings(db).then((s) => {
+      setSettings(s)
+      setSettingsLoaded(true)
+    })
     db.confusions.toArray().then((rows) => {
       const m = new Map<string, number>()
       for (const r of rows) m.set([r.targetId, r.pickedId].sort().join('|'), r.count)
