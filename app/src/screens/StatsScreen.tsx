@@ -6,6 +6,7 @@ import { now } from '../lib/clock'
 import {
   dueForecast,
   heatmapWeeks,
+  maxDueDays,
   statusBreakdown,
   summarizeActivity,
 } from '../lib/stats'
@@ -43,7 +44,13 @@ export function StatsScreen({ content }: { content: Content }) {
   const totalItems = content.kanji.length + content.words.length
   const breakdown = useMemo(() => statusBreakdown(cards, totalItems), [cards, totalItems])
   const heatmap = useMemo(() => heatmapWeeks(logs, now()), [logs])
-  const forecast = useMemo(() => dueForecast(cards, now()), [cards])
+  const [forecastRange, setForecastRange] = useState<'30' | '365' | 'all'>('30')
+  const forecastDays = useMemo(() => {
+    if (forecastRange === '30') return 30
+    if (forecastRange === '365') return 365
+    return maxDueDays(cards, now())
+  }, [cards, forecastRange])
+  const forecast = useMemo(() => dueForecast(cards, now(), forecastDays), [cards, forecastDays])
   const activity = useMemo(() => summarizeActivity(cards, logs, now()), [cards, logs])
 
   const perLevel = useMemo(() => {
@@ -87,7 +94,7 @@ export function StatsScreen({ content }: { content: Content }) {
       <h1 className="screen-title">Statistics</h1>
 
       <section className="card">
-        <h2>Reviews &amp; lessons — last 26 weeks</h2>
+        <h2>Reviews &amp; lessons — last 20 weeks</h2>
         <div className="heatmap" data-testid="stats-heatmap" role="img" aria-label="Reviews per day heatmap">
           {heatmap.map((cell, i) => (
             <div
@@ -154,17 +161,41 @@ export function StatsScreen({ content }: { content: Content }) {
 
       <section className="card">
         <h2>Due forecast</h2>
-        {forecast.map((count, i) => (
-          <div key={i} className="forecast-row">
-            <span className="forecast-label">
-              {i === 0 ? 'Due now' : i === 1 ? 'Tomorrow' : `+${i}d`}
+        <div className="segmented">
+          {(
+            [
+              ['30', '30d'],
+              ['365', '1y'],
+              ['all', 'All'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              className={forecastRange === value ? 'seg active' : 'seg'}
+              data-testid={`forecast-range-${value}`}
+              onClick={() => setForecastRange(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="forecast-chart" data-testid="forecast-chart" role="img" aria-label="Due cards per day chart">
+          {forecast.map((count, i) => (
+            <span key={i} className="forecast-col" title={count > 0 ? `${count} due` : undefined}>
+              <span
+                className={`forecast-bar${i === 0 ? ' today' : ''}`}
+                style={{ height: count > 0 ? `${Math.max(4, Math.round((count / maxForecast) * 100))}%` : '0%' }}
+              />
             </span>
-            <span className="forecast-bar-wrap">
-              <span className="forecast-bar" style={{ width: `${Math.round((count / maxForecast) * 100)}%` }} />
-            </span>
-            <span className="muted">{count}</span>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="forecast-axis">
+          <span>Due</span>
+          <span>+{forecastDays - 1}d</span>
+        </div>
+        <p className="muted small">
+          {forecast[0]} due now (incl. overdue) · {forecast.reduce((a, b) => a + b, 0)} in this range
+        </p>
       </section>
     </div>
   )

@@ -97,7 +97,7 @@ function dateKeyOf(d: Date): string {
 export function heatmapWeeks(
   logs: Iterable<{ timestamp: number }>,
   nowMs: number,
-  weeks = 26,
+  weeks = 20,
 ): HeatmapCell[] {
   const counts = new Map<string, number>()
   for (const l of logs) {
@@ -120,16 +120,30 @@ export function heatmapWeeks(
   return cells
 }
 
-/** Due counts: [overdue+today, tomorrow, +2d, ..., +7d] for introduced, non-suspended cards. */
-export function dueForecast(cards: Iterable<Card>, nowMs: number): number[] {
-  const buckets = new Array<number>(8).fill(0)
+/**
+ * Due counts per day over the next `days` days for introduced, non-suspended cards:
+ * bucket 0 = overdue + today, bucket i = due in i days.
+ */
+export function dueForecast(cards: Iterable<Card>, nowMs: number, days = 8): number[] {
+  const buckets = new Array<number>(Math.max(1, days)).fill(0)
   for (const c of cards) {
     if (c.suspended || c.fsrs == null) continue
     const day = Math.floor((c.due - nowMs) / DAY_MS)
     if (day <= 0) buckets[0]++
-    else if (day <= 7) buckets[day]++
+    else if (day < buckets.length) buckets[day]++
   }
   return buckets
+}
+
+/** Days spanned by the furthest future due date (for the "All" forecast range). */
+export function maxDueDays(cards: Iterable<Card>, nowMs: number): number {
+  let max = 30
+  for (const c of cards) {
+    if (c.suspended || c.fsrs == null) continue
+    const day = Math.floor((c.due - nowMs) / DAY_MS) + 1
+    if (day > max) max = day
+  }
+  return Math.min(1095, max)
 }
 
 export function summarizeCards(cards: Iterable<Card>): ProgressStats {

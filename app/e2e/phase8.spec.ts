@@ -40,10 +40,15 @@ test('statistics page: heatmap, status pie, per-level counts', async ({ page }) 
   await expect(page.getByTestId('words-known')).toHaveText('304')
   await page.getByRole('button', { name: 'Statistics' }).click()
   await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible()
-  await expect(page.getByTestId('stats-heatmap').locator('.hm-cell')).toHaveCount(182)
+  await expect(page.getByTestId('stats-heatmap').locator('.hm-cell')).toHaveCount(140)
   await expect(page.getByTestId('status-pie')).toBeVisible()
   await expect(page.getByText('Mature:')).toBeVisible()
   await expect(page.getByText('390/390')).toBeVisible() // N5 fully known after seeding
+  await expect(page.getByTestId('forecast-chart').locator('.forecast-col')).toHaveCount(30)
+  await page.getByTestId('forecast-range-365').click()
+  await expect(page.getByTestId('forecast-chart').locator('.forecast-col')).toHaveCount(365)
+  await page.getByTestId('forecast-range-all').click()
+  await expect(page.getByTestId('forecast-chart').locator('.forecast-col')).toHaveCount(30)
 })
 
 test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {
