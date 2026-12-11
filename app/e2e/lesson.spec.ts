@@ -34,6 +34,20 @@ test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', a
   await expect(page.getByTestId('card-count')).toHaveText('394')
 })
 
+test('prompt sizing: glyphs grow when the viewport gets taller', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 }) // iPhone SE
+  await page.goto('/')
+  await expect(page.getByTestId('card-count')).toHaveText('390')
+  await page.getByRole('button', { name: /New Lesson/ }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+  const prompt = page.locator('.prompt-stage .detail-word')
+  await expect(prompt).toBeVisible() // 4th teach item is 行う (text includes furigana)
+  const fontSize = () => prompt.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  const small = await fontSize()
+  await page.setViewportSize({ width: 430, height: 932 })
+  await expect.poll(fontSize).toBeGreaterThan(small + 8)
+})
+
 test('settings: auto-advance off shows Next button; prompt stays at original size', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()

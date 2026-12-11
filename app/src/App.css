@@ -15,7 +15,19 @@
 .home-screen, .detail-screen, .settings-screen { overflow-y: auto; }
 .browse-screen > * { flex: none; }
 .browse-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.teach-details { flex: 1; min-height: 0; overflow-y: auto; }
+.teach-details { flex: none; max-height: 38%; min-height: 0; overflow-y: auto; }
+/* Prompt stage: a size container — glyphs scale to its actual height via cqh units. */
+.prompt-stage {
+  flex: 1 1 auto; min-height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  container-type: size;
+}
+.prompt-stage .prompt-text { font-size: min(132px, var(--pw, 56vw), 18vh); }
+.prompt-stage .prompt-ruby { font-size: min(132px, var(--pw, 56vw), 14vh); }
+@supports (height: 1cqh) {
+  .prompt-stage .prompt-text { font-size: min(132px, var(--pw, 56vw), 55cqh); }
+  .prompt-stage .prompt-ruby { font-size: min(132px, var(--pw, 56vw), 40cqh); }
+}
 /* safety valve: lesson content normally fits without scrolling */
 .lesson-screen { overflow-y: auto; }
 h1 { font-size: 34px; margin: 8px 0 0; }
@@ -130,10 +142,10 @@ button, .button {
 }
 .listen-button:active { opacity: 0.6; }
 
-/* lesson quiz — options flex to fill the remaining viewport height */
-.quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; flex: 1; min-height: 0; }
+/* lesson quiz — fixed-height options; the prompt stage absorbs spare height */
+.quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; flex: none; }
 .quiz-option {
-  flex: 1 1 0; min-height: 40px; margin: 0; background: var(--card); color: inherit; font-size: 17px;
+  min-height: 56px; margin: 0; background: var(--card); color: inherit; font-size: 17px;
   display: flex; align-items: center; justify-content: center; text-align: center;
 }
 .quiz-option.right { background: #2e9d4f; color: #fff; }
