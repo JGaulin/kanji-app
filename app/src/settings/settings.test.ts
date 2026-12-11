@@ -14,9 +14,12 @@ afterEach(async () => {
 })
 
 describe('loadSettings', () => {
-  it('defaults: furigana/autoplay/auto-advance on, review limit 50', async () => {
+  it('defaults: furigana/autoplay/auto-advance on, review limit 50, leech 5 + auto-suspend on', async () => {
     const s = await loadSettings(freshDB())
-    expect(s).toEqual({ furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50 })
+    expect(s).toEqual({
+      furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50,
+      leechThreshold: 5, leechAutoSuspend: true,
+    })
   })
   it('reads persisted values', async () => {
     const db = freshDB()

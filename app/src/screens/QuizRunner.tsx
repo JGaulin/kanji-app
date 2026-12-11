@@ -15,11 +15,14 @@ interface Props {
   item: SequenceItem
   preferredIds: ReadonlySet<string>
   confusions: ReadonlyMap<string, number>
+  confusablePairs?: ReadonlySet<string>
   settings: AppSettings
   progressLabel: string
   nextLabel?: string
   onAnswer: (result: LessonResult) => void
   onAdvance: () => void
+  /** If provided, a Suspend button appears next to Listen after a wrong pick. */
+  onSuspend?: () => void
 }
 
 /**
@@ -32,18 +35,20 @@ export function QuizRunner({
   item,
   preferredIds,
   confusions,
+  confusablePairs,
   settings,
   progressLabel,
   nextLabel = 'Next',
   onAnswer,
   onAdvance,
+  onSuspend,
 }: Props) {
   const [wrongIds, setWrongIds] = useState<string[]>([])
   const [revealed, setRevealed] = useState(false)
   // Frozen at mount (component remounts per question): later confusions/pool
   // updates must not reshuffle a question already on screen.
   const question = useMemo(
-    () => buildQuestion(content, item, { preferredIds, confusions }),
+    () => buildQuestion(content, item, { preferredIds, confusions, confusablePairs }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [content, item.id],
   )
@@ -74,9 +79,14 @@ export function QuizRunner({
       <div className="prompt-stage">
         <BigPrompt content={content} item={item} furigana={settings.furigana} stage />
       </div>
-      <p className="center">
+      <div className="quiz-listen-row">
         <ListenButton text={speakText} onSpeak={speakJa} />
-      </p>
+        {wrongIds.length > 0 && onSuspend && (
+          <button className="suspend-btn secondary" onClick={onSuspend}>
+            Suspend
+          </button>
+        )}
+      </div>
       <p className="center muted">Pick the meaning</p>
       <div className="quiz-options">
         {question.optionIds.map((oid) => {

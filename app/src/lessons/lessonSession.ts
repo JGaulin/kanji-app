@@ -53,6 +53,8 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
 interface CandidateOpts {
   preferredIds: ReadonlySet<string> // introduced items (incl. current lesson)
   confusions: ReadonlyMap<string, number> // `${targetId}|${pickedId}` -> count
+  /** Combined curated + in-app excluded pairs (defaults to content pairs). */
+  confusablePairs?: ReadonlySet<string>
   rng?: () => number
 }
 
@@ -82,9 +84,10 @@ export function buildQuestion(
     allOfType,
   ]
 
+  const pairs = opts.confusablePairs ?? content.confusablePairs
   const acceptable = (e: AnyEntry): boolean => {
     if (e.id === target.id) return false
-    if (content.confusablePairs.has(pairKey(target.id, e.id))) return false
+    if (pairs.has(pairKey(target.id, e.id))) return false
     const g = glossSet(content, e.id)
     for (const x of g) if (targetGlosses.has(x)) return false
     return true

@@ -3,6 +3,7 @@ import type { Content } from '../content/types'
 import { db, type Card } from '../db/db'
 import { now } from '../lib/clock'
 import type { AppSettings } from '../settings/settings'
+import { leechOutcome } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
 import { QuizRunner } from './QuizRunner'
 import type { LessonResult } from './LessonScreen'
@@ -11,6 +12,7 @@ interface Props {
   content: Content
   settings: AppSettings
   confusions: ReadonlyMap<string, number>
+  confusablePairs?: ReadonlySet<string>
   preferredIds: ReadonlySet<string>
   onFinish: () => void
   onProgress?: () => void
@@ -22,7 +24,7 @@ async function fetchDue(): Promise<Card[]> {
   return db.cards
     .where('due')
     .belowOrEqual(now())
-    .filter((c) => !c.suspended)
+    .filter((c) => !c.suspended && c.fsrs != null)
     .sortBy('due')
 }
 
@@ -31,7 +33,7 @@ async function fetchDue(): Promise<Card[]> {
  * most-overdue first; when the queue empties, newly-due cards are wrapped in
  * and the session continues until none are due or the session cap is reached.
  */
-export function ReviewScreen({ content, settings, confusions, preferredIds, onFinish, onProgress }: Props) {
+export function ReviewScreen({ content, settings, confusions, confusablePairs, preferredIds, onFinish, onProgress }: Props) {
   const [phase, setPhase] = useState<Phase>('loading')
   const [current, setCurrent] = useState<Card | null>(null)
   const [occurrence, setOccurrence] = useState(0)
@@ -80,7 +82,11 @@ export function ReviewScreen({ content, settings, confusions, preferredIds, onFi
       try {
         const t = now()
         const sched = scheduleCard(card.fsrs, result.good ? 'good' : 'again', t)
-        const updated: Card = { ...card, due: sched.due, fsrs: sched.fsrs }
+        const outcome = leechOutcome(sched.fsrs, card.suspended, settings)
+        const updated: Card = {
+          ...card, due: sched.due, fsrs: sched.fsrs,
+          leech: outcome.leech, suspended: outcome.suspended,
+        }
         await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
           await db.cards.put(updated)
           await db.reviewLogs.add({
@@ -117,28 +123,49 @@ export function ReviewScreen({ content, settings, confusions, preferredIds, onFi
         setError(String(e))
       }
     },
-    [onProgress],
+    [onProgress, settings.leechThreshold, settings.leechAutoSuspend],
   )
 
-  const handleAdvance = useCallback(async () => {
-    reviewedRef.current += 1
-    setReviewedCount(reviewedRef.current)
-    queueRef.current.shift()
-    if (reviewedRef.current >= limitRef.current) {
-      await finish()
+  const advanceToNext = useCallback(
+    async (counted: boolean) => {
+      if (counted) {
+        reviewedRef.current += 1
+        setReviewedCount(reviewedRef.current)
+      }
+      queueRef.current.shift()
+      if (reviewedRef.current >= limitRef.current) {
+        await finish()
+        return
+      }
+      if (queueRef.current.length === 0) {
+        queueRef.current = await fetchDue()
+      }
+      const next = queueRef.current[0]
+      if (!next) {
+        await finish()
+        return
+      }
+      setCurrent(next)
+      setOccurrence((o) => o + 1)
+    },
+    [finish],
+  )
+
+  const handleAdvance = useCallback(() => advanceToNext(true), [advanceToNext])
+
+  /** Suspend mid-question (after a wrong pick): no grade, no reschedule, not counted. */
+  const handleSuspend = useCallback(async () => {
+    const card = queueRef.current[0]
+    if (!card) return
+    try {
+      await db.cards.put({ ...card, suspended: true })
+      onProgress?.()
+    } catch (e) {
+      setError(String(e))
       return
     }
-    if (queueRef.current.length === 0) {
-      queueRef.current = await fetchDue()
-    }
-    const next = queueRef.current[0]
-    if (!next) {
-      await finish()
-      return
-    }
-    setCurrent(next)
-    setOccurrence((o) => o + 1)
-  }, [finish])
+    await advanceToNext(false)
+  }, [advanceToNext, onProgress])
 
   const item = useMemo(
     () => (current ? ({ type: current.itemType, id: current.id } as const) : null),
@@ -184,10 +211,12 @@ export function ReviewScreen({ content, settings, confusions, preferredIds, onFi
         item={item}
         preferredIds={preferredIds}
         confusions={confusionsLocal}
+        confusablePairs={confusablePairs}
         settings={settings}
         progressLabel={`${reviewedCount + 1} reviewed`}
         onAnswer={handleAnswer}
         onAdvance={handleAdvance}
+        onSuspend={handleSuspend}
       />
     </>
   )

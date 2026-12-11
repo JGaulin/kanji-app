@@ -32,6 +32,14 @@ describe('backup', () => {
     expect((await b.settings.get('leechThreshold'))?.value).toBe(8)
   })
 
+  it('imports pre-excludedPairs backups with an empty pairs table', () => {
+    const old = JSON.stringify({
+      app: 'kanji-app', schema: 1, exportedAt: '2026-01-01T00:00:00.000Z',
+      data: { cards: [], reviewLogs: [], confusions: [], definitionEdits: [], settings: [] },
+    })
+    expect(parseBackup(old).data.excludedPairs).toEqual([])
+  })
+
   it('rejects files that are not backups', () => {
     expect(() => parseBackup('{"app":"other"}')).toThrow(/not a Kanji app backup/)
     expect(() => parseBackup('not json')).toThrow()

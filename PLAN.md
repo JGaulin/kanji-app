@@ -292,8 +292,8 @@ Hard exclusions (applied before scoring; confusion weight can never override):
 - [ ] Question generator (meaning / reading)
 - [ ] Distractor generator v1 (similarity scoring + H1 exact exclusion +
       curated confusable-pairs exclusion; confusion weight never overrides)
-- [ ] In-app manual pair exclusion (detail-screen picker + manage screen;
-      `excludedPairs` table + Dexie v2 migration + backup inclusion)
+- [x] In-app manual pair exclusion (detail-screen picker + manage screen;
+      `excludedPairs` table + Dexie v2 migration + backup inclusion, back-compatible)
 - [ ] Confusion log + distractor v2
 - [ ] Answer UI: retry-until-correct, grading, details reveal
 
@@ -341,37 +341,35 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
 - Suspending is **per card**: suspending kanji `日` removes only the `日` kanji card from
   reviews. Words containing 日 are unaffected.
 - Suspended items are also **skipped when building future lessons** (if not yet learned).
-- Entry points:
-  - Suspend button on review/answer screen (with Undo toast)
-  - Suspend button on item detail screen and lesson introduction
-  - Bulk suspend from Browse (multi-select) — later
-- **Suspended screen**: list, search, filter (kanji/word), unsuspend (single + bulk).
+- Entry points (as built): detail screens; in quiz (lesson+review) a Suspend button
+  next to Listen that appears **only after a wrong pick** (skips the item ungraded);
+  none in teach. Bulk suspend from Browse — later.
+- **Suspended screen** (from Settings): searchable list, unsuspend per item.
 - Unsuspending keeps all history; overdue cards simply re-enter the due queue.
+  Suspending a never-introduced item creates a placeholder card (no FSRS progress).
 
 ### Tasks
-- [ ] `suspended` flag honored by review queue + lesson builder
-- [ ] Suspend/unsuspend actions + undo toast
-- [ ] Suspended list screen
+- [x] `suspended` flag honored by review queue + lesson builder
+- [x] Suspend/unsuspend actions (detail + quiz-after-wrong)
+- [x] Suspended list screen
 
 ---
 
 ## 7. Leeches (Phase 5)
 
-- **Definition**: a card is a leech when its lapse count (Again after having been learned)
-  reaches a threshold. **Both the threshold and the action are settings** (user decision).
-  Proposed defaults (unconfirmed): threshold 8, flag-only.
-- **Action on leech** (setting):
-  - Tag only (flagged, keeps reviewing), or
-  - Tag + auto-suspend
-- **Leech screen**: list of leeches with lapse counts and most-confused-with items.
-  Actions per item: edit definition, reset progress, suspend, unflag.
-- Leech toast during review when a card becomes a leech.
-- Tie-in: confusion data shows *why* it's a leech (e.g. always confused with 未 / 末).
+- **Definition**: a card is a leech when its FSRS lapse count reaches the threshold.
+  **Both settings (user-confirmed defaults): threshold 5, auto-suspend ON.**
+  Flag is derived from lapses (sweep on load/setting change); auto-suspension
+  applies at crossing and is never auto-removed.
+- **Leech screen** (from Settings): leeches by lapses desc; actions: view detail,
+  suspend/unsuspend, **reset** (deletes progress — item becomes new and is
+  re-taught via lessons; earlier-level resets revert current level until re-taught).
+  Edit-definition action arrives in Phase 6. No manual unflag (derived flag).
 
 ### Tasks
-- [ ] Lapse counting + leech flag
-- [ ] Leech setting (threshold + action)
-- [ ] Leech screen
+- [x] Lapse counting + leech flag (derived, sweep + on-answer)
+- [x] Leech settings (threshold 1–20, auto-suspend toggle)
+- [x] Leech screen (suspend/unsuspend + reset)
 
 ---
 
@@ -477,7 +475,7 @@ public hosting **only once**, when the app is done.
 | **2** | App skeleton + test environment (§11) | Vite/React/PWA running; `npm test` works; DEV app installs on iPhone over local HTTPS; Browse + Detail screens show content — **built + tested, pending iPhone check** |
 | **3** | Lessons + quiz mechanic | Can complete a 4-item lesson with retry-until-correct quiz — **built + tested, pending iPhone check** |
 | **4** | SRS reviews | Learned items come back due; Again/Good scheduling via FSRS works — **built + tested, pending iPhone check** |
-| **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed |
+| **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed — **built + tested, pending iPhone check** |
 | **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly |
 | **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted |
 | **8** | Adaptive distractors | Confusion-based distractor selection live |

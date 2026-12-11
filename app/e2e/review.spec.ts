@@ -4,7 +4,7 @@ test('settings: review limit defaults to 50, steps by 10, persists', async ({ pa
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByTestId('review-limit-value')).toHaveText('50')
-  await page.getByRole('button', { name: 'Increase review limit' }).click()
+  await page.getByRole('button', { name: 'Increase Review session limit' }).click()
   await expect(page.getByTestId('review-limit-value')).toHaveText('60')
   await page.reload()
   await page.getByRole('button', { name: 'Settings' }).click()

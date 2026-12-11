@@ -38,7 +38,7 @@ test('status coloring: known/settled in browse and detail cross-links', async ({
     data: {
       cards: [
         card('kanji:日', 'kanji', '日', { state: 2, stability: 30 }),
-        card('kanji:本', 'kanji', '本', { state: 1, stability: 2 }, true),
+        card('kanji:本', 'kanji', '本', { state: 1, stability: 2, lapses: 5 }, true),
         card('word:831bd5addd', 'word', '831bd5addd', { state: 1, stability: 1 }),
       ],
       reviewLogs: [], confusions: [], definitionEdits: [], settings: [],
@@ -57,9 +57,9 @@ test('status coloring: known/settled in browse and detail cross-links', async ({
   await expect(grid.getByRole('button', { name: '日' })).toHaveClass(/status-known/)
   await expect(grid.getByRole('button', { name: '日' })).toHaveAttribute('style', /rgb\(15, 94, 55\)/)
   const honCell = grid.getByRole('button', { name: '本' })
-  await expect(honCell).toHaveClass(/status-known/)
+  // lapses=5 at the default threshold: the leech sweep flags it and auto-suspends it
   await expect(honCell).toHaveClass(/status-leech/)
-  await expect(honCell).toHaveAttribute('style', /rgba\(46, 157, 79, 0\.22\)/)
+  await expect(honCell).toHaveClass(/status-suspended/)
   await expect(grid.getByRole('button', { name: '一' })).not.toHaveClass(/status-known/)
 
   await grid.getByRole('button', { name: '日' }).click()

@@ -22,7 +22,16 @@ export function parseBackup(text: string): Backup {
   if (b?.app !== BACKUP_APP_ID) throw new Error('This is not a Kanji app backup file.')
   if (typeof b.schema !== 'number' || b.schema > BACKUP_SCHEMA)
     throw new Error(`Backup is from a newer app version (schema ${b.schema}).`)
-  for (const t of TABLES) if (!Array.isArray(b.data?.[t])) throw new Error(`Backup is missing "${t}".`)
+  for (const t of TABLES) {
+    if (!Array.isArray(b.data?.[t])) {
+      // Backups from before excludedPairs existed import with an empty table.
+      if (t === 'excludedPairs') {
+        b.data[t] = []
+        continue
+      }
+      throw new Error(`Backup is missing "${t}".`)
+    }
+  }
   return b
 }
 

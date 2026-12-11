@@ -1,14 +1,21 @@
 import {
+  LEECH_THRESHOLD_MAX,
+  LEECH_THRESHOLD_MIN,
   REVIEW_LIMIT_MAX,
   REVIEW_LIMIT_MIN,
   REVIEW_LIMIT_STEP,
+  clampLeechThreshold,
   clampReviewLimit,
   type AppSettings,
 } from '../settings/settings'
 
+export type ManageScreenName = 'suspended' | 'leeches' | 'pairs'
+
 interface Props {
   settings: AppSettings
+  counts: { suspended: number; leeches: number; pairs: number }
   onChange: (key: keyof AppSettings, value: boolean | number) => void
+  onOpenManage: (screen: ManageScreenName) => void
 }
 
 function ToggleRow({
@@ -41,7 +48,57 @@ function ToggleRow({
   )
 }
 
-export function SettingsScreen({ settings, onChange }: Props) {
+function StepperRow({
+  label,
+  description,
+  value,
+  min,
+  max,
+  step,
+  testId,
+  onChange,
+}: {
+  label: string
+  description: string
+  value: number
+  min: number
+  max: number
+  step: number
+  testId?: string
+  onChange: (v: number) => void
+}) {
+  return (
+    <div className="settings-row">
+      <div className="settings-text">
+        <div>{label}</div>
+        <div className="muted small">{description}</div>
+      </div>
+      <div className="stepper">
+        <button
+          className="stepper-btn secondary"
+          aria-label={`Decrease ${label}`}
+          disabled={value <= min}
+          onClick={() => onChange(value - step)}
+        >
+          −
+        </button>
+        <span className="stepper-value" {...(testId ? { 'data-testid': testId } : {})}>
+          {value}
+        </span>
+        <button
+          className="stepper-btn secondary"
+          aria-label={`Increase ${label}`}
+          disabled={value >= max}
+          onClick={() => onChange(value + step)}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function SettingsScreen({ settings, counts, onChange, onOpenManage }: Props) {
   return (
     <div className="settings-screen">
       <h1 className="screen-title">Settings</h1>
@@ -64,33 +121,47 @@ export function SettingsScreen({ settings, onChange }: Props) {
           value={settings.audioAutoplay}
           onToggle={() => onChange('audioAutoplay', !settings.audioAutoplay)}
         />
-        <div className="settings-row">
-          <div className="settings-text">
-            <div>Review session limit</div>
-            <div className="muted small">Max cards per review session (newly due cards are wrapped in until this cap)</div>
-          </div>
-          <div className="stepper">
-            <button
-              className="stepper-btn secondary"
-              aria-label="Decrease review limit"
-              disabled={settings.reviewLimit <= REVIEW_LIMIT_MIN}
-              onClick={() => onChange('reviewLimit', clampReviewLimit(settings.reviewLimit - REVIEW_LIMIT_STEP))}
-            >
-              −
-            </button>
-            <span className="stepper-value" data-testid="review-limit-value">
-              {settings.reviewLimit}
-            </span>
-            <button
-              className="stepper-btn secondary"
-              aria-label="Increase review limit"
-              disabled={settings.reviewLimit >= REVIEW_LIMIT_MAX}
-              onClick={() => onChange('reviewLimit', clampReviewLimit(settings.reviewLimit + REVIEW_LIMIT_STEP))}
-            >
-              +
-            </button>
-          </div>
-        </div>
+        <StepperRow
+          label="Review session limit"
+          description="Max cards per review session (newly due cards are wrapped in until this cap)"
+          value={settings.reviewLimit}
+          min={REVIEW_LIMIT_MIN}
+          max={REVIEW_LIMIT_MAX}
+          step={REVIEW_LIMIT_STEP}
+          testId="review-limit-value"
+          onChange={(v) => onChange('reviewLimit', clampReviewLimit(v))}
+        />
+        <StepperRow
+          label="Leech threshold"
+          description="Lapses (Again ratings) before a card is flagged a leech"
+          value={settings.leechThreshold}
+          min={LEECH_THRESHOLD_MIN}
+          max={LEECH_THRESHOLD_MAX}
+          step={1}
+          testId="leech-threshold-value"
+          onChange={(v) => onChange('leechThreshold', clampLeechThreshold(v))}
+        />
+        <ToggleRow
+          label="Auto-suspend leeches"
+          description="Suspend a card automatically when it becomes a leech"
+          value={settings.leechAutoSuspend}
+          onToggle={() => onChange('leechAutoSuspend', !settings.leechAutoSuspend)}
+        />
+      </section>
+
+      <section className="card">
+        <button className="settings-entry" onClick={() => onOpenManage('suspended')}>
+          <span>Suspended items</span>
+          <span className="muted">{counts.suspended}</span>
+        </button>
+        <button className="settings-entry" onClick={() => onOpenManage('leeches')}>
+          <span>Leeches</span>
+          <span className="muted">{counts.leeches}</span>
+        </button>
+        <button className="settings-entry" onClick={() => onOpenManage('pairs')}>
+          <span>Excluded pairs</span>
+          <span className="muted">{counts.pairs}</span>
+        </button>
       </section>
     </div>
   )

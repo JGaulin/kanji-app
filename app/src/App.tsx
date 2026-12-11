@@ -13,9 +13,11 @@ import { selectNextLesson } from './lessons/lessonSession'
 import { BrowseScreen } from './screens/BrowseScreen'
 import { KanjiDetail, WordDetail } from './screens/DetailScreens'
 import { LessonScreen, type LessonResult } from './screens/LessonScreen'
+import { LeechScreen, PairsScreen, SuspendedScreen } from './screens/ManageScreens'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/settings'
+import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import './App.css'
 
@@ -29,6 +31,9 @@ type Screen =
   | { name: 'word'; id: string }
   | { name: 'lesson'; items: SequenceItem[] }
   | { name: 'review' }
+  | { name: 'suspended' }
+  | { name: 'leeches' }
+  | { name: 'pairs' }
 
 export default function App() {
   const [stack, setStack] = useState<Screen[]>([{ name: 'home' }])
@@ -41,6 +46,8 @@ export default function App() {
   const [cardsById, setCardsById] = useState<Map<string, Card>>(new Map())
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS)
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
+  const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
+  const combinedPairs = new Set<string>([...(content?.confusablePairs ?? []), ...dbPairKeys])
   const [message, setMessage] = useState('')
   const [tick, setTick] = useState(0)
   const refresh = () => setTick((t) => t + 1)
@@ -64,12 +71,41 @@ export default function App() {
   const loadCounts = () => {
     db.cards.count().then(setCardCount)
     db.cards.toArray().then((cards) => {
-      setIntroducedIds(new Set(cards.map((c) => c.id)))
+      // Introduced = has FSRS progress (placeholder suspended cards don't count)
+      setIntroducedIds(new Set(cards.filter((c) => c.fsrs != null || c.learnedAt > 0).map((c) => c.id)))
       setCardsById(new Map(cards.map((c) => [c.id, c])))
       setSuspendedIds(new Set(cards.filter((c) => c.suspended).map((c) => c.id)))
-      setDueCount(cards.filter((c) => !c.suspended && c.due <= now()).length)
+      setDueCount(cards.filter((c) => !c.suspended && c.fsrs != null && c.due <= now()).length)
     })
+    db.excludedPairs.toArray().then((rows) => setDbPairKeys(new Set(rows.map((r) => r.id))))
   }
+
+  // Seed built-in confusable pairs into the DB on first run (removable in-app after that)
+  useEffect(() => {
+    if (!content || content.confusablePairs.size === 0) return
+    ;(async () => {
+      const flag = await db.settings.get('seededPairs')
+      if (flag?.value === true) return
+      const t = now()
+      const rows = [...content.confusablePairs].map((key) => {
+        const [aId, bId] = key.split('|')
+        return { id: key, aId, bId, source: 'builtin' as const, createdAt: t }
+      })
+      await db.transaction('rw', db.excludedPairs, db.settings, async () => {
+        await db.excludedPairs.bulkPut(rows)
+        await db.settings.put({ key: 'seededPairs', value: true })
+      })
+      setDbPairKeys((prev) => new Set([...prev, ...rows.map((r) => r.id)]))
+    })()
+  }, [content])
+
+  // Keep leech flags/auto-suspension in sync with settings + imported data
+  useEffect(() => {
+    sweepLeeches(db, settings).then((changed) => {
+      if (changed > 0) loadCounts()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
   useEffect(() => {
     navigator.storage?.persist?.()
@@ -129,14 +165,15 @@ export default function App() {
     const cards: Card[] = results.map((r) => {
       const existing = cardsById.get(r.id)
       const sched = scheduleCard(existing?.fsrs, r.good ? 'good' : 'again', t)
+      const outcome = leechOutcome(sched.fsrs, existing?.suspended ?? false, settings)
       return {
         id: r.id,
         itemType: r.id.startsWith('kanji:') ? 'kanji' : 'word',
         itemId: r.id.slice(r.id.indexOf(':') + 1),
         due: sched.due,
         fsrs: sched.fsrs,
-        suspended: existing?.suspended ?? false,
-        leech: existing?.leech ?? false,
+        suspended: outcome.suspended,
+        leech: outcome.leech,
         learnedAt: existing?.learnedAt ?? t,
       } as Card
     })
@@ -172,8 +209,45 @@ export default function App() {
   }
 
   async function onSettingChange(key: keyof AppSettings, value: boolean | number) {
-    setSettings((s) => ({ ...s, [key]: value }) as AppSettings)
+    const next = { ...settings, [key]: value } as AppSettings
+    setSettings(next)
     await db.settings.put({ key, value })
+    if (key === 'leechThreshold' || key === 'leechAutoSuspend') {
+      const changed = await sweepLeeches(db, next)
+      if (changed > 0) loadCounts()
+    }
+  }
+
+  async function handleToggleSuspend(itemType: 'kanji' | 'word', id: string) {
+    const existing = cardsById.get(id)
+    if (existing) {
+      await db.cards.put({ ...existing, suspended: !existing.suspended })
+    } else {
+      await db.cards.put({
+        id,
+        itemType,
+        itemId: id.slice(id.indexOf(':') + 1),
+        due: now(),
+        fsrs: null,
+        suspended: true,
+        leech: false,
+        learnedAt: 0,
+      })
+    }
+    loadCounts()
+  }
+
+  async function handleExcludePair(aId: string, bId: string) {
+    const key = [aId, bId].sort().join('|')
+    if (combinedPairs.has(key)) return
+    await db.excludedPairs.put({
+      id: key,
+      aId: [aId, bId].sort()[0],
+      bId: [aId, bId].sort()[1],
+      source: 'manual',
+      createdAt: now(),
+    })
+    setDbPairKeys((prev) => new Set(prev).add(key))
   }
 
   const openKanji = (char: string) => push({ name: 'kanji', char })
@@ -255,14 +329,33 @@ export default function App() {
 
         {screen.name === 'kanji' &&
           (content ? (
-            <KanjiDetail content={content} char={screen.char} cardsById={cardsById} onOpenWord={openWord} onOpenKanji={openKanji} />
+            <KanjiDetail
+              content={content}
+              char={screen.char}
+              cardsById={cardsById}
+              suspended={cardsById.get(`kanji:${screen.char}`)?.suspended ?? false}
+              onToggleSuspend={() => handleToggleSuspend('kanji', `kanji:${screen.char}`)}
+              excludedPairKeys={combinedPairs}
+              onExcludePair={handleExcludePair}
+              onOpenWord={openWord}
+              onOpenKanji={openKanji}
+            />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
           ))}
 
         {screen.name === 'word' &&
           (content ? (
-            <WordDetail content={content} wordId={screen.id} cardsById={cardsById} onOpenKanji={openKanji} />
+            <WordDetail
+              content={content}
+              wordId={screen.id}
+              cardsById={cardsById}
+              suspended={cardsById.get(screen.id)?.suspended ?? false}
+              onToggleSuspend={() => handleToggleSuspend('word', screen.id)}
+              excludedPairKeys={combinedPairs}
+              onExcludePair={handleExcludePair}
+              onOpenKanji={openKanji}
+            />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
           ))}
@@ -274,16 +367,48 @@ export default function App() {
               items={screen.items}
               preferredIds={new Set([...introducedIds, ...screen.items.map((i) => i.id)])}
               confusions={confusions}
+              confusablePairs={combinedPairs}
               settings={settings}
               onComplete={onLessonComplete}
+              onSuspendItem={(item) => handleToggleSuspend(item.type, item.id)}
             />
           ) : (
             <p className="muted">Loading dictionary…</p>
           ))}
 
         {screen.name === 'settings' && (
-          <SettingsScreen settings={settings} onChange={onSettingChange} />
+          <SettingsScreen
+            settings={settings}
+            counts={{
+              suspended: [...cardsById.values()].filter((c) => c.suspended).length,
+              leeches: [...cardsById.values()].filter((c) => c.leech).length,
+              pairs: combinedPairs.size,
+            }}
+            onChange={onSettingChange}
+            onOpenManage={(name) => push({ name })}
+          />
         )}
+
+        {screen.name === 'suspended' &&
+          (content ? (
+            <SuspendedScreen content={content} onOpenKanji={openKanji} onOpenWord={openWord} onChanged={refresh} />
+          ) : (
+            <p className="muted">Loading dictionary…</p>
+          ))}
+
+        {screen.name === 'leeches' &&
+          (content ? (
+            <LeechScreen content={content} onOpenKanji={openKanji} onOpenWord={openWord} onChanged={refresh} />
+          ) : (
+            <p className="muted">Loading dictionary…</p>
+          ))}
+
+        {screen.name === 'pairs' &&
+          (content ? (
+            <PairsScreen content={content} onChanged={refresh} />
+          ) : (
+            <p className="muted">Loading dictionary…</p>
+          ))}
 
         {screen.name === 'review' &&
           (content ? (
@@ -291,6 +416,7 @@ export default function App() {
               content={content}
               settings={settings}
               confusions={confusions}
+              confusablePairs={combinedPairs}
               preferredIds={introducedIds}
               onProgress={loadCounts}
               onFinish={() => {

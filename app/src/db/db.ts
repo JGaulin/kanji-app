@@ -42,12 +42,21 @@ export interface Setting {
   value: unknown
 }
 
+export interface ExcludedPair {
+  id: string // `${aId}|${bId}` sorted
+  aId: string
+  bId: string
+  source: 'builtin' | 'manual'
+  createdAt: number
+}
+
 export class KanjiDB extends Dexie {
   cards!: EntityTable<Card, 'id'>
   reviewLogs!: EntityTable<ReviewLog, 'id'>
   confusions!: EntityTable<Confusion, 'id'>
   definitionEdits!: EntityTable<DefinitionEdit, 'itemKey'>
   settings!: EntityTable<Setting, 'key'>
+  excludedPairs!: EntityTable<ExcludedPair, 'id'>
 
   constructor(name = 'kanji-app') {
     super(name)
@@ -58,9 +67,19 @@ export class KanjiDB extends Dexie {
       definitionEdits: 'itemKey',
       settings: 'key',
     })
+    this.version(2).stores({
+      excludedPairs: 'id',
+    })
   }
 }
 
 export const db = new KanjiDB()
 
-export const TABLES = ['cards', 'reviewLogs', 'confusions', 'definitionEdits', 'settings'] as const
+export const TABLES = [
+  'cards',
+  'reviewLogs',
+  'confusions',
+  'definitionEdits',
+  'settings',
+  'excludedPairs',
+] as const

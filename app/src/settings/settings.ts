@@ -7,18 +7,31 @@ export interface AppSettings {
   autoAdvance: boolean
   /** Max cards per review session (default 50). */
   reviewLimit: number
+  /** Lapses (Again ratings) at which a card becomes a leech (default 5). */
+  leechThreshold: number
+  /** Suspend leeches automatically when they cross the threshold (default on). */
+  leechAutoSuspend: boolean
 }
 
 export const REVIEW_LIMIT_MIN = 10
 export const REVIEW_LIMIT_MAX = 200
 export const REVIEW_LIMIT_STEP = 10
+export const LEECH_THRESHOLD_MIN = 1
+export const LEECH_THRESHOLD_MAX = 20
 
-/** Defaults (user-confirmed 2026-12-11): furigana ON, audio autoplay ON, auto-advance ON, review limit 50. */
+/** Defaults (user-confirmed 2026-12-11): furigana ON, audio ON, auto-advance ON, review limit 50, leech 5 + auto-suspend ON. */
 export const DEFAULT_SETTINGS: AppSettings = {
   furigana: true,
   audioAutoplay: true,
   autoAdvance: true,
   reviewLimit: 50,
+  leechThreshold: 5,
+  leechAutoSuspend: true,
+}
+
+export function clampLeechThreshold(n: number): number {
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.leechThreshold
+  return Math.min(LEECH_THRESHOLD_MAX, Math.max(LEECH_THRESHOLD_MIN, Math.round(n)))
 }
 
 export function clampReviewLimit(n: number): number {
@@ -27,12 +40,15 @@ export function clampReviewLimit(n: number): number {
 }
 
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
-  const [furigana, audioAutoplay, autoAdvance, reviewLimit] = await Promise.all([
-    db.settings.get('furigana'),
-    db.settings.get('audioAutoplay'),
-    db.settings.get('autoAdvance'),
-    db.settings.get('reviewLimit'),
-  ])
+  const [furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend] =
+    await Promise.all([
+      db.settings.get('furigana'),
+      db.settings.get('audioAutoplay'),
+      db.settings.get('autoAdvance'),
+      db.settings.get('reviewLimit'),
+      db.settings.get('leechThreshold'),
+      db.settings.get('leechAutoSuspend'),
+    ])
   return {
     furigana: typeof furigana?.value === 'boolean' ? furigana.value : DEFAULT_SETTINGS.furigana,
     audioAutoplay:
@@ -43,5 +59,13 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof reviewLimit?.value === 'number'
         ? clampReviewLimit(reviewLimit.value)
         : DEFAULT_SETTINGS.reviewLimit,
+    leechThreshold:
+      typeof leechThreshold?.value === 'number'
+        ? clampLeechThreshold(leechThreshold.value)
+        : DEFAULT_SETTINGS.leechThreshold,
+    leechAutoSuspend:
+      typeof leechAutoSuspend?.value === 'boolean'
+        ? leechAutoSuspend.value
+        : DEFAULT_SETTINGS.leechAutoSuspend,
   }
 }

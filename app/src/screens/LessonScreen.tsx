@@ -17,8 +17,10 @@ interface Props {
   items: SequenceItem[]
   preferredIds: ReadonlySet<string>
   confusions: ReadonlyMap<string, number>
+  confusablePairs?: ReadonlySet<string>
   settings: AppSettings
   onComplete: (results: LessonResult[]) => void
+  onSuspendItem?: (item: SequenceItem) => void
 }
 
 function speakText(content: Content, item: SequenceItem): string {
@@ -57,7 +59,7 @@ function ItemDetails({ content, item }: { content: Content; item: SequenceItem }
   )
 }
 
-export function LessonScreen({ content, items, preferredIds, confusions, settings, onComplete }: Props) {
+export function LessonScreen({ content, items, preferredIds, confusions, confusablePairs, settings, onComplete, onSuspendItem }: Props) {
   const [teachIdx, setTeachIdx] = useState(0)
   const [phase, setPhase] = useState<'teach' | 'quiz' | 'done'>('teach')
   const quizOrder = useMemo(() => {
@@ -112,6 +114,10 @@ export function LessonScreen({ content, items, preferredIds, confusions, setting
 
   if (phase === 'quiz' && quizItem) {
     const last = quizIdx === quizOrder.length - 1
+    const advance = () => {
+      if (last) setPhase('done')
+      else setQuizIdx(quizIdx + 1)
+    }
     return (
       <QuizRunner
         key={`${quizItem.id}:${quizIdx}`}
@@ -119,14 +125,21 @@ export function LessonScreen({ content, items, preferredIds, confusions, setting
         item={quizItem}
         preferredIds={preferredIds}
         confusions={confusions}
+        confusablePairs={confusablePairs}
         settings={settings}
         progressLabel={`${quizIdx + 1} / ${quizOrder.length}`}
         nextLabel={last ? 'Finish' : 'Next'}
         onAnswer={(r) => resultsRef.current.set(r.id, r)}
-        onAdvance={() => {
-          if (last) setPhase('done')
-          else setQuizIdx(quizIdx + 1)
-        }}
+        onAdvance={advance}
+        onSuspend={
+          onSuspendItem
+            ? () => {
+                resultsRef.current.delete(quizItem.id)
+                onSuspendItem(quizItem)
+                advance()
+              }
+            : undefined
+        }
       />
     )
   }

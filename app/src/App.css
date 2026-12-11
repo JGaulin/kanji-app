@@ -153,6 +153,8 @@ button, .button {
 .quiz-option.right { background: #2e9d4f; color: #fff; }
 .quiz-option.wrong { background: #d23c3c; color: #fff; }
 .quiz-next { margin-top: 8px; flex: none; }
+.quiz-listen-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.suspend-btn { margin: 0; padding: 6px 14px; font-size: 14px; }
 ruby rt { font-size: 0.42em; }
 
 
@@ -177,3 +179,18 @@ ruby rt { font-size: 0.42em; }
 .stepper-btn { margin: 0; width: 38px; height: 38px; padding: 0; font-size: 20px; line-height: 1; }
 .stepper-btn:disabled { opacity: 0.35; }
 .stepper-value { min-width: 44px; text-align: center; font-size: 17px; font-weight: 700; }
+
+/* manage screens (suspended / leeches / excluded pairs) */
+.manage-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.manage-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.manage-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border-radius: 12px; padding: 8px 10px; margin: 0 0 8px;
+}
+.manage-main {
+  flex: 1; min-width: 0; margin: 0; background: transparent; color: inherit;
+  text-align: left; padding: 4px 2px;
+}
+.manage-main-text { flex: 1; min-width: 0; padding: 4px 2px; }
+.settings-entry { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0; background: transparent; color: inherit; padding: 12px 2px; text-align: left; }
+.settings-entry + .settings-entry { border-top: 1px solid rgba(127, 127, 127, 0.2); }
