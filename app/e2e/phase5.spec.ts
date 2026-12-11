@@ -9,6 +9,7 @@ test('detail suspend flows through the suspended list', async ({ page }) => {
   await page.getByRole('button', { name: 'Suspend', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Unsuspend' })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Home' }).click()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByRole('button', { name: /Suspended items/ })).toContainText('1')
   await page.getByRole('button', { name: /Suspended items/ }).click()
@@ -17,11 +18,11 @@ test('detail suspend flows through the suspended list', async ({ page }) => {
   await expect(page.getByText('Nothing suspended.')).toBeVisible()
 })
 
-test('pair exclusion: manual pair added and removed (44 built-in seeded)', async ({ page }) => {
+test('pair exclusion: manual pair added and removed (1488 built-in seeded)', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('card-count')).toHaveText('390')
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('44')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1488')
   await page.getByRole('button', { name: 'Home' }).click()
 
   await page.getByRole('button', { name: 'Browse' }).click()
@@ -33,14 +34,14 @@ test('pair exclusion: manual pair added and removed (44 built-in seeded)', async
   await page.getByLabel('Search items to exclude as a pair').fill('日本')
   await page.locator('button.link-row').filter({ hasText: 'にっぽん' }).first().click()
 
+  await page.getByRole('button', { name: 'Home' }).click()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('45')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1489')
   await page.getByRole('button', { name: /Excluded pairs/ }).click()
   const row = page.locator('.manage-row').filter({ hasText: '日本' })
   await row.getByRole('button', { name: 'Remove' }).click()
-  await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible()
   await page.getByRole('button', { name: '← Back' }).click()
-  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('44')
+  await expect(page.getByRole('button', { name: /Excluded pairs/ })).toContainText('1488')
 })
 
 test('leech sweep: imported card at 5 lapses is flagged and auto-suspended', async ({ page }) => {

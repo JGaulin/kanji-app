@@ -1,9 +1,15 @@
-"""Generate iOS launch (splash) images: icon art centered on the app background.
-Run: python3 scripts/make-splash.py  (stdlib only, row-run encoding)"""
-import os, struct, zlib
+"""Generate iOS launch (splash) images: white 字 on deep green.
+Requires Pillow (`pip install pillow`). Run: python3 scripts/make-splash.py"""
+import glob
+import os
+
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
 os.makedirs(OUT, exist_ok=True)
+
+GREEN = (15, 94, 55)
+YELLOW = (240, 190, 40)
 
 # (css width, css height, scale) -> pixel sizes for common iPhones (portrait)
 SIZES = [
@@ -11,41 +17,33 @@ SIZES = [
     (390, 844, 3), (393, 852, 3), (414, 896, 2),
     (414, 896, 3), (430, 932, 3),
 ]
-BG = bytes((30, 30, 36))
-RED = bytes((210, 60, 60))
-YELLOW = bytes((240, 190, 40))
+
+
+def find_marufont(size):
+    candidates = glob.glob('/System/Library/Fonts/*ProN*.ttc') + glob.glob(
+        '/System/Library/Fonts/*丸ゴ*W4.ttc')
+    for path in candidates:
+        for index in range(8):
+            try:
+                font = ImageFont.truetype(path, size, index=index)
+            except Exception:
+                break
+            if 'Maru' in font.getname()[0]:
+                return font
+    raise RuntimeError('Hiragino Maru Gothic font not found on this Mac')
 
 
 def splash(path, w, h, dev):
-    cx, cy = w / 2, h * 0.45
-    r = w * 0.28
-    band_top = int(h * 0.92) if dev else None
-    rows = []
-    for y in range(h):
-        if dev and y >= band_top:
-            rows.append(b'\x00' + YELLOW * w)
-            continue
-        dy = y - cy
-        rem = r * r - dy * dy
-        if rem <= 0:
-            rows.append(b'\x00' + BG * w)
-        else:
-            dx = int(rem ** 0.5)
-            left = max(0, int(cx - dx))
-            right = min(w, int(cx + dx))
-            rows.append(b'\x00' + BG * left + RED * (right - left) + BG * (w - right))
-    def chunk(t, d):
-        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xFFFFFFFF)
-    data = (b'\x89PNG\r\n\x1a\n'
-            + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
-            + chunk(b'IDAT', zlib.compress(b''.join(rows), 9))
-            + chunk(b'IEND', b''))
-    with open(path, 'wb') as f:
-        f.write(data)
+    img = Image.new('RGB', (w, h), GREEN)
+    d = ImageDraw.Draw(img)
+    if dev:
+        d.rectangle([0, int(h * 0.92), w, h], fill=YELLOW)
+    font = find_marufont(int(w * 0.42))
+    d.text((w / 2, h * 0.45), '字', font=font, fill=(255, 255, 255), anchor='mm')
+    img.save(path)
 
 
 for cw, ch, scale in SIZES:
-    w, h = cw * scale, ch * scale
-    splash(os.path.join(OUT, f'splash-{cw}x{ch}.png'), w, h, False)
-    splash(os.path.join(OUT, f'dev-splash-{cw}x{ch}.png'), w, h, True)
+    splash(os.path.join(OUT, f'splash-{cw}x{ch}.png'), cw * scale, ch * scale, False)
+    splash(os.path.join(OUT, f'dev-splash-{cw}x{ch}.png'), cw * scale, ch * scale, True)
 print('splash images written:', len(SIZES) * 2)

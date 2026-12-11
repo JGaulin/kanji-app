@@ -139,10 +139,11 @@ Word {
 - [x] Sanity report (`app/data-pipeline/REPORT.md`): 0 orphans, 0 missing meanings, sequence rule-validated
 - [x] Duplicate-meaning candidate generation for hand-pass: exact-gloss groups +
       token-similarity candidates (§4), grouped by level in `data-pipeline/handpass/`
-- [~] Hand-pass → `data/overrides/confusable-pairs.json` (exclude / keep per pair;
-      grammatical-only differences = exclude). **N5 fully done 2026-12-11** (44 pairs
-      curated; log in `data-pipeline/handpass/n5-decisions.md`; final 2 pairs +
-      demonstrative glosses resolved as keep). Other levels before use.
+- [x] Hand-pass → `data/overrides/confusable-pairs.json` (exclude / keep per pair;
+      grammatical-only differences = exclude). N5 individually reviewed (44 pairs);
+      N4 individually reviewed + N3–N1 by gloss-pattern families (exact groups,
+      parenthetical-only, transitivity) — 1,488 pairs total
+      (`handpass/n4plus-decisions.md`). Unresolved: 住む/生きる, 思う/考える (kept).
 
 ---
 

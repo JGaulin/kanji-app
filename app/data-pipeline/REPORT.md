@@ -1,11 +1,11 @@
-# Data pipeline report — 2026-12-11T05:41:00.900267+00:00
+# Data pipeline report — 2026-12-11T08:01:11.516222+00:00
 
 - Kanji total: **2542** (2383 listed + 159 unlisted added)
 - Words total: **7811**
 - JMdict meanings matched: 7800; OpenJLPT fallback: 11; missing meanings: 0
 - Unlisted kanji missing from KANJIDIC2: 0 []
 - Orphan words (never emitted in any sequence): 0 []
-- Confusable pairs (curated): 44; invalid pairs skipped: 0
+- Confusable pairs (curated): 1488; invalid pairs skipped: 0
 
 | Level | Kanji listed | Kanji added | Words (effective) | Words pushed up | Sequence items | Exact dup groups | Token candidates |
 |---|---|---|---|---|---|---|---|
