@@ -19,36 +19,44 @@ test('definition editing: save custom wording, then reset to dictionary', async 
   await expect(page.getByText('Japan (country)')).toHaveCount(0)
 })
 
-test('auto-backup: starting a lesson when never backed up downloads kanji-latest.json', async ({ page }) => {
+test('auto-backup: no download at lesson start; downloads on completion', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('card-count')).toHaveText('390')
-  const downloadPromise = page.waitForEvent('download', { timeout: 10000 })
+
+  const earlyDownload = page.waitForEvent('download', { timeout: 1500 }).catch(() => null)
   await page.getByRole('button', { name: /New Lesson/ }).click()
+  expect(await earlyDownload).toBeNull()
+  await expect(page.getByTestId('lesson-teach')).toBeVisible()
+
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Start Quiz' }).click()
+  for (let q = 0; q < 4; q++) {
+    const right = page.locator('.quiz-option.right')
+    for (let attempt = 0; attempt < 6 && (await right.count()) === 0; attempt++) {
+      await page.locator('.quiz-option:enabled').first().click()
+    }
+    await expect(right).toBeVisible()
+    if (q < 3) {
+      await expect(page.locator('[data-testid="lesson-quiz"] > p').first()).toContainText(`${q + 2} / 4`, {
+        timeout: 5000,
+      })
+    }
+  }
+  await expect(page.getByTestId('lesson-done')).toBeVisible({ timeout: 5000 })
+  const downloadPromise = page.waitForEvent('download', { timeout: 10000 })
+  await page.getByRole('button', { name: 'Done' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe('kanji-latest.json')
 })
 
-test('backup reminder: shown when stale (auto-backup off), clears after manual export', async ({ page }) => {
-  await page.goto('/')
-  page.on('dialog', (d) => d.accept())
-  const backup = {
-    app: 'kanji-app', schema: 1, exportedAt: '2026-12-11T00:00:00.000Z',
-    data: {
-      cards: [], reviewLogs: [], confusions: [], definitionEdits: [], excludedPairs: [],
-      settings: [
-        { key: 'autoBackup', value: false },
-        { key: 'lastExportAt', value: 0 },
-        { key: 'backupReminderDays', value: 2 },
-      ],
-    },
-  }
-  await page.getByTestId('import-input').setInputFiles({
-    name: 'backup.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(backup)),
+test('manual export: downloads a dated backup file', async ({ page }) => {
+  // Force the download branch (headless WebKit otherwise takes navigator.share)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true })
   })
-  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
-  const banner = page.getByTestId('backup-banner')
-  await expect(banner).toBeVisible()
-  await banner.getByRole('button', { name: 'Export backup' }).click()
-  await expect(banner).toHaveCount(0)
+  await page.goto('/')
+  const downloadPromise = page.waitForEvent('download', { timeout: 10000 })
+  await page.getByRole('button', { name: 'Export backup' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/kanji-backup-\d{4}-\d{2}-\d{2}\.json/)
 })

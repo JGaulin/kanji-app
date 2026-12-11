@@ -11,9 +11,7 @@ export interface AppSettings {
   leechThreshold: number
   /** Suspend leeches automatically when they cross the threshold (default on). */
   leechAutoSuspend: boolean
-  /** Days without a backup before auto-backup/reminder kicks in (default 2). */
-  backupReminderDays: number
-  /** Trigger a backup download at lesson start/completion when stale (default on). */
+  /** Trigger a backup download at lesson completion when stale (default on). */
   autoBackup: boolean
   /** Hours between auto-backup prompts: 1–168, default 24; 0 = never. */
   autoBackupHours: number
@@ -42,15 +40,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewLimit: 50,
   leechThreshold: 5,
   leechAutoSuspend: true,
-  backupReminderDays: 2,
   autoBackup: true,
   autoBackupHours: 24,
   lastExportAt: null,
-}
-
-export function clampBackupReminderDays(n: number): number {
-  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.backupReminderDays
-  return Math.min(30, Math.max(1, Math.round(n)))
 }
 
 export function clampLeechThreshold(n: number): number {
@@ -66,7 +58,7 @@ export function clampReviewLimit(n: number): number {
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
   const [
     furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
-    backupReminderDays, lastExportAt, autoBackup, autoBackupHours,
+    lastExportAt, autoBackup, autoBackupHours,
   ] = await Promise.all([
     db.settings.get('furigana'),
     db.settings.get('audioAutoplay'),
@@ -74,7 +66,6 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
     db.settings.get('reviewLimit'),
     db.settings.get('leechThreshold'),
     db.settings.get('leechAutoSuspend'),
-    db.settings.get('backupReminderDays'),
     db.settings.get('lastExportAt'),
     db.settings.get('autoBackup'),
     db.settings.get('autoBackupHours'),
@@ -97,10 +88,6 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof leechAutoSuspend?.value === 'boolean'
         ? leechAutoSuspend.value
         : DEFAULT_SETTINGS.leechAutoSuspend,
-    backupReminderDays:
-      typeof backupReminderDays?.value === 'number'
-        ? clampBackupReminderDays(backupReminderDays.value)
-        : DEFAULT_SETTINGS.backupReminderDays,
     lastExportAt:
       typeof lastExportAt?.value === 'number' ? lastExportAt.value : null,
     autoBackup:

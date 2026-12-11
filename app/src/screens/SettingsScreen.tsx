@@ -6,7 +6,6 @@ import {
   REVIEW_LIMIT_STEP,
   AUTO_BACKUP_HOURS_MAX,
   clampAutoBackupHours,
-  clampBackupReminderDays,
   clampLeechThreshold,
   clampReviewLimit,
   type AppSettings,
@@ -153,7 +152,7 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
         />
         <ToggleRow
           label="Auto-backup"
-          description="At lesson start/completion, present the backup download to save (iOS intercepts it — tap through to save/overwrite in iCloud Drive)"
+          description="When a lesson is completed and the interval has elapsed, present the backup download to save (iOS intercepts it — tap through to save/overwrite in iCloud Drive)"
           value={settings.autoBackup}
           onToggle={() => onChange('autoBackup', !settings.autoBackup)}
         />
@@ -166,16 +165,6 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           step={1}
           testId="auto-backup-hours-value"
           onChange={(v) => onChange('autoBackupHours', clampAutoBackupHours(v))}
-        />
-        <StepperRow
-          label="Backup interval"
-          description="Auto-backup and remind me after this many days without a backup"
-          value={settings.backupReminderDays}
-          min={1}
-          max={30}
-          step={1}
-          testId="backup-days-value"
-          onChange={(v) => onChange('backupReminderDays', clampBackupReminderDays(v))}
         />
       </section>
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { backupFileName, downloadBackupFile, exportBackup, importBackup, latestChangeAt, parseBackup } from './backup/backup'
-import { backupReminderDue, daysSinceBackup } from './backup/reminder'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
 import { db, type Card } from './db/db'
@@ -115,7 +114,7 @@ export default function App() {
    * Present the backup download (iOS intercepts it with a preview the user
    * saves manually, overwriting kanji-latest.json) when the auto-backup
    * interval has elapsed since the last save and progress changed since then.
-   * Called at lesson start and lesson completion.
+   * Called only at lesson completion.
    */
   async function attemptAutoBackup(): Promise<boolean> {
     if (!settingsLoaded || !settings.autoBackup || settings.autoBackupHours <= 0) return false
@@ -135,7 +134,7 @@ export default function App() {
       autoBackupAttemptedRef.current = `${latest}:${t}`
       return true
     } catch {
-      return false // reminder banner remains as the fallback
+      return false // manual Export remains the fallback
     }
   }
 
@@ -198,7 +197,6 @@ export default function App() {
     if (!content) return
     const level = currentLevel(content.sequence, introducedIds, suspendedIds)
     const items = selectNextLesson(content.sequence[level], introducedIds, suspendedIds)
-    void attemptAutoBackup()
     push({ name: 'lesson', items })
   }
 
@@ -354,17 +352,6 @@ export default function App() {
               </div>
               <div className="muted">Today: {new Date(now()).toDateString()}</div>
             </section>
-
-            {backupReminderDue(settings.lastExportAt, now(), settings.backupReminderDays) && (
-              <section className="card backup-banner" data-testid="backup-banner">
-                <div>
-                  {daysSinceBackup(settings.lastExportAt, now()) == null
-                    ? "You haven't exported a backup yet — your progress lives only on this phone."
-                    : `No backup exported in ${daysSinceBackup(settings.lastExportAt, now())} days. Export one to keep a copy of your progress.`}
-                </div>
-                <button onClick={onExport}>Export backup</button>
-              </section>
-            )}
 
             <section className="card">
               <h2>Backup</h2>

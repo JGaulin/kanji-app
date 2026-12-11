@@ -402,12 +402,14 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
   settings, schema version, export date. Shared via iOS share sheet / download.
 - Import → validate schema version, confirm overwrite, restore.
 - Call `navigator.storage.persist()` to reduce chance of iOS evicting data.
-- Reminder banner if no export in N days (configurable) since iOS may clear web app storage.
+- Auto-backup: when the auto-backup interval (hours, default 24, 0 = never) has elapsed
+  since the last save and progress changed, completing a lesson presents the backup
+  download (iOS intercepts it; user saves/overwrites manually). No launch/review triggers.
 
 ### Tasks
 - [x] Export
 - [x] Import (with validation + confirmation; back-compatible with older backups)
-- [x] Persistent storage request + backup reminder (banner after N days without export, default 7, configurable in Settings; successful export records the date)
+- [x] Persistent storage request + auto-backup on lesson completion (hours interval in Settings)
 
 ---
 
