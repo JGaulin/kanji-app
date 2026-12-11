@@ -25,16 +25,24 @@ function entryOf(content: Content, id: string): AnyEntry | undefined {
   return content.kanjiById.get(id) ?? content.wordById.get(id)
 }
 
-export function primaryMeaning(content: Content, id: string): string {
-  return entryOf(content, id)?.meanings[0] ?? ''
+export function primaryMeaning(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): string {
+  return overrides?.get(id)?.[0] ?? entryOf(content, id)?.meanings[0] ?? ''
 }
 
 function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, ' ')
 }
 
-function glossSet(content: Content, id: string): Set<string> {
-  return new Set((entryOf(content, id)?.meanings ?? []).map(norm))
+function glossSet(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): Set<string> {
+  return new Set((overrides?.get(id) ?? entryOf(content, id)?.meanings ?? []).map(norm))
 }
 
 function pairKey(a: string, b: string): string {
@@ -55,6 +63,8 @@ interface CandidateOpts {
   confusions: ReadonlyMap<string, number> // `${targetId}|${pickedId}` -> count
   /** Combined curated + in-app excluded pairs (defaults to content pairs). */
   confusablePairs?: ReadonlySet<string>
+  /** In-app definition edits: item id -> edited meanings (win over dictionary). */
+  meaningOverrides?: ReadonlyMap<string, string[]>
   rng?: () => number
 }
 
@@ -73,7 +83,7 @@ export function buildQuestion(
   const rng = opts.rng ?? Math.random
   const targetEntry = entryOf(content, target.id)
   if (!targetEntry) return { targetId: target.id, optionIds: [target.id] }
-  const targetGlosses = glossSet(content, target.id)
+  const targetGlosses = glossSet(content, target.id, opts.meaningOverrides)
   const targetLevelIdx = LEVELS.indexOf(targetEntry.level)
 
   const allOfType = target.type === 'kanji' ? [...content.kanjiById.values()] : [...content.wordById.values()]
@@ -88,7 +98,7 @@ export function buildQuestion(
   const acceptable = (e: AnyEntry): boolean => {
     if (e.id === target.id) return false
     if (pairs.has(pairKey(target.id, e.id))) return false
-    const g = glossSet(content, e.id)
+    const g = glossSet(content, e.id, opts.meaningOverrides)
     for (const x of g) if (targetGlosses.has(x)) return false
     return true
   }
@@ -118,8 +128,8 @@ export function buildQuestion(
     else if (levelDiff === 1) s += 1
     const confused = opts.confusions.get(pairKey(target.id, e.id)) ?? 0
     if (confused > 0) s += Math.min(3, confused)
-    const tm = primaryMeaning(content, target.id)
-    const em = primaryMeaning(content, e.id)
+    const tm = primaryMeaning(content, target.id, opts.meaningOverrides)
+    const em = primaryMeaning(content, e.id, opts.meaningOverrides)
     const maxLen = Math.max(tm.length, em.length)
     if (maxLen > 0 && Math.abs(tm.length - em.length) / maxLen <= 0.3) s += 1
     return s
@@ -130,10 +140,10 @@ export function buildQuestion(
     .sort((a, b) => b.s - a.s)
   const top = ranked.slice(0, Math.max(3, Math.min(12, ranked.length)))
   const distractors: AnyEntry[] = []
-  const usedGlosses = new Set([norm(primaryMeaning(content, target.id))])
+  const usedGlosses = new Set([norm(primaryMeaning(content, target.id, opts.meaningOverrides))])
   for (const pick of shuffle(top, rng)) {
     if (distractors.length >= 3) break
-    const g = norm(primaryMeaning(content, pick.e.id))
+    const g = norm(primaryMeaning(content, pick.e.id, opts.meaningOverrides))
     if (usedGlosses.has(g)) continue
     usedGlosses.add(g)
     distractors.push(pick.e)

@@ -54,6 +54,22 @@ describe('buildQuestion', () => {
     expect(q.optionIds).not.toContain('word:2') // exact duplicate gloss 'Japan'
   })
 
+  it('uses definition overrides for option text and gloss exclusion', () => {
+    const content = fixtureContent()
+    const overrides = new Map([
+      ['word:3', ['Japan']], // dictionary gloss is 'book'; override collides with target
+      ['word:4', ['Monday (custom)']],
+    ])
+    expect(primaryMeaning(content, 'word:4', overrides)).toBe('Monday (custom)')
+    const q = buildQuestion(content, { type: 'word', id: 'word:1' }, {
+      preferredIds: new Set(words.map((w) => w.id)),
+      confusions: new Map(),
+      meaningOverrides: overrides,
+      rng: () => 0.5,
+    })
+    expect(q.optionIds).not.toContain('word:3')
+  })
+
   it('honours an externally supplied (manual) pair set over content pairs', () => {
     const content = fixtureContent() // no pairs in content
     const manual = new Set([['word:1', 'word:5'].sort().join('|')])

@@ -18,7 +18,7 @@ describe('loadSettings', () => {
     const s = await loadSettings(freshDB())
     expect(s).toEqual({
       furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50,
-      leechThreshold: 5, leechAutoSuspend: true,
+      leechThreshold: 5, leechAutoSuspend: true, backupReminderDays: 7, lastExportAt: null,
     })
   })
   it('reads persisted values', async () => {

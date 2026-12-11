@@ -18,6 +18,7 @@ interface Props {
   preferredIds: ReadonlySet<string>
   confusions: ReadonlyMap<string, number>
   confusablePairs?: ReadonlySet<string>
+  meaningOverrides?: ReadonlyMap<string, string[]>
   settings: AppSettings
   onComplete: (results: LessonResult[]) => void
   onSuspendItem?: (item: SequenceItem) => void
@@ -28,14 +29,22 @@ function speakText(content: Content, item: SequenceItem): string {
   return content.kanjiById.get(item.id)?.char ?? ''
 }
 
-function ItemDetails({ content, item }: { content: Content; item: SequenceItem }) {
+function ItemDetails({
+  content,
+  item,
+  meaningOverrides,
+}: {
+  content: Content
+  item: SequenceItem
+  meaningOverrides?: ReadonlyMap<string, string[]>
+}) {
   if (item.type === 'word') {
     const w = content.wordById.get(item.id)
     if (!w) return null
     return (
       <>
         <p className="center word-reading-big">{w.reading}</p>
-        <p className="center">{w.meanings.join(' · ')}</p>
+        <p className="center">{(meaningOverrides?.get(item.id) ?? w.meanings).join(' · ')}</p>
         {w.pos.length > 0 && <p className="center muted">{w.pos.join(', ')}</p>}
       </>
     )
@@ -54,12 +63,12 @@ function ItemDetails({ content, item }: { content: Content; item: SequenceItem }
           <span className="label">Kun'yomi:</span> {k.kunyomi.join('、')}
         </p>
       )}
-      <p className="center">{k.meanings.join(' · ')}</p>
+      <p className="center">{(meaningOverrides?.get(item.id) ?? k.meanings).join(' · ')}</p>
     </>
   )
 }
 
-export function LessonScreen({ content, items, preferredIds, confusions, confusablePairs, settings, onComplete, onSuspendItem }: Props) {
+export function LessonScreen({ content, items, preferredIds, confusions, confusablePairs, meaningOverrides, settings, onComplete, onSuspendItem }: Props) {
   const [teachIdx, setTeachIdx] = useState(0)
   const [phase, setPhase] = useState<'teach' | 'quiz' | 'done'>('teach')
   const quizOrder = useMemo(() => {
@@ -100,7 +109,7 @@ export function LessonScreen({ content, items, preferredIds, confusions, confusa
           <ListenButton text={speakText(content, teachItem)} onSpeak={speakJa} />
         </p>
         <div className="teach-details">
-          <ItemDetails content={content} item={teachItem} />
+          <ItemDetails content={content} item={teachItem} meaningOverrides={meaningOverrides} />
         </div>
         <button
           className="big-button"
@@ -126,6 +135,7 @@ export function LessonScreen({ content, items, preferredIds, confusions, confusa
         preferredIds={preferredIds}
         confusions={confusions}
         confusablePairs={confusablePairs}
+        meaningOverrides={meaningOverrides}
         settings={settings}
         progressLabel={`${quizIdx + 1} / ${quizOrder.length}`}
         nextLabel={last ? 'Finish' : 'Next'}

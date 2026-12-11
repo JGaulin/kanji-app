@@ -14,6 +14,79 @@ interface DetailCommon {
   onToggleSuspend?: () => void
   excludedPairKeys?: ReadonlySet<string>
   onExcludePair?: (aId: string, bId: string) => void
+  meaningOverrides?: ReadonlyMap<string, string[]>
+  onSaveDefinitions?: (id: string, meanings: string[]) => void
+  onResetDefinitions?: (id: string) => void
+}
+
+function EditableMeanings({
+  itemId,
+  meanings,
+  edited,
+  onSave,
+  onReset,
+}: {
+  itemId: string
+  meanings: string[]
+  edited: boolean
+  onSave?: (id: string, meanings: string[]) => void
+  onReset?: (id: string) => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const lines = draft.split('\n').map((s) => s.trim()).filter(Boolean)
+  return (
+    <section className="card">
+      <div className="meanings-head">
+        <h2>Meanings</h2>
+        {onSave && !editing && (
+          <span>
+            <button
+              className="secondary suspend-btn"
+              onClick={() => {
+                setDraft(meanings.join('\n'))
+                setEditing(true)
+              }}
+            >
+              Edit definitions
+            </button>
+            {edited && onReset && (
+              <button className="secondary suspend-btn" style={{ marginLeft: 8 }} onClick={() => onReset(itemId)}>
+                Reset to dictionary
+              </button>
+            )}
+          </span>
+        )}
+      </div>
+      {editing ? (
+        <>
+          <textarea
+            className="def-editor"
+            rows={4}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label="Definitions, one per line"
+            data-testid="definition-editor"
+          />
+          <p className="muted small">One meaning per line. Your wording wins everywhere (details, lessons, reviews).</p>
+          <button
+            disabled={lines.length === 0}
+            onClick={() => {
+              onSave?.(itemId, lines)
+              setEditing(false)
+            }}
+          >
+            Save definitions
+          </button>
+          <button className="secondary" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+        </>
+      ) : (
+        <p>{meanings.join(' · ') || '—'}</p>
+      )}
+    </section>
+  )
 }
 
 function ActionRow({
@@ -109,7 +182,7 @@ interface KanjiProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, onOpenWord }: KanjiProps) {
+export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onOpenWord }: KanjiProps) {
   const [showPicker, setShowPicker] = useState(false)
   const k = content.kanjiByChar.get(char)
   if (!k) return <p className="muted">Kanji not found.</p>
@@ -146,20 +219,28 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
         />
       )}
 
-      <section className="card">
-        <h2>Meanings</h2>
-        <p>{k.meanings.join(' · ') || '—'}</p>
-        {k.onyomi.length > 0 && (
-          <p>
-            <span className="label">On'yomi:</span> {k.onyomi.join('、')}
-          </p>
-        )}
-        {k.kunyomi.length > 0 && (
-          <p>
-            <span className="label">Kun'yomi:</span> {k.kunyomi.join('、')}
-          </p>
-        )}
-      </section>
+      <EditableMeanings
+        itemId={k.id}
+        meanings={meaningOverrides?.get(k.id) ?? k.meanings}
+        edited={meaningOverrides?.has(k.id) ?? false}
+        onSave={onSaveDefinitions}
+        onReset={onResetDefinitions}
+      />
+      {(k.onyomi.length > 0 || k.kunyomi.length > 0) && (
+        <section className="card">
+          <h2>Readings</h2>
+          {k.onyomi.length > 0 && (
+            <p>
+              <span className="label">On'yomi:</span> {k.onyomi.join('、')}
+            </p>
+          )}
+          {k.kunyomi.length > 0 && (
+            <p>
+              <span className="label">Kun'yomi:</span> {k.kunyomi.join('、')}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="card">
         <h2>Words ({words.length})</h2>
@@ -173,7 +254,7 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
               >
                 <span className="word-written">{w.written}</span>{' '}
                 <LevelBadge level={w.level} /> <span className="muted">{w.reading}</span> —{' '}
-                {w.meanings[0] ?? ''}
+                {meaningOverrides?.get(w.id)?.[0] ?? w.meanings[0] ?? ''}
               </button>
             </li>
           ))}
@@ -188,7 +269,7 @@ interface WordProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, onOpenKanji }: WordProps) {
+export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onOpenKanji }: WordProps) {
   const [showPicker, setShowPicker] = useState(false)
   const w = content.wordById.get(wordId)
   if (!w) return <p className="muted">Word not found.</p>
@@ -223,10 +304,13 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
         />
       )}
 
-      <section className="card">
-        <h2>Meanings</h2>
-        <p>{w.meanings.join(' · ') || '—'}</p>
-      </section>
+      <EditableMeanings
+        itemId={w.id}
+        meanings={meaningOverrides?.get(w.id) ?? w.meanings}
+        edited={meaningOverrides?.has(w.id) ?? false}
+        onSave={onSaveDefinitions}
+        onReset={onResetDefinitions}
+      />
 
       {w.kanjiIds.length > 0 && (
         <section className="card">

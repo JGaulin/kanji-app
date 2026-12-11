@@ -387,7 +387,9 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
   deliberately not green/red to avoid clashing with known/leech signals).
 - **Detail** (kanji or word): readings, meanings (with edit), words / kanji links, audio,
   SRS info (next due, lapses), suspend button.
-- **Edit definition**: inline editor, "reset to dictionary" button.
+- **Edit definition** (built): inline editor on detail screens (one meaning per line),
+  "reset to dictionary" when edited; edits win in details, teach, quiz options and
+  distractor gloss-exclusion, and ride along in backups.
 - **Settings**: furigana show/hide, audio autoplay/manual, leech threshold + auto-suspend,
   export/import, reset progress, attribution/licenses.
 - **Stats** (later): reviews per day, retention, learned per level.
@@ -403,9 +405,9 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
 - Reminder banner if no export in N days (configurable) since iOS may clear web app storage.
 
 ### Tasks
-- [ ] Export
-- [ ] Import (with validation + confirmation)
-- [ ] Persistent storage request + backup reminder
+- [x] Export
+- [x] Import (with validation + confirmation; back-compatible with older backups)
+- [x] Persistent storage request + backup reminder (banner after N days without export, default 7, configurable in Settings; successful export records the date)
 
 ---
 
@@ -476,7 +478,7 @@ public hosting **only once**, when the app is done.
 | **3** | Lessons + quiz mechanic | Can complete a 4-item lesson with retry-until-correct quiz — **built + tested, pending iPhone check** |
 | **4** | SRS reviews | Learned items come back due; Again/Good scheduling via FSRS works — **built + tested, pending iPhone check** |
 | **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed — **built + tested, pending iPhone check** |
-| **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly |
+| **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly — **built + tested, pending iPhone check** |
 | **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted |
 | **8** | Adaptive distractors | Confusion-based distractor selection live |
 | **9** | Nice-to-haves | Stats, example sentences, bulk actions, prior-progress import |

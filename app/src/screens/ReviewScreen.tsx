@@ -13,6 +13,7 @@ interface Props {
   settings: AppSettings
   confusions: ReadonlyMap<string, number>
   confusablePairs?: ReadonlySet<string>
+  meaningOverrides?: ReadonlyMap<string, string[]>
   preferredIds: ReadonlySet<string>
   onFinish: () => void
   onProgress?: () => void
@@ -33,7 +34,7 @@ async function fetchDue(): Promise<Card[]> {
  * most-overdue first; when the queue empties, newly-due cards are wrapped in
  * and the session continues until none are due or the session cap is reached.
  */
-export function ReviewScreen({ content, settings, confusions, confusablePairs, preferredIds, onFinish, onProgress }: Props) {
+export function ReviewScreen({ content, settings, confusions, confusablePairs, meaningOverrides, preferredIds, onFinish, onProgress }: Props) {
   const [phase, setPhase] = useState<Phase>('loading')
   const [current, setCurrent] = useState<Card | null>(null)
   const [occurrence, setOccurrence] = useState(0)
@@ -212,6 +213,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, p
         preferredIds={preferredIds}
         confusions={confusionsLocal}
         confusablePairs={confusablePairs}
+        meaningOverrides={meaningOverrides}
         settings={settings}
         progressLabel={`${reviewedCount + 1} reviewed`}
         onAnswer={handleAnswer}

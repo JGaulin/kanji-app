@@ -194,3 +194,9 @@ ruby rt { font-size: 0.42em; }
 .manage-main-text { flex: 1; min-width: 0; padding: 4px 2px; }
 .settings-entry { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0; background: transparent; color: inherit; padding: 12px 2px; text-align: left; }
 .settings-entry + .settings-entry { border-top: 1px solid rgba(127, 127, 127, 0.2); }
+.meanings-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.def-editor {
+  width: 100%; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px;
+  border: 1px solid rgba(127, 127, 127, 0.4); background: transparent; color: inherit;
+}
+.backup-banner { border: 2px solid #e0a100; }

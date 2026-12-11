@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { backupFileName, exportBackup, importBackup, parseBackup } from './backup/backup'
+import { backupReminderDue, daysSinceBackup } from './backup/reminder'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
 import { db, type Card } from './db/db'
@@ -47,6 +48,7 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS)
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
   const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
+  const [definitionEdits, setDefinitionEdits] = useState<Map<string, string[]>>(new Map())
   const combinedPairs = new Set<string>([...(content?.confusablePairs ?? []), ...dbPairKeys])
   const [message, setMessage] = useState('')
   const [tick, setTick] = useState(0)
@@ -115,6 +117,9 @@ export default function App() {
       for (const r of rows) m.set([r.targetId, r.pickedId].sort().join('|'), r.count)
       setConfusions(m)
     })
+    db.definitionEdits.toArray().then((rows) =>
+      setDefinitionEdits(new Map(rows.map((r) => [r.itemKey, r.meanings]))),
+    )
     loadCounts()
   }, [tick])
 
@@ -131,6 +136,9 @@ export default function App() {
         a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 5000)
       }
+      const t = now()
+      await db.settings.put({ key: 'lastExportAt', value: t })
+      setSettings((s) => ({ ...s, lastExportAt: t }))
       setMessage('Backup exported.')
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setMessage('Export failed: ' + (e as Error).message)
@@ -250,6 +258,31 @@ export default function App() {
     setDbPairKeys((prev) => new Set(prev).add(key))
   }
 
+  async function handleSaveDefinitions(id: string, meanings: string[]) {
+    const dict = content?.kanjiById.get(id)?.meanings ?? content?.wordById.get(id)?.meanings ?? []
+    if (meanings.join('\n') === dict.join('\n')) {
+      await handleResetDefinitions(id)
+      return
+    }
+    await db.definitionEdits.put({ itemKey: id, meanings, updatedAt: now() })
+    setDefinitionEdits((prev) => new Map(prev).set(id, meanings))
+  }
+
+  async function handleResetDefinitions(id: string) {
+    await db.definitionEdits.delete(id)
+    setDefinitionEdits((prev) => {
+      const m = new Map(prev)
+      m.delete(id)
+      return m
+    })
+  }
+
+  async function handleResetProgress() {
+    if (!confirm('Delete ALL local progress, edits and settings? This cannot be undone — export a backup first if unsure.')) return
+    await Promise.all(db.tables.map((t) => t.clear()))
+    location.reload()
+  }
+
   const openKanji = (char: string) => push({ name: 'kanji', char })
   const openWord = (id: string) => push({ name: 'word', id })
 
@@ -286,6 +319,17 @@ export default function App() {
               </div>
               <div className="muted">Today: {new Date(now()).toDateString()}</div>
             </section>
+
+            {backupReminderDue(settings.lastExportAt, now(), settings.backupReminderDays) && (
+              <section className="card backup-banner" data-testid="backup-banner">
+                <div>
+                  {daysSinceBackup(settings.lastExportAt, now()) == null
+                    ? "You haven't exported a backup yet — your progress lives only on this phone."
+                    : `No backup exported in ${daysSinceBackup(settings.lastExportAt, now())} days. Export one to keep a copy of your progress.`}
+                </div>
+                <button onClick={onExport}>Export backup</button>
+              </section>
+            )}
 
             <section className="card">
               <h2>Backup</h2>
@@ -337,6 +381,9 @@ export default function App() {
               onToggleSuspend={() => handleToggleSuspend('kanji', `kanji:${screen.char}`)}
               excludedPairKeys={combinedPairs}
               onExcludePair={handleExcludePair}
+              meaningOverrides={definitionEdits}
+              onSaveDefinitions={handleSaveDefinitions}
+              onResetDefinitions={handleResetDefinitions}
               onOpenWord={openWord}
               onOpenKanji={openKanji}
             />
@@ -354,6 +401,9 @@ export default function App() {
               onToggleSuspend={() => handleToggleSuspend('word', screen.id)}
               excludedPairKeys={combinedPairs}
               onExcludePair={handleExcludePair}
+              meaningOverrides={definitionEdits}
+              onSaveDefinitions={handleSaveDefinitions}
+              onResetDefinitions={handleResetDefinitions}
               onOpenKanji={openKanji}
             />
           ) : (
@@ -368,6 +418,7 @@ export default function App() {
               preferredIds={new Set([...introducedIds, ...screen.items.map((i) => i.id)])}
               confusions={confusions}
               confusablePairs={combinedPairs}
+              meaningOverrides={definitionEdits}
               settings={settings}
               onComplete={onLessonComplete}
               onSuspendItem={(item) => handleToggleSuspend(item.type, item.id)}
@@ -386,6 +437,7 @@ export default function App() {
             }}
             onChange={onSettingChange}
             onOpenManage={(name) => push({ name })}
+            onResetProgress={handleResetProgress}
           />
         )}
 
@@ -417,6 +469,7 @@ export default function App() {
               settings={settings}
               confusions={confusions}
               confusablePairs={combinedPairs}
+              meaningOverrides={definitionEdits}
               preferredIds={introducedIds}
               onProgress={loadCounts}
               onFinish={() => {

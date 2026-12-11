@@ -16,6 +16,7 @@ interface Props {
   preferredIds: ReadonlySet<string>
   confusions: ReadonlyMap<string, number>
   confusablePairs?: ReadonlySet<string>
+  meaningOverrides?: ReadonlyMap<string, string[]>
   settings: AppSettings
   progressLabel: string
   nextLabel?: string
@@ -36,6 +37,7 @@ export function QuizRunner({
   preferredIds,
   confusions,
   confusablePairs,
+  meaningOverrides,
   settings,
   progressLabel,
   nextLabel = 'Next',
@@ -48,7 +50,7 @@ export function QuizRunner({
   // Frozen at mount (component remounts per question): later confusions/pool
   // updates must not reshuffle a question already on screen.
   const question = useMemo(
-    () => buildQuestion(content, item, { preferredIds, confusions, confusablePairs }),
+    () => buildQuestion(content, item, { preferredIds, confusions, confusablePairs, meaningOverrides }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [content, item.id],
   )
@@ -106,7 +108,7 @@ export function QuizRunner({
                 }
               }}
             >
-              {primaryMeaning(content, oid)}
+              {primaryMeaning(content, oid, meaningOverrides)}
             </button>
           )
         })}

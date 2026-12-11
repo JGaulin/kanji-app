@@ -4,6 +4,7 @@ import {
   REVIEW_LIMIT_MAX,
   REVIEW_LIMIT_MIN,
   REVIEW_LIMIT_STEP,
+  clampBackupReminderDays,
   clampLeechThreshold,
   clampReviewLimit,
   type AppSettings,
@@ -16,6 +17,7 @@ interface Props {
   counts: { suspended: number; leeches: number; pairs: number }
   onChange: (key: keyof AppSettings, value: boolean | number) => void
   onOpenManage: (screen: ManageScreenName) => void
+  onResetProgress: () => void
 }
 
 function ToggleRow({
@@ -98,7 +100,7 @@ function StepperRow({
   )
 }
 
-export function SettingsScreen({ settings, counts, onChange, onOpenManage }: Props) {
+export function SettingsScreen({ settings, counts, onChange, onOpenManage, onResetProgress }: Props) {
   return (
     <div className="settings-screen">
       <h1 className="screen-title">Settings</h1>
@@ -147,6 +149,16 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage }: Pro
           value={settings.leechAutoSuspend}
           onToggle={() => onChange('leechAutoSuspend', !settings.leechAutoSuspend)}
         />
+        <StepperRow
+          label="Backup reminder"
+          description="Remind me to export a backup after this many days without one"
+          value={settings.backupReminderDays}
+          min={1}
+          max={30}
+          step={1}
+          testId="backup-days-value"
+          onChange={(v) => onChange('backupReminderDays', clampBackupReminderDays(v))}
+        />
       </section>
 
       <section className="card">
@@ -161,6 +173,18 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage }: Pro
         <button className="settings-entry" onClick={() => onOpenManage('pairs')}>
           <span>Excluded pairs</span>
           <span className="muted">{counts.pairs}</span>
+        </button>
+      </section>
+
+      <section className="card">
+        <h2>Data</h2>
+        <p className="muted small">
+          Dictionary data: OpenJLPT, JMdict and KANJIDIC2 (EDRDG), licensed CC BY-SA.
+          Your definition edits, progress and excluded pairs are stored only on this
+          device — export a backup from Home to keep a copy.
+        </p>
+        <button className="danger" onClick={onResetProgress}>
+          Reset all progress
         </button>
       </section>
     </div>

@@ -11,6 +11,10 @@ export interface AppSettings {
   leechThreshold: number
   /** Suspend leeches automatically when they cross the threshold (default on). */
   leechAutoSuspend: boolean
+  /** Days without a backup before the home reminder appears (default 7). */
+  backupReminderDays: number
+  /** Timestamp (app clock) of the last successful export, or null if never. */
+  lastExportAt: number | null
 }
 
 export const REVIEW_LIMIT_MIN = 10
@@ -27,6 +31,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewLimit: 50,
   leechThreshold: 5,
   leechAutoSuspend: true,
+  backupReminderDays: 7,
+  lastExportAt: null,
+}
+
+export function clampBackupReminderDays(n: number): number {
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.backupReminderDays
+  return Math.min(30, Math.max(1, Math.round(n)))
 }
 
 export function clampLeechThreshold(n: number): number {
@@ -40,15 +51,19 @@ export function clampReviewLimit(n: number): number {
 }
 
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
-  const [furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend] =
-    await Promise.all([
-      db.settings.get('furigana'),
-      db.settings.get('audioAutoplay'),
-      db.settings.get('autoAdvance'),
-      db.settings.get('reviewLimit'),
-      db.settings.get('leechThreshold'),
-      db.settings.get('leechAutoSuspend'),
-    ])
+  const [
+    furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
+    backupReminderDays, lastExportAt,
+  ] = await Promise.all([
+    db.settings.get('furigana'),
+    db.settings.get('audioAutoplay'),
+    db.settings.get('autoAdvance'),
+    db.settings.get('reviewLimit'),
+    db.settings.get('leechThreshold'),
+    db.settings.get('leechAutoSuspend'),
+    db.settings.get('backupReminderDays'),
+    db.settings.get('lastExportAt'),
+  ])
   return {
     furigana: typeof furigana?.value === 'boolean' ? furigana.value : DEFAULT_SETTINGS.furigana,
     audioAutoplay:
@@ -67,5 +82,11 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof leechAutoSuspend?.value === 'boolean'
         ? leechAutoSuspend.value
         : DEFAULT_SETTINGS.leechAutoSuspend,
+    backupReminderDays:
+      typeof backupReminderDays?.value === 'number'
+        ? clampBackupReminderDays(backupReminderDays.value)
+        : DEFAULT_SETTINGS.backupReminderDays,
+    lastExportAt:
+      typeof lastExportAt?.value === 'number' ? lastExportAt.value : null,
   }
 }
