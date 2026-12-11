@@ -1,8 +1,10 @@
 # Optional: organise auto-backups with a Shortcut
 
-The app can auto-download `kanji-latest.json` on launch when the last backup is
-stale (Settings → Auto-backup on launch). On iOS that download lands in
-**iCloud Drive → Downloads** by default, so it's already off-device.
+The app presents the `kanji-latest.json` download at lesson start/completion
+when the auto-backup interval (Settings → Auto-backup interval, default 24h,
+0 = never) has elapsed since the last save and progress changed. iOS intercepts
+the download with a preview — tap through to save it (overwrite) in
+**iCloud Drive → Downloads**, so it's already off-device.
 
 This Shortcut is optional tidiness: it copies the latest download into a
 dedicated **iCloud Drive/Kanji App** folder on a schedule. It cannot generate a
@@ -25,11 +27,9 @@ organises the file the app already downloaded.
    → pick days (e.g. Mon/Wed/Fri) and a time → Run Immediately if offered →
    choose `Organise Kanji Backup`.
 
-## If the auto-download doesn't happen
+## If the preview doesn't appear
 
-iOS may block downloads started without a tap. If `kanji-latest.json` never
-appears in Downloads after launching the app with a stale backup, use the
-amber banner's **Export backup** button instead (share sheet → Save to Files →
-iCloud Drive/Kanji App), and consider the share-sheet variant: a Shortcut whose
-input is Files, with a single **Save File** action to the same path, shown in
-the share sheet.
+Use the amber banner's **Export backup** button instead (share sheet → Save to
+Files → iCloud Drive/Kanji App), and consider the share-sheet variant: a
+Shortcut whose input is Files, with a single **Save File** action to the same
+path, shown in the share sheet.

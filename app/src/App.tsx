@@ -24,13 +24,6 @@ import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
 
-/**
- * Automatic auto-backup triggers (launch / lesson / review) are disabled while
- * on-device download behavior is being tested via the Dev panel button.
- * Flip to true once cadence is decided.
- */
-const AUTO_BACKUP_TRIGGERS_ENABLED = false
-
 type Screen =
   | { name: 'home' }
   | { name: 'browse' }
@@ -119,15 +112,16 @@ export default function App() {
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
   /**
-   * Download kanji-latest.json when progress changed since the last backup.
-   * Called on launch, after lessons, and at review-session end. The download
-   * lands in the browser's Downloads folder (iCloud Drive by default on iOS).
+   * Present the backup download (iOS intercepts it with a preview the user
+   * saves manually, overwriting kanji-latest.json) when the auto-backup
+   * interval has elapsed since the last save and progress changed since then.
+   * Called at lesson start and lesson completion.
    */
   async function attemptAutoBackup(): Promise<boolean> {
-    if (!AUTO_BACKUP_TRIGGERS_ENABLED) return false
-    if (!settingsLoaded || !settings.autoBackup) return false
-    const latest = await latestChangeAt(db)
+    if (!settingsLoaded || !settings.autoBackup || settings.autoBackupHours <= 0) return false
     const last = settings.lastExportAt
+    if (last != null && now() - last < settings.autoBackupHours * 3_600_000) return false
+    const latest = await latestChangeAt(db)
     if (last != null && latest != null && latest <= last) return false
     if (last != null && latest == null) return false
     const key = `${latest}:${last}`
@@ -144,12 +138,6 @@ export default function App() {
       return false // reminder banner remains as the fallback
     }
   }
-
-  useEffect(() => {
-    if (!content) return
-    void attemptAutoBackup()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content, settingsLoaded, settings.autoBackup, settings.lastExportAt])
 
   useEffect(() => {
     navigator.storage?.persist?.()
@@ -210,6 +198,7 @@ export default function App() {
     if (!content) return
     const level = currentLevel(content.sequence, introducedIds, suspendedIds)
     const items = selectNextLesson(content.sequence[level], introducedIds, suspendedIds)
+    void attemptAutoBackup()
     push({ name: 'lesson', items })
   }
 
@@ -518,8 +507,7 @@ export default function App() {
               meaningOverrides={definitionEdits}
               preferredIds={introducedIds}
               onProgress={loadCounts}
-              onFinish={async () => {
-                await attemptAutoBackup()
+              onFinish={() => {
                 refresh()
                 goTab({ name: 'home' })
               }}

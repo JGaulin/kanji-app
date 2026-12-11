@@ -13,10 +13,19 @@ export interface AppSettings {
   leechAutoSuspend: boolean
   /** Days without a backup before auto-backup/reminder kicks in (default 2). */
   backupReminderDays: number
-  /** Download a backup automatically on launch when the last one is stale (default on). */
+  /** Trigger a backup download at lesson start/completion when stale (default on). */
   autoBackup: boolean
+  /** Hours between auto-backup prompts: 1–168, default 24; 0 = never. */
+  autoBackupHours: number
   /** Timestamp (app clock) of the last successful export, or null if never. */
   lastExportAt: number | null
+}
+
+export const AUTO_BACKUP_HOURS_MAX = 168
+
+export function clampAutoBackupHours(n: number): number {
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.autoBackupHours
+  return Math.min(AUTO_BACKUP_HOURS_MAX, Math.max(0, Math.round(n)))
 }
 
 export const REVIEW_LIMIT_MIN = 10
@@ -35,6 +44,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   leechAutoSuspend: true,
   backupReminderDays: 2,
   autoBackup: true,
+  autoBackupHours: 24,
   lastExportAt: null,
 }
 
@@ -56,7 +66,7 @@ export function clampReviewLimit(n: number): number {
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
   const [
     furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
-    backupReminderDays, lastExportAt, autoBackup,
+    backupReminderDays, lastExportAt, autoBackup, autoBackupHours,
   ] = await Promise.all([
     db.settings.get('furigana'),
     db.settings.get('audioAutoplay'),
@@ -67,6 +77,7 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
     db.settings.get('backupReminderDays'),
     db.settings.get('lastExportAt'),
     db.settings.get('autoBackup'),
+    db.settings.get('autoBackupHours'),
   ])
   return {
     furigana: typeof furigana?.value === 'boolean' ? furigana.value : DEFAULT_SETTINGS.furigana,
@@ -94,5 +105,9 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof lastExportAt?.value === 'number' ? lastExportAt.value : null,
     autoBackup:
       typeof autoBackup?.value === 'boolean' ? autoBackup.value : DEFAULT_SETTINGS.autoBackup,
+    autoBackupHours:
+      typeof autoBackupHours?.value === 'number'
+        ? clampAutoBackupHours(autoBackupHours.value)
+        : DEFAULT_SETTINGS.autoBackupHours,
   }
 }

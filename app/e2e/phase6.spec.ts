@@ -19,11 +19,13 @@ test('definition editing: save custom wording, then reset to dictionary', async 
   await expect(page.getByText('Japan (country)')).toHaveCount(0)
 })
 
-test('auto-backup triggers disabled for now: no download on launch, banner shows', async ({ page }) => {
-  const downloadPromise = page.waitForEvent('download', { timeout: 2500 }).catch(() => null)
+test('auto-backup: starting a lesson when never backed up downloads kanji-latest.json', async ({ page }) => {
   await page.goto('/')
-  expect(await downloadPromise).toBeNull()
-  await expect(page.getByTestId('backup-banner')).toBeVisible()
+  await expect(page.getByTestId('card-count')).toHaveText('390')
+  const downloadPromise = page.waitForEvent('download', { timeout: 10000 })
+  await page.getByRole('button', { name: /New Lesson/ }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('kanji-latest.json')
 })
 
 test('backup reminder: shown when stale (auto-backup off), clears after manual export', async ({ page }) => {

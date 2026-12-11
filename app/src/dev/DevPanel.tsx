@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { exportBackup } from '../backup/backup'
+import { downloadBackupFile } from '../backup/backup'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
@@ -38,25 +38,9 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
     update()
   }
 
-  /**
-   * Fire the auto-backup download on command via the local attachment endpoint:
-   * POST the backup to the dev server, then navigate to its GET URL which returns
-   * it as an attachment (browser download-manager path, not a blob).
-   * Automatic triggers are disabled pending this on-device test.
-   */
+  /** Fire the backup download on command (iOS intercepts with its save preview). */
   async function triggerAutoBackup() {
-    const backup = JSON.stringify(await exportBackup(db))
-    const res = await fetch('/api/backup-download', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: backup,
-    })
-    const { id } = (await res.json()) as { id: string }
-    const a = document.createElement('a')
-    a.href = `/api/backup-download?id=${encodeURIComponent(id)}`
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    await downloadBackupFile(db)
     await db.settings.put({ key: 'lastExportAt', value: now() })
     update()
   }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { KanjiDB } from '../db/db'
-import { clampReviewLimit, loadSettings } from './settings'
+import { clampAutoBackupHours, clampReviewLimit, loadSettings } from './settings'
 
 let dbs: KanjiDB[] = []
 const freshDB = () => {
@@ -18,7 +18,8 @@ describe('loadSettings', () => {
     const s = await loadSettings(freshDB())
     expect(s).toEqual({
       furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50,
-      leechThreshold: 5, leechAutoSuspend: true, backupReminderDays: 2, autoBackup: true, lastExportAt: null,
+      leechThreshold: 5, leechAutoSuspend: true, backupReminderDays: 2, autoBackup: true,
+      autoBackupHours: 24, lastExportAt: null,
     })
   })
   it('reads persisted values', async () => {
@@ -28,6 +29,16 @@ describe('loadSettings', () => {
     const s = await loadSettings(db)
     expect(s.autoAdvance).toBe(false)
     expect(s.reviewLimit).toBe(80)
+  })
+})
+
+describe('clampAutoBackupHours', () => {
+  it('allows 0 (never) through 168, falls back on garbage', () => {
+    expect(clampAutoBackupHours(0)).toBe(0)
+    expect(clampAutoBackupHours(24)).toBe(24)
+    expect(clampAutoBackupHours(999)).toBe(168)
+    expect(clampAutoBackupHours(-5)).toBe(0)
+    expect(clampAutoBackupHours(Number.NaN)).toBe(24)
   })
 })
 
