@@ -35,6 +35,17 @@ test('romaji search finds words', async ({ page }) => {
   await expect(page.locator('button.word-row').filter({ hasText: 'にっぽん' }).first()).toBeVisible()
 })
 
+test('statistics page: heatmap, status pie, per-level counts', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
+  await page.getByRole('button', { name: 'Statistics' }).click()
+  await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible()
+  await expect(page.getByTestId('stats-heatmap').locator('.hm-cell')).toHaveCount(182)
+  await expect(page.getByTestId('status-pie')).toBeVisible()
+  await expect(page.getByText('Mature:')).toBeVisible()
+  await expect(page.getByText('390/390')).toBeVisible() // N5 fully known after seeding
+})
+
 test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('words-known')).toHaveText('304')

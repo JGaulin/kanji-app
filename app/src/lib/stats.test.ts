@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../db/db'
-import { summarizeActivity, summarizeCards } from './stats'
+import { dueForecast, heatmapWeeks, statusBreakdown, summarizeActivity, summarizeCards } from './stats'
 
 const card = (over: Partial<Card>): Card => ({
   id: 'kanji:日', itemType: 'kanji', itemId: '日', due: 0,
@@ -36,10 +36,56 @@ describe('summarizeCards', () => {
     expect(s.dueTomorrow).toBe(1)
     expect(s.retentionPct).toBe(50)
   })
+describe('statusBreakdown', () => {
+  it('partitions all items into mutually exclusive statuses', () => {
+    const s = statusBreakdown(
+      [
+        card({ id: 'kanji:日', fsrs: { stability: 30 } }),
+        card({ id: 'kanji:月', itemId: '月', fsrs: { stability: 10 } }),
+        card({ id: 'kanji:火', itemId: '火', fsrs: { stability: 2 } }),
+        card({ id: 'kanji:水', itemId: '水', fsrs: null, learnedAt: 0, suspended: true }),
+        card({ id: 'kanji:木', itemId: '木', fsrs: { stability: 50 }, suspended: true }),
+      ],
+      10,
+    )
+    expect(s).toEqual({ newItems: 5, learning: 1, young: 1, mature: 1, suspended: 2 })
+  })
+})
+
+describe('heatmapWeeks + dueForecast', () => {
+  it('builds aligned week cells with counts and future blanks', () => {
+    const t = new Date(2026, 11, 11, 12).getTime() // Fri Dec 11 2026 local
+    const cells = heatmapWeeks(
+      [{ timestamp: t }, { timestamp: t }, { timestamp: t - 86_400_000 }],
+      t,
+      2,
+    )
+    expect(cells).toHaveLength(14)
+    expect(cells[10].count).toBe(1) // Thu Dec 10
+    expect(cells[11].count).toBe(2) // Fri Dec 11 (today)
+    expect(cells[12].future).toBe(true) // Sat Dec 12
+  })
+  it('buckets due forecast', () => {
+    const t = 1_700_000_000_000
+    const f = dueForecast(
+      [
+        card({ due: t - 1000 }),
+        card({ id: 'kanji:月', itemId: '月', due: t + 1000 }),
+        card({ id: 'kanji:火', itemId: '火', due: t + 3 * 86_400_000 }),
+        card({ id: 'kanji:水', itemId: '水', due: t + 1000, suspended: true }),
+      ],
+      t,
+    )
+    expect(f).toEqual([2, 0, 0, 1, 0, 0, 0, 0])
+  })
+})
+
+describe('placeholder exclusion (summarizeCards)', () => {
   it('excludes never-introduced placeholders', () => {
     const s = summarizeCards([
       card({ id: 'kanji:水', itemId: '水', fsrs: null, learnedAt: 0, suspended: true }),
     ])
     expect(s).toEqual({ kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0 })
   })
+})
 })

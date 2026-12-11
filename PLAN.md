@@ -488,6 +488,22 @@ public hosting **only once**, when the app is done.
 
 ---
 
+## Back pocket (post-1.0 ideas, not scheduled)
+
+- **Example sentences** (designed, not built): setting with three options —
+  Off / Hidden (spoiler bar, tap to reveal) / On. Shown on teach cards and word
+  detail; in quizzes, Hidden acts as a pre-answer hint and auto-reveals after
+  answering in manual mode. Sentence (furigana ruby) with English translation
+  directly underneath. Source data: OpenJLPT/Tatoeba examples (needs pipeline
+  change; ~+1–2MB content). User decided not needed for 1.0.
+- **Kanji decomposition**: components with meanings on detail pages (not teach).
+  Deferred — user agreed to skip for now.
+- **Full stats beyond the slim Statistics page** (heatmap, status pie,
+  per-level known, due forecast, retention shipped): trends/charts over time
+  only if wanted later.
+
+---
+
 ## Open Questions (to discuss next)
 
 1. **Hosting**: GitHub Pages vs Netlify vs Cloudflare (all free)?

@@ -42,6 +42,96 @@ export function summarizeActivity(
   return { dueTomorrow, retentionPct: total > 0 ? Math.round((good / total) * 100) : null }
 }
 
+export interface StatusBreakdown {
+  newItems: number
+  learning: number
+  young: number
+  mature: number
+  suspended: number
+}
+
+const DAY_MS = 86_400_000
+
+function stabilityOf(c: Card): number {
+  return (c.fsrs as { stability?: number } | null)?.stability ?? 0
+}
+
+/**
+ * Mutually-exclusive status for every content item:
+ * suspended (any card flagged suspended, incl. placeholders) >
+ * mature (stability >= 21d) > young (7d < stability < 21d) >
+ * learning (introduced, stability <= 7d) > new (everything else).
+ */
+export function statusBreakdown(cards: Iterable<Card>, totalItems: number): StatusBreakdown {
+  const out: StatusBreakdown = { newItems: 0, learning: 0, young: 0, mature: 0, suspended: 0 }
+  let accounted = 0
+  for (const c of cards) {
+    if (c.suspended) {
+      out.suspended++
+      accounted++
+    } else if (c.fsrs != null || c.learnedAt > 0) {
+      const s = stabilityOf(c)
+      if (s >= 21) out.mature++
+      else if (s > 7) out.young++
+      else out.learning++
+      accounted++
+    }
+  }
+  out.newItems = Math.max(0, totalItems - accounted)
+  return out
+}
+
+export interface HeatmapCell {
+  dateKey: string
+  count: number
+  future: boolean
+}
+
+function dateKeyOf(d: Date): string {
+  const m = `${d.getMonth() + 1}`.padStart(2, '0')
+  const day = `${d.getDate()}`.padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
+/** Last `weeks` weeks (Mon-start columns) of daily review counts, GitHub-heatmap style. */
+export function heatmapWeeks(
+  logs: Iterable<{ timestamp: number }>,
+  nowMs: number,
+  weeks = 26,
+): HeatmapCell[] {
+  const counts = new Map<string, number>()
+  for (const l of logs) {
+    const k = dateKeyOf(new Date(l.timestamp))
+    counts.set(k, (counts.get(k) ?? 0) + 1)
+  }
+  const today = new Date(nowMs)
+  today.setHours(0, 0, 0, 0)
+  const dowMon = (today.getDay() + 6) % 7
+  const start = new Date(today.getTime() - (dowMon + (weeks - 1) * 7) * DAY_MS)
+  const cells: HeatmapCell[] = []
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start.getTime() + i * DAY_MS)
+    cells.push({
+      dateKey: dateKeyOf(d),
+      count: counts.get(dateKeyOf(d)) ?? 0,
+      future: d.getTime() > today.getTime(),
+    })
+  }
+  return cells
+}
+
+/** Due counts: [overdue+today, tomorrow, +2d, ..., +7d] for introduced, non-suspended cards. */
+export function dueForecast(cards: Iterable<Card>, nowMs: number): number[] {
+  const buckets = new Array<number>(8).fill(0)
+  for (const c of cards) {
+    if (c.suspended || c.fsrs == null) continue
+    const day = Math.floor((c.due - nowMs) / DAY_MS)
+    if (day <= 0) buckets[0]++
+    else if (day <= 7) buckets[day]++
+  }
+  return buckets
+}
+
 export function summarizeCards(cards: Iterable<Card>): ProgressStats {
   const s: ProgressStats = { kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0 }
   for (const c of cards) {
