@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BigPrompt } from '../components/ItemPrompt'
 import { ListenButton } from '../components/ListenButton'
 import type { Content, SequenceItem } from '../content/types'
@@ -53,10 +53,14 @@ export function QuizRunner({
       ? (content.wordById.get(item.id)?.written ?? '')
       : (content.kanjiById.get(item.id)?.char ?? '')
 
+  const spokenRef = useRef<string | null>(null)
   useEffect(() => {
-    if (settings.audioAutoplay && speakText) speakJa(speakText)
+    if (!settings.audioAutoplay || !speakText) return
+    if (spokenRef.current === item.id) return
+    spokenRef.current = item.id
+    speakJa(speakText)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item, settings.audioAutoplay])
+  }, [item.id, settings.audioAutoplay])
 
   useEffect(() => {
     if (!revealed || !settings.autoAdvance) return

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Content } from '../content/types'
 import { db, type Card } from '../db/db'
 import { now } from '../lib/clock'
@@ -140,6 +140,11 @@ export function ReviewScreen({ content, settings, confusions, preferredIds, onFi
     setOccurrence((o) => o + 1)
   }, [finish])
 
+  const item = useMemo(
+    () => (current ? ({ type: current.itemType, id: current.id } as const) : null),
+    [current],
+  )
+
   if (phase === 'loading') return <p className="muted">Loading reviews…</p>
 
   if (phase === 'empty') {
@@ -169,8 +174,7 @@ export function ReviewScreen({ content, settings, confusions, preferredIds, onFi
     )
   }
 
-  if (!current) return null
-  const item = { type: current.itemType, id: current.id } as const
+  if (!current || !item) return null
   return (
     <>
       {error && <p className="muted center">{error}</p>}
