@@ -10,6 +10,16 @@ import { speakJa } from '../lib/speech'
 /** Pause after a correct answer before auto-advancing (when the setting is on). */
 export const AUTO_ADVANCE_MS = 500
 
+/** Option font-size by meaning length: short answers render large, long ones shrink to fit. */
+export function optionFontSize(text: string): number {
+  const len = [...text].length
+  if (len <= 8) return 32
+  if (len <= 14) return 28
+  if (len <= 20) return 24
+  if (len <= 28) return 21
+  return 18
+}
+
 interface Props {
   content: Content
   item: SequenceItem
@@ -94,10 +104,12 @@ export function QuizRunner({
         {question.optionIds.map((oid) => {
           const isWrong = wrongIds.includes(oid)
           const isCorrect = oid === item.id
+          const label = primaryMeaning(content, oid, meaningOverrides)
           return (
             <button
               key={oid}
               className={`quiz-option${isWrong ? ' wrong' : ''}${revealed && isCorrect ? ' right' : ''}`}
+              style={{ fontSize: optionFontSize(label) }}
               disabled={isWrong || revealed}
               onClick={() => {
                 if (isCorrect) {
@@ -108,7 +120,7 @@ export function QuizRunner({
                 }
               }}
             >
-              {primaryMeaning(content, oid, meaningOverrides)}
+              {label}
             </button>
           )
         })}
