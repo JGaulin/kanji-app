@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { backupFileName, downloadBackupFile, exportBackup, importBackup, latestChangeAt, parseBackup } from './backup/backup'
+import { backupFileName, downloadBackupFile, exportBackup, importBackup, parseBackup } from './backup/backup'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
 import { db, type Card } from './db/db'
@@ -19,6 +19,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/settings'
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
+import { primeSpeech } from './lib/speech'
 import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
@@ -110,28 +111,36 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
+  // Unlock iOS speech on the first tap anywhere (autoplay otherwise stays silent).
+  useEffect(() => {
+    const unlock = () => {
+      primeSpeech()
+      window.removeEventListener('pointerdown', unlock, true)
+    }
+    window.addEventListener('pointerdown', unlock, true)
+    return () => window.removeEventListener('pointerdown', unlock, true)
+  }, [])
+
   /**
    * Present the backup download (iOS intercepts it with a preview the user
    * saves manually, overwriting kanji-latest.json) when the auto-backup
-   * interval has elapsed since the last save and progress changed since then.
-   * Called only at lesson completion.
+   * interval has elapsed since the last save. Called only at lesson
+   * completion, which is itself the progress change being backed up.
    */
   async function attemptAutoBackup(): Promise<boolean> {
     if (!settingsLoaded || !settings.autoBackup || settings.autoBackupHours <= 0) return false
     const last = settings.lastExportAt
-    if (last != null && now() - last < settings.autoBackupHours * 3_600_000) return false
-    const latest = await latestChangeAt(db)
-    if (last != null && latest != null && latest <= last) return false
-    if (last != null && latest == null) return false
-    const key = `${latest}:${last}`
+    const t = now()
+    // A lastExportAt in the future (clock skew / dev fake-date) counts as elapsed.
+    if (last != null && t >= last && t - last < settings.autoBackupHours * 3_600_000) return false
+    const key = String(last)
     if (autoBackupAttemptedRef.current === key) return false
     autoBackupAttemptedRef.current = key
     try {
       await downloadBackupFile(db)
-      const t = now()
       await db.settings.put({ key: 'lastExportAt', value: t })
       setSettings((s) => ({ ...s, lastExportAt: t }))
-      autoBackupAttemptedRef.current = `${latest}:${t}`
+      autoBackupAttemptedRef.current = String(t)
       return true
     } catch {
       return false // manual Export remains the fallback

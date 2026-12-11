@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { downloadBackupFile } from '../backup/backup'
+import { downloadBackupFile, latestChangeAt } from '../backup/backup'
+import { loadSettings } from '../settings/settings'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
@@ -45,6 +46,20 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
     update()
   }
 
+  async function backupDebug() {
+    const s = await loadSettings(db)
+    const latest = await latestChangeAt(db)
+    const t = now()
+    setDump(JSON.stringify({
+      now: new Date(t).toISOString(),
+      autoBackup: s.autoBackup,
+      autoBackupHours: s.autoBackupHours,
+      lastExportAt: s.lastExportAt ? new Date(s.lastExportAt).toISOString() : null,
+      elapsedHours: s.lastExportAt != null ? ((t - s.lastExportAt) / 3_600_000).toFixed(2) : null,
+      latestChangeAt: latest ? new Date(latest).toISOString() : null,
+    }, null, 2))
+  }
+
   async function makeAllDue() {
     const t = now()
     await db.cards.toCollection().modify({ due: t })
@@ -86,6 +101,7 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
       <button onClick={seed}>Seed sample cards</button>
       <button onClick={seedGradientDemo}>Seed gradient demo (N5 + leeches)</button>
       <button onClick={triggerAutoBackup}>Trigger auto-backup download (test)</button>
+      <button onClick={backupDebug}>Backup debug info</button>
       <button onClick={makeAllDue}>Make all due</button>
       <button onClick={inspect}>Inspect DB</button>
       <button className="danger" onClick={wipe}>Wipe data</button>

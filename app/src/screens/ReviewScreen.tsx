@@ -38,7 +38,6 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   const [phase, setPhase] = useState<Phase>('loading')
   const [current, setCurrent] = useState<Card | null>(null)
   const [occurrence, setOccurrence] = useState(0)
-  const [reviewedCount, setReviewedCount] = useState(0)
   const [summary, setSummary] = useState<{ good: number; again: number; remaining: number } | null>(null)
   const [error, setError] = useState('')
   const [confusionsLocal, setConfusionsLocal] = useState<Map<string, number>>(new Map(confusions))
@@ -131,7 +130,6 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     async (counted: boolean) => {
       if (counted) {
         reviewedRef.current += 1
-        setReviewedCount(reviewedRef.current)
       }
       queueRef.current.shift()
       if (reviewedRef.current >= limitRef.current) {
@@ -215,7 +213,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         confusablePairs={confusablePairs}
         meaningOverrides={meaningOverrides}
         settings={settings}
-        progressLabel={`${reviewedCount + 1} reviewed`}
+        progressLabel={`${queueRef.current.length} left`}
         onAnswer={handleAnswer}
         onAdvance={handleAdvance}
         onSuspend={handleSuspend}

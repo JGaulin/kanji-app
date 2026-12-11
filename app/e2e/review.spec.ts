@@ -23,7 +23,7 @@ test('review: seeded N5 due cards form a session; answering reschedules', async 
   }
   await expect(right).toBeVisible()
   // auto-advance wraps to the next due card
-  await expect(page.locator('[data-testid="lesson-quiz"] > p').first()).toContainText('2 reviewed', {
+  await expect(page.locator('[data-testid="lesson-quiz"] > p').first()).toContainText('12 left', {
     timeout: 5000,
   })
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 describe('speakJa dedupe', () => {
   const speak = vi.fn()
   let speakJa: (t: string) => void
+  let primeSpeech: () => void
   beforeEach(async () => {
     vi.resetModules()
     vi.stubGlobal('window', globalThis)
@@ -19,7 +20,9 @@ describe('speakJa dedupe', () => {
       },
     )
     speak.mockClear()
-    speakJa = (await import('./speech')).speakJa
+    const mod = await import('./speech')
+    speakJa = mod.speakJa
+    primeSpeech = mod.primeSpeech
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -32,5 +35,10 @@ describe('speakJa dedupe', () => {
     speakJa('日本')
     speakJa('本')
     expect(speak).toHaveBeenCalledTimes(2)
+  })
+  it('primeSpeech speaks a silent utterance', () => {
+    primeSpeech()
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak.mock.calls[0][0].volume).toBe(0)
   })
 })

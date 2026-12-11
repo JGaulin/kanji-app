@@ -8,7 +8,7 @@ import type { AppSettings } from '../settings/settings'
 import { speakJa } from '../lib/speech'
 
 /** Pause after a correct answer before auto-advancing (when the setting is on). */
-export const AUTO_ADVANCE_MS = 750
+export const AUTO_ADVANCE_MS = 500
 
 interface Props {
   content: Content
