@@ -1,13 +1,14 @@
-"""Generate iOS launch (splash) images: white brush-calligraphy 字 on dark green.
-Requires Pillow (`pip install pillow`). Run: python3 scripts/make-splash.py"""
-import glob
+"""Generate iOS launch (splash) images: the exact brush 字 from
+scripts/assets/ji-brush-source.jpg in white on dark green.
+Requires Pillow. Run: python3 scripts/make-splash.py"""
 import os
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
+HERE = os.path.dirname(__file__)
+OUT = os.path.join(HERE, '..', 'public', 'icons')
+SOURCE = os.path.join(HERE, 'assets', 'ji-brush-source.jpg')
 os.makedirs(OUT, exist_ok=True)
-FONTS = os.path.join(os.path.dirname(__file__), 'fonts')
 
 GREEN = (8, 76, 44)
 YELLOW = (240, 190, 40)
@@ -20,31 +21,25 @@ SIZES = [
 ]
 
 
-def find_glyph_font(size):
-    local = os.path.join(FONTS, 'YujiSyuku-Regular.ttf')
-    if os.path.exists(local):
-        return ImageFont.truetype(local, size)
-    candidates = glob.glob('/System/Library/Fonts/*ProN*.ttc') + glob.glob(
-        '/System/Library/Fonts/*丸ゴ*W4.ttc')
-    for path in candidates:
-        for index in range(8):
-            try:
-                font = ImageFont.truetype(path, size, index=index)
-            except Exception:
-                break
-            if 'Maru' in font.getname()[0]:
-                return font
-    raise RuntimeError('No glyph font found (scripts/fonts/YujiSyuku-Regular.ttf or macOS Maru Gothic)')
+def glyph(width):
+    src = Image.open(SOURCE).convert('L')
+    mask = src.point(lambda p: 255 if p < 180 else 0)
+    crop = src.crop(mask.getbbox())
+    lut = [max(0, min(255, (215 - p) * 255 // 185)) for p in range(256)]
+    alpha = crop.point(lut)
+    rgba = Image.new('RGBA', crop.size, (255, 255, 255, 255))
+    rgba.putalpha(alpha)
+    h = int(rgba.height * width / rgba.width)
+    return rgba.resize((width, h), Image.LANCZOS)
 
 
 def splash(path, w, h, dev):
     img = Image.new('RGB', (w, h), GREEN)
-    d = ImageDraw.Draw(img)
     if dev:
-        d.rectangle([0, int(h * 0.92), w, h], fill=YELLOW)
-    font = find_glyph_font(int(w * 0.55))
-    d.text((w / 2, h * 0.45), '字', font=font, fill=(255, 255, 255), anchor='mm')
-    img.save(path)
+        ImageDraw.Draw(img).rectangle([0, int(h * 0.92), w, h], fill=YELLOW)
+    g = glyph(int(w * 0.72))
+    img.paste(g, ((w - g.width) // 2, int(h * 0.45 - g.height / 2)), g)
+    img.save(path, optimize=True)
 
 
 for cw, ch, scale in SIZES:
