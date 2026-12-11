@@ -13,6 +13,7 @@ import { selectNextLesson } from './lessons/lessonSession'
 import { BrowseScreen } from './screens/BrowseScreen'
 import { KanjiDetail, WordDetail } from './screens/DetailScreens'
 import { LessonScreen, type LessonResult } from './screens/LessonScreen'
+import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/settings'
 import { scheduleCard } from './srs/schedule'
@@ -27,7 +28,7 @@ type Screen =
   | { name: 'kanji'; char: string }
   | { name: 'word'; id: string }
   | { name: 'lesson'; items: SequenceItem[] }
-  | { name: 'placeholder'; kind: 'review' }
+  | { name: 'review' }
 
 export default function App() {
   const [stack, setStack] = useState<Screen[]>([{ name: 'home' }])
@@ -60,6 +61,16 @@ export default function App() {
     })
   }, [content])
 
+  const loadCounts = () => {
+    db.cards.count().then(setCardCount)
+    db.cards.toArray().then((cards) => {
+      setIntroducedIds(new Set(cards.map((c) => c.id)))
+      setCardsById(new Map(cards.map((c) => [c.id, c])))
+      setSuspendedIds(new Set(cards.filter((c) => c.suspended).map((c) => c.id)))
+      setDueCount(cards.filter((c) => !c.suspended && c.due <= now()).length)
+    })
+  }
+
   useEffect(() => {
     navigator.storage?.persist?.()
     loadSettings(db).then(setSettings)
@@ -68,13 +79,7 @@ export default function App() {
       for (const r of rows) m.set([r.targetId, r.pickedId].sort().join('|'), r.count)
       setConfusions(m)
     })
-    db.cards.count().then(setCardCount)
-    db.cards.toArray().then((cards) => {
-      setIntroducedIds(new Set(cards.map((c) => c.id)))
-      setCardsById(new Map(cards.map((c) => [c.id, c])))
-      setSuspendedIds(new Set(cards.filter((c) => c.suspended).map((c) => c.id)))
-      setDueCount(cards.filter((c) => !c.suspended && c.due <= now()).length)
-    })
+    loadCounts()
   }, [tick])
 
   async function onExport() {
@@ -166,8 +171,8 @@ export default function App() {
     goTab({ name: 'home' })
   }
 
-  async function onSettingChange(key: keyof AppSettings, value: boolean) {
-    setSettings((s) => ({ ...s, [key]: value }))
+  async function onSettingChange(key: keyof AppSettings, value: boolean | number) {
+    setSettings((s) => ({ ...s, [key]: value }) as AppSettings)
     await db.settings.put({ key, value })
   }
 
@@ -196,7 +201,7 @@ export default function App() {
                   ? ` (${lessonsRemaining} left in ${homeLevel.toUpperCase()})`
                   : ''}
               </button>
-              <button className="big-button" onClick={() => push({ name: 'placeholder', kind: 'review' })}>
+              <button className="big-button" onClick={() => push({ name: 'review' })}>
                 Review{dueCount != null && dueCount > 0 ? ` (${dueCount} due)` : ''}
               </button>
             </section>
@@ -280,12 +285,22 @@ export default function App() {
           <SettingsScreen settings={settings} onChange={onSettingChange} />
         )}
 
-        {screen.name === 'placeholder' && (
-          <div>
-            <h1 className="screen-title">Review</h1>
-            <p className="muted">Reviews are built in Phase 4.</p>
-          </div>
-        )}
+        {screen.name === 'review' &&
+          (content ? (
+            <ReviewScreen
+              content={content}
+              settings={settings}
+              confusions={confusions}
+              preferredIds={introducedIds}
+              onProgress={loadCounts}
+              onFinish={() => {
+                refresh()
+                goTab({ name: 'home' })
+              }}
+            />
+          ) : (
+            <p className="muted">Loading dictionary…</p>
+          ))}
       </main>
 
       <nav className="tabbar">

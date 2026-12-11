@@ -304,8 +304,10 @@ Hard exclusions (applied before scoring; confusion weight can never override):
 - **Algorithm**: FSRS via `ts-fsrs`, ratings restricted to `Again` and `Good`.
 - **Cards**: one recall card per item (kanji or word). If both meaning *and* reading
   questions are enabled, decide: one card alternating question kinds, or two cards — **TBD**.
-- **No daily limits**. Review queue = all due cards. New lessons whenever user wants.
-- **Review session**: due cards shuffled (optionally mix kanji + words, or filter).
+- **No daily limits** on lessons. Review sessions use standard Anki due order
+  (most-overdue first). Not a snapshot: when the queue empties mid-session,
+  newly-due cards are wrapped in; sessions stop at the review-limit setting
+  (default 50, adjustable 10–200 in Settings).
 - Store full review log (for stats, leeches, and future FSRS parameter optimization).
 
 ### User-state data model (IndexedDB)
@@ -327,10 +329,10 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
 
 ### Tasks
 - [ ] Dexie schema + migrations
-- [ ] FSRS wrapper (Again/Good only)
-- [ ] Review queue builder (due, not suspended)
-- [ ] Review session screen
-- [ ] Unit tests for scheduling edge cases
+- [x] FSRS wrapper (Again/Good only)
+- [x] Review queue builder (due, not suspended, due-ascending; wraps in newly-due)
+- [x] Review session screen (shared QuizRunner with lessons)
+- [x] Unit tests for scheduling edge cases
 
 ---
 
@@ -474,7 +476,7 @@ public hosting **only once**, when the app is done.
 | **1** | Data pipeline | `kanji.json` + `words.json` generated with overrides; sanity report clean (hand-pass pair decisions pending) |
 | **2** | App skeleton + test environment (§11) | Vite/React/PWA running; `npm test` works; DEV app installs on iPhone over local HTTPS; Browse + Detail screens show content — **built + tested, pending iPhone check** |
 | **3** | Lessons + quiz mechanic | Can complete a 4-item lesson with retry-until-correct quiz — **built + tested, pending iPhone check** |
-| **4** | SRS reviews | Learned items come back due; Again/Good scheduling via FSRS works |
+| **4** | SRS reviews | Learned items come back due; Again/Good scheduling via FSRS works — **built + tested, pending iPhone check** |
 | **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed |
 | **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly |
 | **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted |

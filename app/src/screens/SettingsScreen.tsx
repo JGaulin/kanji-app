@@ -1,8 +1,14 @@
-import type { AppSettings } from '../settings/settings'
+import {
+  REVIEW_LIMIT_MAX,
+  REVIEW_LIMIT_MIN,
+  REVIEW_LIMIT_STEP,
+  clampReviewLimit,
+  type AppSettings,
+} from '../settings/settings'
 
 interface Props {
   settings: AppSettings
-  onChange: (key: keyof AppSettings, value: boolean) => void
+  onChange: (key: keyof AppSettings, value: boolean | number) => void
 }
 
 function ToggleRow({
@@ -58,6 +64,33 @@ export function SettingsScreen({ settings, onChange }: Props) {
           value={settings.audioAutoplay}
           onToggle={() => onChange('audioAutoplay', !settings.audioAutoplay)}
         />
+        <div className="settings-row">
+          <div className="settings-text">
+            <div>Review session limit</div>
+            <div className="muted small">Max cards per review session (newly due cards are wrapped in until this cap)</div>
+          </div>
+          <div className="stepper">
+            <button
+              className="stepper-btn secondary"
+              aria-label="Decrease review limit"
+              disabled={settings.reviewLimit <= REVIEW_LIMIT_MIN}
+              onClick={() => onChange('reviewLimit', clampReviewLimit(settings.reviewLimit - REVIEW_LIMIT_STEP))}
+            >
+              −
+            </button>
+            <span className="stepper-value" data-testid="review-limit-value">
+              {settings.reviewLimit}
+            </span>
+            <button
+              className="stepper-btn secondary"
+              aria-label="Increase review limit"
+              disabled={settings.reviewLimit >= REVIEW_LIMIT_MAX}
+              onClick={() => onChange('reviewLimit', clampReviewLimit(settings.reviewLimit + REVIEW_LIMIT_STEP))}
+            >
+              +
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   )

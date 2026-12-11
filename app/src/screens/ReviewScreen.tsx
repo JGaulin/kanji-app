@@ -1,0 +1,190 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Content } from '../content/types'
+import { db, type Card } from '../db/db'
+import { now } from '../lib/clock'
+import type { AppSettings } from '../settings/settings'
+import { scheduleCard } from '../srs/schedule'
+import { QuizRunner } from './QuizRunner'
+import type { LessonResult } from './LessonScreen'
+
+interface Props {
+  content: Content
+  settings: AppSettings
+  confusions: ReadonlyMap<string, number>
+  preferredIds: ReadonlySet<string>
+  onFinish: () => void
+  onProgress?: () => void
+}
+
+type Phase = 'loading' | 'active' | 'done' | 'empty'
+
+async function fetchDue(): Promise<Card[]> {
+  return db.cards
+    .where('due')
+    .belowOrEqual(now())
+    .filter((c) => !c.suspended)
+    .sortBy('due')
+}
+
+/**
+ * Review session (standard Anki-style due order):
+ * most-overdue first; when the queue empties, newly-due cards are wrapped in
+ * and the session continues until none are due or the session cap is reached.
+ */
+export function ReviewScreen({ content, settings, confusions, preferredIds, onFinish, onProgress }: Props) {
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [current, setCurrent] = useState<Card | null>(null)
+  const [occurrence, setOccurrence] = useState(0)
+  const [reviewedCount, setReviewedCount] = useState(0)
+  const [summary, setSummary] = useState<{ good: number; again: number; remaining: number } | null>(null)
+  const [error, setError] = useState('')
+  const [confusionsLocal, setConfusionsLocal] = useState<Map<string, number>>(new Map(confusions))
+
+  const queueRef = useRef<Card[]>([])
+  const reviewedRef = useRef(0)
+  const resultsRef = useRef<LessonResult[]>([])
+  const limitRef = useRef(settings.reviewLimit)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchDue().then((due) => {
+      if (cancelled) return
+      queueRef.current = due
+      if (due.length === 0) {
+        setPhase('empty')
+      } else {
+        setCurrent(due[0])
+        setPhase('active')
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const finish = useCallback(async () => {
+    const remaining = (await fetchDue()).length
+    const results = resultsRef.current
+    setSummary({
+      good: results.filter((r) => r.good).length,
+      again: results.filter((r) => !r.good).length,
+      remaining,
+    })
+    setPhase('done')
+  }, [])
+
+  const handleAnswer = useCallback(
+    async (result: LessonResult) => {
+      const card = queueRef.current[0]
+      if (!card) return
+      try {
+        const t = now()
+        const sched = scheduleCard(card.fsrs, result.good ? 'good' : 'again', t)
+        const updated: Card = { ...card, due: sched.due, fsrs: sched.fsrs }
+        await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+          await db.cards.put(updated)
+          await db.reviewLogs.add({
+            cardId: card.id,
+            rating: result.good ? 'good' : 'again',
+            wrongPicks: result.wrongPicks,
+            timestamp: t,
+          })
+          for (const picked of result.wrongPicks) {
+            const key = [card.id, picked].sort().join('|')
+            const prev = await db.confusions.get(key)
+            await db.confusions.put({
+              id: key,
+              targetId: card.id,
+              pickedId: picked,
+              count: (prev?.count ?? 0) + 1,
+              lastAt: t,
+            })
+          }
+        })
+        resultsRef.current.push(result)
+        if (result.wrongPicks.length > 0) {
+          setConfusionsLocal((prev) => {
+            const m = new Map(prev)
+            for (const picked of result.wrongPicks) {
+              const key = [card.id, picked].sort().join('|')
+              m.set(key, (m.get(key) ?? 0) + 1)
+            }
+            return m
+          })
+        }
+        onProgress?.()
+      } catch (e) {
+        setError(String(e))
+      }
+    },
+    [onProgress],
+  )
+
+  const handleAdvance = useCallback(async () => {
+    reviewedRef.current += 1
+    setReviewedCount(reviewedRef.current)
+    queueRef.current.shift()
+    if (reviewedRef.current >= limitRef.current) {
+      await finish()
+      return
+    }
+    if (queueRef.current.length === 0) {
+      queueRef.current = await fetchDue()
+    }
+    const next = queueRef.current[0]
+    if (!next) {
+      await finish()
+      return
+    }
+    setCurrent(next)
+    setOccurrence((o) => o + 1)
+  }, [finish])
+
+  if (phase === 'loading') return <p className="muted">Loading reviews…</p>
+
+  if (phase === 'empty') {
+    return (
+      <div className="lesson-screen">
+        <h1 className="screen-title center">Review</h1>
+        <p className="center muted">No reviews due right now.</p>
+        <button className="big-button" onClick={onFinish}>
+          Done
+        </button>
+      </div>
+    )
+  }
+
+  if (phase === 'done' && summary) {
+    return (
+      <div data-testid="review-done" className="lesson-screen">
+        <h1 className="screen-title center">Review complete</h1>
+        <p className="center muted">
+          {summary.good + summary.again} reviewed · {summary.good} Good · {summary.again} Again
+          {summary.remaining > 0 ? ` · ${summary.remaining} still due` : ''}
+        </p>
+        <button className="big-button" onClick={onFinish}>
+          Done
+        </button>
+      </div>
+    )
+  }
+
+  if (!current) return null
+  const item = { type: current.itemType, id: current.id } as const
+  return (
+    <>
+      {error && <p className="muted center">{error}</p>}
+      <QuizRunner
+        key={`${current.id}:${occurrence}:${current.due}`}
+        content={content}
+        item={item}
+        preferredIds={preferredIds}
+        confusions={confusionsLocal}
+        settings={settings}
+        progressLabel={`${reviewedCount + 1} reviewed`}
+        onAnswer={handleAnswer}
+        onAdvance={handleAdvance}
+      />
+    </>
+  )
+}
