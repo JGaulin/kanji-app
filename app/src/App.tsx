@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { backupFileName, downloadBackupFile, exportBackup, importBackup, parseBackup } from './backup/backup'
+import { backupFileName, downloadBackupFile, exportBackup, importBackup, latestChangeAt, parseBackup } from './backup/backup'
 import { backupReminderDue, daysSinceBackup } from './backup/reminder'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
@@ -23,6 +23,13 @@ import { scheduleCard } from './srs/schedule'
 import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
+
+/**
+ * Automatic auto-backup triggers (launch / lesson / review) are disabled while
+ * on-device download behavior is being tested via the Dev panel button.
+ * Flip to true once cadence is decided.
+ */
+const AUTO_BACKUP_TRIGGERS_ENABLED = false
 
 type Screen =
   | { name: 'home' }
@@ -111,24 +118,38 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
-  // Auto-backup: on launch, if the last backup is stale, download kanji-latest.json
-  // (lands in the browser's Downloads folder — iCloud Drive by default on iOS).
-  useEffect(() => {
-    if (!content || !settingsLoaded || !settings.autoBackup) return
-    if (!backupReminderDue(settings.lastExportAt, now(), settings.backupReminderDays)) return
-    const key = String(settings.lastExportAt)
-    if (autoBackupAttemptedRef.current === key) return
+  /**
+   * Download kanji-latest.json when progress changed since the last backup.
+   * Called on launch, after lessons, and at review-session end. The download
+   * lands in the browser's Downloads folder (iCloud Drive by default on iOS).
+   */
+  async function attemptAutoBackup(): Promise<boolean> {
+    if (!AUTO_BACKUP_TRIGGERS_ENABLED) return false
+    if (!settingsLoaded || !settings.autoBackup) return false
+    const latest = await latestChangeAt(db)
+    const last = settings.lastExportAt
+    if (last != null && latest != null && latest <= last) return false
+    if (last != null && latest == null) return false
+    const key = `${latest}:${last}`
+    if (autoBackupAttemptedRef.current === key) return false
     autoBackupAttemptedRef.current = key
-    downloadBackupFile(db)
-      .then(async () => {
-        const t = now()
-        await db.settings.put({ key: 'lastExportAt', value: t })
-        setSettings((s) => ({ ...s, lastExportAt: t }))
-      })
-      .catch(() => {
-        // leave the reminder banner visible as the fallback
-      })
-  }, [content, settingsLoaded, settings.autoBackup, settings.backupReminderDays, settings.lastExportAt])
+    try {
+      await downloadBackupFile(db)
+      const t = now()
+      await db.settings.put({ key: 'lastExportAt', value: t })
+      setSettings((s) => ({ ...s, lastExportAt: t }))
+      autoBackupAttemptedRef.current = `${latest}:${t}`
+      return true
+    } catch {
+      return false // reminder banner remains as the fallback
+    }
+  }
+
+  useEffect(() => {
+    if (!content) return
+    void attemptAutoBackup()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [content, settingsLoaded, settings.autoBackup, settings.lastExportAt])
 
   useEffect(() => {
     navigator.storage?.persist?.()
@@ -236,6 +257,7 @@ export default function App() {
         })),
       )
     })
+    await attemptAutoBackup()
     refresh()
     goTab({ name: 'home' })
   }
@@ -496,7 +518,8 @@ export default function App() {
               meaningOverrides={definitionEdits}
               preferredIds={introducedIds}
               onProgress={loadCounts}
-              onFinish={() => {
+              onFinish={async () => {
+                await attemptAutoBackup()
                 refresh()
                 goTab({ name: 'home' })
               }}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { downloadBackupFile } from '../backup/backup'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
@@ -34,6 +35,13 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
     const content = await loadContent()
     const cards = buildGradientDemoCards(content.sequence.n5, now())
     await db.cards.bulkPut(cards)
+    update()
+  }
+
+  /** Fire the auto-backup download on command (automatic triggers are disabled pending this test). */
+  async function triggerAutoBackup() {
+    await downloadBackupFile(db)
+    await db.settings.put({ key: 'lastExportAt', value: now() })
     update()
   }
 
@@ -77,6 +85,7 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
       <br />
       <button onClick={seed}>Seed sample cards</button>
       <button onClick={seedGradientDemo}>Seed gradient demo (N5 + leeches)</button>
+      <button onClick={triggerAutoBackup}>Trigger auto-backup download (test)</button>
       <button onClick={makeAllDue}>Make all due</button>
       <button onClick={inspect}>Inspect DB</button>
       <button className="danger" onClick={wipe}>Wipe data</button>

@@ -49,6 +49,23 @@ export function backupFileName(): string {
   return `kanji-backup-${new Date(now()).toISOString().slice(0, 10)}.json`
 }
 
+/** Newest change timestamp across progress tables, or null if nothing is timestamped. */
+export async function latestChangeAt(db: KanjiDB): Promise<number | null> {
+  let latest: number | null = null
+  const consider = (t: number | undefined | null) => {
+    if (typeof t === 'number' && (latest == null || t > latest)) latest = t
+  }
+  for (const log of await db.reviewLogs.toArray()) consider(log.timestamp)
+  for (const c of await db.confusions.toArray()) consider(c.lastAt)
+  for (const e of await db.definitionEdits.toArray()) consider(e.updatedAt)
+  for (const card of await db.cards.toArray()) {
+    consider(card.learnedAt || null)
+    const fsrs = (card.fsrs ?? null) as { last_review?: number } | null
+    consider(fsrs?.last_review)
+  }
+  return latest
+}
+
 /** Trigger a browser download of the current backup (used by auto-backup on launch). */
 export async function downloadBackupFile(db: KanjiDB, filename = 'kanji-latest.json'): Promise<void> {
   const blob = new Blob([JSON.stringify(await exportBackup(db), null, 2)], { type: 'application/json' })

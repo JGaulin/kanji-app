@@ -150,8 +150,8 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           onToggle={() => onChange('leechAutoSuspend', !settings.leechAutoSuspend)}
         />
         <ToggleRow
-          label="Auto-backup on launch"
-          description="Download a backup automatically when the last one is older than the interval below (lands in Downloads, which is in iCloud Drive by default)"
+          label="Auto-backup"
+          description="Download a backup on launch and after lessons/reviews whenever progress changed since the last backup (lands in Downloads, which is in iCloud Drive by default)"
           value={settings.autoBackup}
           onToggle={() => onChange('autoBackup', !settings.autoBackup)}
         />

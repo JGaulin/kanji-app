@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { KanjiDB } from '../db/db'
-import { exportBackup, importBackup, parseBackup } from './backup'
+import { exportBackup, importBackup, latestChangeAt, parseBackup } from './backup'
 
 let dbs: KanjiDB[] = []
 function freshDB() {
@@ -30,6 +30,16 @@ describe('backup', () => {
     expect(await b.reviewLogs.count()).toBe(1)
     expect((await b.definitionEdits.get('kanji:日'))?.meanings).toEqual(['sun', 'day'])
     expect((await b.settings.get('leechThreshold'))?.value).toBe(8)
+  })
+
+  it('latestChangeAt tracks the newest timestamped change', async () => {
+    const db = freshDB()
+    expect(await latestChangeAt(db)).toBeNull()
+    await db.definitionEdits.add({ itemKey: 'word:1', meanings: ['x'], updatedAt: 500 })
+    expect(await latestChangeAt(db)).toBe(500)
+    await db.reviewLogs.add({ cardId: 'word:1', rating: 'good', wrongPicks: [], timestamp: 900 })
+    await db.cards.add({ id: 'kanji:日', itemType: 'kanji', itemId: '日', due: 0, fsrs: { last_review: 700 }, suspended: false, leech: false, learnedAt: 100 })
+    expect(await latestChangeAt(db)).toBe(900)
   })
 
   it('imports pre-excludedPairs backups with an empty pairs table', () => {
