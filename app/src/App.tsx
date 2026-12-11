@@ -6,10 +6,10 @@ import { db, type Card } from './db/db'
 import { DevPanel } from './dev/DevPanel'
 import { now } from './lib/clock'
 import { currentLevel } from './content/browseLogic'
-import type { SequenceItem } from './content/types'
+import type { Level, SequenceItem } from './content/types'
 import { lessonsLeft } from './lessons/lessonMath'
-import { ensureSeededKnown } from './lessons/seedKnown'
-import { selectNextLesson } from './lessons/lessonSession'
+import { ensureSeededKnown, seedKnownItems } from './lessons/seedKnown'
+import { effectiveConfusionWeight, selectNextLesson } from './lessons/lessonSession'
 import { BrowseScreen } from './screens/BrowseScreen'
 import { KanjiDetail, WordDetail } from './screens/DetailScreens'
 import { LessonScreen, type LessonResult } from './screens/LessonScreen'
@@ -20,7 +20,7 @@ import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/set
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, speakJa } from './lib/speech'
-import { summarizeCards, type ProgressStats } from './lib/stats'
+import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
@@ -44,6 +44,9 @@ export default function App() {
   const [stats, setStats] = useState<ProgressStats>({
     kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0,
   })
+  const [activity, setActivity] = useState<ActivityStats>({ dueTomorrow: 0, retentionPct: null })
+  const [toast, setToast] = useState<{ itemType: 'kanji' | 'word'; id: string; wasSuspended: boolean } | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [dueCount, setDueCount] = useState<number | null>(null)
   const [introducedIds, setIntroducedIds] = useState<ReadonlySet<string>>(new Set())
   const [suspendedIds, setSuspendedIds] = useState<ReadonlySet<string>>(new Set())
@@ -82,6 +85,7 @@ export default function App() {
   const loadCounts = () => {
     db.cards.toArray().then((cards) => {
       setStats(summarizeCards(cards))
+      db.reviewLogs.toArray().then((logs) => setActivity(summarizeActivity(cards, logs, now())))
       // Introduced = has FSRS progress (placeholder suspended cards don't count)
       setIntroducedIds(new Set(cards.filter((c) => c.fsrs != null || c.learnedAt > 0).map((c) => c.id)))
       setCardsById(new Map(cards.map((c) => [c.id, c])))
@@ -172,7 +176,9 @@ export default function App() {
     })
     db.confusions.toArray().then((rows) => {
       const m = new Map<string, number>()
-      for (const r of rows) m.set([r.targetId, r.pickedId].sort().join('|'), r.count)
+      for (const r of rows) {
+        m.set([r.targetId, r.pickedId].sort().join('|'), effectiveConfusionWeight(r.count, r.streak ?? 0))
+      }
       setConfusions(m)
     })
     db.definitionEdits.toArray().then((rows) =>
@@ -206,7 +212,9 @@ export default function App() {
   async function onImport(file: File) {
     try {
       const backup = parseBackup(await file.text())
-      if (!confirm(`Replace all current progress with the backup from ${backup.exportedAt}?`)) return
+      const d = backup.data
+      const preview = `Cards: ${d.cards.length}\nDefinition edits: ${d.definitionEdits.length}\nReview history: ${d.reviewLogs.length}`
+      if (!confirm(`Replace all current progress with the backup from ${backup.exportedAt}?\n\n${preview}`)) return
       await importBackup(db, backup)
       setMessage('Backup imported.')
       refresh()
@@ -265,7 +273,13 @@ export default function App() {
           pickedId: picked,
           count: (prev?.count ?? 0) + 1,
           lastAt: t,
+          streak: 0,
         })
+      }
+      if (r.good) {
+        for (const row of byKey.values()) {
+          if (row.targetId === r.id) row.streak = (row.streak ?? 0) + 1
+        }
       }
     }
     await db.transaction('rw', db.cards, db.confusions, db.reviewLogs, async () => {
@@ -295,11 +309,11 @@ export default function App() {
     }
   }
 
-  async function handleToggleSuspend(itemType: 'kanji' | 'word', id: string) {
-    const existing = cardsById.get(id)
+  async function setSuspended(itemType: 'kanji' | 'word', id: string, suspended: boolean) {
+    const existing = await db.cards.get(id)
     if (existing) {
-      await db.cards.put({ ...existing, suspended: !existing.suspended })
-    } else {
+      await db.cards.put({ ...existing, suspended })
+    } else if (suspended) {
       await db.cards.put({
         id,
         itemType,
@@ -311,6 +325,40 @@ export default function App() {
         learnedAt: 0,
       })
     }
+    loadCounts()
+  }
+
+  async function handleToggleSuspend(itemType: 'kanji' | 'word', id: string) {
+    const existing = await db.cards.get(id)
+    await setSuspended(itemType, id, !existing?.suspended)
+  }
+
+  function showSuspendToast(itemType: 'kanji' | 'word', id: string, wasSuspended: boolean) {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    setToast({ itemType, id, wasSuspended })
+    toastTimerRef.current = setTimeout(() => setToast(null), 6000)
+  }
+
+  /** Suspend from a quiz (with undo toast). */
+  async function suspendWithUndo(itemType: 'kanji' | 'word', id: string) {
+    const existing = await db.cards.get(id)
+    const wasSuspended = existing?.suspended ?? false
+    await setSuspended(itemType, id, true)
+    showSuspendToast(itemType, id, wasSuspended)
+  }
+
+  async function handleResetCard(id: string, label: string) {
+    if (!confirm(`Reset progress for ${label}? It becomes new again and will be re-taught in a lesson.`)) return
+    await db.cards.delete(id)
+    loadCounts()
+  }
+
+  async function handleMarkLevelKnown(level: Level) {
+    if (!content) return
+    const items = content.sequence[level].filter((it) => !cardsById.has(it.id))
+    if (items.length === 0) return
+    if (!confirm(`Mark ${items.length} items in ${level.toUpperCase()} as known (30-day interval, due dates spread ≤20/day)?`)) return
+    await seedKnownItems(db, items, now())
     loadCounts()
   }
 
@@ -408,6 +456,10 @@ export default function App() {
               <div>
                 Words known: <b data-testid="words-known">{stats.wordsKnown}</b> ({stats.wordsLearning} learning)
               </div>
+              <div className="muted">
+                Due tomorrow: {activity.dueTomorrow}
+                {activity.retentionPct != null ? ` · Retention (30d): ${activity.retentionPct}%` : ''}
+              </div>
               <div className="muted">Today: {new Date(now()).toDateString()}</div>
             </section>
 
@@ -464,6 +516,8 @@ export default function App() {
               meaningOverrides={definitionEdits}
               onSaveDefinitions={handleSaveDefinitions}
               onResetDefinitions={handleResetDefinitions}
+              hasCard={cardsById.has(`kanji:${screen.char}`)}
+              onResetCard={() => handleResetCard(`kanji:${screen.char}`, screen.char)}
               onOpenWord={openWord}
               onOpenKanji={openKanji}
             />
@@ -484,6 +538,10 @@ export default function App() {
               meaningOverrides={definitionEdits}
               onSaveDefinitions={handleSaveDefinitions}
               onResetDefinitions={handleResetDefinitions}
+              hasCard={cardsById.has(screen.id)}
+              onResetCard={() =>
+                handleResetCard(screen.id, content.wordById.get(screen.id)?.written ?? screen.id)
+              }
               onOpenKanji={openKanji}
             />
           ) : (
@@ -501,7 +559,7 @@ export default function App() {
               meaningOverrides={definitionEdits}
               settings={settings}
               onComplete={onLessonComplete}
-              onSuspendItem={(item) => handleToggleSuspend(item.type, item.id)}
+              onSuspendItem={(item) => suspendWithUndo(item.type, item.id)}
             />
           ) : (
             <p className="muted">Loading dictionary…</p>
@@ -518,6 +576,7 @@ export default function App() {
             onChange={onSettingChange}
             onOpenManage={(name) => push({ name })}
             onResetProgress={handleResetProgress}
+            onMarkLevelKnown={handleMarkLevelKnown}
           />
         )}
 
@@ -552,6 +611,9 @@ export default function App() {
               meaningOverrides={definitionEdits}
               preferredIds={introducedIds}
               onProgress={loadCounts}
+              onSuspended={(id) =>
+                showSuspendToast(id.startsWith('kanji:') ? 'kanji' : 'word', id, false)
+              }
               onFinish={() => {
                 refresh()
                 goTab({ name: 'home' })
@@ -561,6 +623,21 @@ export default function App() {
             <p className="muted">Loading dictionary…</p>
           ))}
       </main>
+
+      {toast && (
+        <div className="toast" role="status">
+          <span>Suspended</span>
+          <button
+            className="toast-undo"
+            onClick={async () => {
+              await setSuspended(toast.itemType, toast.id, toast.wasSuspended)
+              setToast(null)
+            }}
+          >
+            Undo
+          </button>
+        </div>
+      )}
 
       <nav className="tabbar">
         {(

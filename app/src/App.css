@@ -63,6 +63,16 @@ button:active, .button:active { transform: scale(0.98); }
 .dev-panel { border: 2px dashed #f0be28; }
 .dump { font-size: 11px; overflow: auto; max-height: 300px; white-space: pre-wrap; }
 .back { margin-bottom: 6px; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 72px); z-index: 40;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--ink); color: var(--paper); border-radius: 99px; padding: 8px 8px 8px 18px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.toast-undo {
+  margin: 0; padding: 6px 14px; border-radius: 99px; background: var(--accent); color: #fff;
+}
 .lesson-screen p { margin: 4px 0; }
 .big-button { display: block; width: 100%; font-size: 19px; padding: 16px; margin: 8px 0; }
 

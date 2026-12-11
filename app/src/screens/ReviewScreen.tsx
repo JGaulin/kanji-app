@@ -17,6 +17,7 @@ interface Props {
   preferredIds: ReadonlySet<string>
   onFinish: () => void
   onProgress?: () => void
+  onSuspended?: (cardId: string) => void
 }
 
 type Phase = 'loading' | 'active' | 'done' | 'empty'
@@ -34,7 +35,7 @@ async function fetchDue(): Promise<Card[]> {
  * most-overdue first; when the queue empties, newly-due cards are wrapped in
  * and the session continues until none are due or the session cap is reached.
  */
-export function ReviewScreen({ content, settings, confusions, confusablePairs, meaningOverrides, preferredIds, onFinish, onProgress }: Props) {
+export function ReviewScreen({ content, settings, confusions, confusablePairs, meaningOverrides, preferredIds, onFinish, onProgress, onSuspended }: Props) {
   const [phase, setPhase] = useState<Phase>('loading')
   const [current, setCurrent] = useState<Card | null>(null)
   const [occurrence, setOccurrence] = useState(0)
@@ -104,7 +105,14 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
               pickedId: picked,
               count: (prev?.count ?? 0) + 1,
               lastAt: t,
+              streak: 0,
             })
+          }
+          if (result.good) {
+            const rows = await db.confusions.where('targetId').equals(card.id).toArray()
+            for (const row of rows) {
+              await db.confusions.put({ ...row, streak: (row.streak ?? 0) + 1 })
+            }
           }
         })
         resultsRef.current.push(result)
@@ -114,6 +122,14 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
             for (const picked of result.wrongPicks) {
               const key = [card.id, picked].sort().join('|')
               m.set(key, (m.get(key) ?? 0) + 1)
+            }
+            return m
+          })
+        } else {
+          setConfusionsLocal((prev) => {
+            const m = new Map(prev)
+            for (const [k, v] of m) {
+              if (k.split('|').includes(card.id)) m.set(k, v / 2)
             }
             return m
           })
@@ -159,12 +175,13 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     try {
       await db.cards.put({ ...card, suspended: true })
       onProgress?.()
+      onSuspended?.(card.id)
     } catch (e) {
       setError(String(e))
       return
     }
     await advanceToNext(false)
-  }, [advanceToNext, onProgress])
+  }, [advanceToNext, onProgress, onSuspended])
 
   const item = useMemo(
     () => (current ? ({ type: current.itemType, id: current.id } as const) : null),

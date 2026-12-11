@@ -29,6 +29,8 @@ export interface Confusion {
   pickedId: string
   count: number
   lastAt: number
+  /** Consecutive first-try-correct answers on target since last confusion with pickedId. */
+  streak?: number
 }
 
 export interface DefinitionEdit {

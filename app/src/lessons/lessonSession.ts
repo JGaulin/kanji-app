@@ -49,6 +49,11 @@ function pairKey(a: string, b: string): string {
   return [a, b].sort().join('|')
 }
 
+/** Effective confusion weight: halves for each consecutive Good on the target (max 5 halvings). */
+export function effectiveConfusionWeight(count: number, streak = 0): number {
+  return count / 2 ** Math.min(Math.max(0, streak), 5)
+}
+
 function shuffle<T>(arr: T[], rng: () => number): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {

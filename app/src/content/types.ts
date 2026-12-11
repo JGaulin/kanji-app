@@ -21,6 +21,7 @@ export interface WordEntry {
   jmdictId: string | null
   written: string
   reading: string
+  romaji: string
   meanings: string[]
   level: Level // effective level (push-up rule applied)
   sourceLevel: Level

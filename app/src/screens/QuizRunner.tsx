@@ -93,7 +93,15 @@ export function QuizRunner({
       </div>
       <div className="quiz-listen-row">
         <ListenButton text={speakText} onSpeak={speakJa} />
-        {wrongIds.length > 0 && onSuspend && (
+        {wrongIds.length > 0 && !revealed && (
+          <button
+            className="suspend-btn secondary"
+            onClick={() => setWrongIds((prev) => prev.slice(0, -1))}
+          >
+            Undo
+          </button>
+        )}
+        {wrongIds.length > 0 && !revealed && onSuspend && (
           <button className="suspend-btn secondary" onClick={onSuspend}>
             Suspend
           </button>

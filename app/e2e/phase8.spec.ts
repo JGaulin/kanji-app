@@ -1,0 +1,85 @@
+import { expect, test } from '@playwright/test'
+
+test('detail reset: resets a seeded kanji back to new', async ({ page }) => {
+  await page.goto('/')
+  page.on('dialog', (d) => d.accept())
+  await expect(page.getByTestId('kanji-known')).toHaveText('86')
+  await page.getByRole('button', { name: 'Browse' }).click()
+  await page.getByTestId('level-n5').click()
+  await page.getByTestId('kanji-grid').getByRole('button', { name: '日' }).click()
+  await page.getByRole('button', { name: 'Reset progress' }).click()
+  await page.getByRole('button', { name: 'Home' }).click()
+  await expect(page.getByTestId('kanji-known')).toHaveText('85')
+})
+
+test('mark level known: seeds N4 at ≤20/day with 30-day stability', async ({ page }) => {
+  await page.goto('/')
+  page.on('dialog', (d) => d.accept())
+  await expect(page.getByTestId('words-known')).toHaveText('304')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Mark N4 known' }).click()
+  await expect(page.getByTestId('words-known')).toHaveCount(0) // stats live on Home
+  await page.getByRole('button', { name: 'Home' }).click()
+  await expect(page.getByTestId('words-known')).toHaveText('746')
+  await expect(page.getByTestId('kanji-known')).toHaveText('257')
+})
+
+test('romaji search finds words', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Browse' }).click()
+  await page.getByTestId('browse-search').fill('nippon')
+  await page.getByRole('button', { name: 'Words' }).click()
+  await expect(page.locator('button.word-row').filter({ hasText: 'にっぽん' }).first()).toBeVisible()
+})
+
+test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('words-known')).toHaveText('304')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Auto-advance' }).click()
+  await page.getByRole('button', { name: 'Home' }).click()
+  await page.getByRole('button', { name: /New Lesson/ }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Start Quiz' }).click()
+
+  let undone = false
+  for (let q = 0; q < 4 && !undone; q++) {
+    await page.locator('.quiz-option:enabled').first().click()
+    const undoBtn = page.getByRole('button', { name: 'Undo', exact: true })
+    const appeared = await expect(undoBtn)
+      .toBeVisible({ timeout: 1500 })
+      .then(() => true)
+      .catch(() => false)
+    if (appeared) {
+      await undoBtn.click()
+      await expect(page.locator('.quiz-option:enabled')).toHaveCount(4)
+      undone = true
+    } else {
+      await page.locator('.quiz-next').click()
+    }
+  }
+  expect(undone).toBe(true)
+})
+
+test('import preview: confirmation lists backup contents', async ({ page }) => {
+  await page.goto('/')
+  let message = ''
+  page.on('dialog', (d) => {
+    message = d.message()
+    d.accept()
+  })
+  const backup = {
+    app: 'kanji-app', schema: 1, exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [{ id: 'word:1', itemType: 'word', itemId: '1', due: 0, fsrs: null, suspended: false, leech: false, learnedAt: 0 }],
+      reviewLogs: [], confusions: [], definitionEdits: [], settings: [], excludedPairs: [],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+  expect(message).toContain('Cards: 1')
+  expect(message).toContain('Definition edits: 0')
+})

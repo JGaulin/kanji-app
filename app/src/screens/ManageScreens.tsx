@@ -97,6 +97,7 @@ export function SuspendedScreen({ content, onOpenKanji, onOpenWord, onChanged }:
 /** Leech cards (lapse count at/over the threshold), worst first. */
 export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: ListProps) {
   const [cards, setCards] = useState<Card[]>([])
+  const [confusedWith, setConfusedWith] = useState<Map<string, string>>(new Map())
   const load = useCallback(async () => {
     const all = await db.cards.toArray()
     setCards(
@@ -104,6 +105,17 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
         .filter((c) => c.leech)
         .sort((a, b) => cardLapses(b) - cardLapses(a) || a.due - b.due),
     )
+    const rows = await db.confusions.toArray()
+    const best = new Map<string, string>()
+    const counts = new Map<string, number>()
+    for (const r of rows) {
+      const cur = counts.get(r.targetId) ?? 0
+      if (r.count > cur) {
+        counts.set(r.targetId, r.count)
+        best.set(r.targetId, r.pickedId)
+      }
+    }
+    setConfusedWith(best)
   }, [])
   useEffect(() => {
     load()
@@ -123,6 +135,9 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
                   <span className="word-written">{l.main}</span> <LevelBadge level={l.level} />{' '}
                   <span className="muted">
                     {l.sub} · {cardLapses(c)} lapses{c.suspended ? ' · suspended' : ''}
+                    {confusedWith.has(c.id)
+                      ? ` · often confused with ${itemLabel(content, confusedWith.get(c.id)!).main}`
+                      : ''}
                   </span>
                 </button>
                 <button

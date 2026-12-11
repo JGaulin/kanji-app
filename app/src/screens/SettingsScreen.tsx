@@ -1,3 +1,4 @@
+import { LEVELS, type Level } from '../content/types'
 import {
   LEECH_THRESHOLD_MAX,
   LEECH_THRESHOLD_MIN,
@@ -19,6 +20,7 @@ interface Props {
   onChange: (key: keyof AppSettings, value: boolean | number) => void
   onOpenManage: (screen: ManageScreenName) => void
   onResetProgress: () => void
+  onMarkLevelKnown: (level: Level) => void
 }
 
 function ToggleRow({
@@ -101,7 +103,7 @@ function StepperRow({
   )
 }
 
-export function SettingsScreen({ settings, counts, onChange, onOpenManage, onResetProgress }: Props) {
+export function SettingsScreen({ settings, counts, onChange, onOpenManage, onResetProgress, onMarkLevelKnown }: Props) {
   return (
     <div className="settings-screen">
       <h1 className="screen-title">Settings</h1>
@@ -190,7 +192,20 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           Your definition edits, progress and excluded pairs are stored only on this
           device — export a backup from Home to keep a copy.
         </p>
-        <button className="danger" onClick={onResetProgress}>
+        <div>
+          <div>Mark a level as known</div>
+          <p className="muted small">
+            Seeds every unintroduced item in the level at a 30-day interval, due dates spread ≤20/day.
+          </p>
+          <div className="chip-row">
+            {LEVELS.map((lv) => (
+              <button key={lv} className="secondary suspend-btn" onClick={() => onMarkLevelKnown(lv)}>
+                Mark {lv.toUpperCase()} known
+              </button>
+            ))}
+          </div>
+        </div>
+        <button className="danger" onClick={onResetProgress} style={{ marginTop: 12 }}>
           Reset all progress
         </button>
       </section>

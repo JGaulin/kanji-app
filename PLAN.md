@@ -483,8 +483,8 @@ public hosting **only once**, when the app is done.
 | **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed — **built + tested, pending iPhone check** |
 | **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly — **built + tested, pending iPhone check** |
 | **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted — **prep done; awaiting user's one-time upload** |
-| **8** | Adaptive distractors | Confusion-based distractor selection live |
-| **9** | Nice-to-haves | Stats, example sentences, bulk actions, prior-progress import |
+| **8** | Adaptive distractors | Confusion weighting + streak decay live |
+| **9** | Nice-to-haves (clear-yes subset) | Confusion decay, leech most-confused, slim stats (forecast/retention), detail reset, import preview, romaji search, mark-level-known, suspend/misclick undo, homograph pairs — **built + tested**. Back-pocket: example sentences, kanji decomposition, full stats |
 
 ---
 

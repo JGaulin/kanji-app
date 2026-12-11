@@ -61,6 +61,7 @@ export function searchWords(words: WordEntry[], rawQuery: string): WordEntry[] {
     (w) =>
       w.written.includes(q) ||
       toHiragana(w.reading).includes(qKana) ||
+      (w.romaji ?? '').toLowerCase().includes(q) ||
       w.meanings.some((m) => m.toLowerCase().includes(q)),
   )
 }

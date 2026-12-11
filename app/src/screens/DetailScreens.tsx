@@ -17,6 +17,8 @@ interface DetailCommon {
   meaningOverrides?: ReadonlyMap<string, string[]>
   onSaveDefinitions?: (id: string, meanings: string[]) => void
   onResetDefinitions?: (id: string) => void
+  hasCard?: boolean
+  onResetCard?: () => void
 }
 
 function EditableMeanings({
@@ -94,11 +96,15 @@ function ActionRow({
   suspended,
   onToggleSuspend,
   onExcludePair,
+  hasCard,
+  onResetCard,
 }: {
   speakText: string
   suspended?: boolean
   onToggleSuspend?: () => void
   onExcludePair?: () => void
+  hasCard?: boolean
+  onResetCard?: () => void
 }) {
   return (
     <p className="center">
@@ -111,6 +117,11 @@ function ActionRow({
       {onExcludePair && (
         <button className="suspend-btn secondary" onClick={onExcludePair} style={{ marginLeft: 8 }}>
           Exclude pair…
+        </button>
+      )}
+      {hasCard && onResetCard && (
+        <button className="suspend-btn danger" onClick={onResetCard} style={{ marginLeft: 8 }}>
+          Reset progress
         </button>
       )}
     </p>
@@ -182,7 +193,7 @@ interface KanjiProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onOpenWord }: KanjiProps) {
+export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord }: KanjiProps) {
   const [showPicker, setShowPicker] = useState(false)
   const k = content.kanjiByChar.get(char)
   if (!k) return <p className="muted">Kanji not found.</p>
@@ -204,6 +215,8 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
         suspended={suspended}
         onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}
+        hasCard={hasCard}
+        onResetCard={onResetCard}
       />
       {showPicker && onExcludePair && (
         <PairPicker
@@ -269,7 +282,7 @@ interface WordProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onOpenKanji }: WordProps) {
+export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji }: WordProps) {
   const [showPicker, setShowPicker] = useState(false)
   const w = content.wordById.get(wordId)
   if (!w) return <p className="muted">Word not found.</p>
@@ -289,6 +302,8 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
         suspended={suspended}
         onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}
+        hasCard={hasCard}
+        onResetCard={onResetCard}
       />
       {showPicker && onExcludePair && (
         <PairPicker

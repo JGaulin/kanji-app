@@ -308,7 +308,7 @@ def main():
 
     word_entries = [{
         "id": w["wid"], "jmdictId": str(w["jmdict_id"]) if w.get("jmdict_id") else None,
-        "written": w["word"], "reading": w["reading"],
+        "written": w["word"], "reading": w["reading"], "romaji": w.get("romaji") or "",
         "meanings": w["meanings"], "level": w["eff_level"], "sourceLevel": w["level"],
         "pos": w["pos"], "kanjiIds": [f"kanji:{c}" for c in w["kanji_chars"]],
     } for w in vocab]
