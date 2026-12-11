@@ -68,7 +68,9 @@ export async function latestChangeAt(db: KanjiDB): Promise<number | null> {
 
 /** Trigger a browser download of the current backup (used by auto-backup on launch). */
 export async function downloadBackupFile(db: KanjiDB, filename = 'kanji-latest.json'): Promise<void> {
-  const blob = new Blob([JSON.stringify(await exportBackup(db), null, 2)], { type: 'application/json' })
+  // octet-stream (not application/json): iOS previews JSON blobs via QuickLook
+  // instead of saving them; an unknown type forces a plain download.
+  const blob = new Blob([JSON.stringify(await exportBackup(db), null, 2)], { type: 'application/octet-stream' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
