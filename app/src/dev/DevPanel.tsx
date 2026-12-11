@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { downloadBackupFile } from '../backup/backup'
+import { exportBackup } from '../backup/backup'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
@@ -38,9 +38,32 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
     update()
   }
 
-  /** Fire the auto-backup download on command (automatic triggers are disabled pending this test). */
+  /**
+   * Fire the auto-backup download on command via the local attachment endpoint
+   * (form POST -> octet-stream attachment), bypassing blob-download preview.
+   * Automatic triggers are disabled pending this on-device test.
+   */
   async function triggerAutoBackup() {
-    await downloadBackupFile(db)
+    const backup = JSON.stringify(await exportBackup(db))
+    let iframe = document.querySelector<HTMLIFrameElement>('iframe[name="kanji-sync-iframe"]')
+    if (!iframe) {
+      iframe = document.createElement('iframe')
+      iframe.name = 'kanji-sync-iframe'
+      iframe.style.display = 'none'
+      document.body.appendChild(iframe)
+    }
+    const form = document.createElement('form')
+    form.method = 'POST'
+    form.action = '/api/backup-download'
+    form.target = 'kanji-sync-iframe'
+    form.style.display = 'none'
+    const input = document.createElement('textarea')
+    input.name = 'backup'
+    input.value = backup
+    form.appendChild(input)
+    document.body.appendChild(form)
+    form.submit()
+    form.remove()
     await db.settings.put({ key: 'lastExportAt', value: now() })
     update()
   }

@@ -1,9 +1,57 @@
 /// <reference types="vitest/config" />
 import fs from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import os from 'node:os'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/**
+ * Local test endpoint (phone mode only): accepts a backup JSON via form POST and
+ * returns it as an attachment download. Used to test whether iOS saves server
+ * attachment downloads silently to Downloads (vs previewing blob downloads).
+ */
+function backupDownloadPlugin() {
+  const handler = (req: IncomingMessage, res: ServerResponse) => {
+    if (req.method !== 'POST') {
+      res.statusCode = 405
+      res.end('Method not allowed')
+      return
+    }
+    const chunks: Buffer[] = []
+    let size = 0
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length
+      if (size > 5 * 1024 * 1024) req.destroy()
+      chunks.push(chunk)
+    })
+    req.on('end', () => {
+      try {
+        const params = new URLSearchParams(Buffer.concat(chunks).toString('utf-8'))
+        const backup = params.get('backup')
+        if (!backup) throw new Error('missing backup field')
+        const parsed = JSON.parse(backup) as { app?: string }
+        if (parsed.app !== 'kanji-app') throw new Error('not a kanji backup')
+        res.setHeader('Content-Disposition', 'attachment; filename="kanji-latest.json"')
+        res.setHeader('Content-Type', 'application/octet-stream')
+        res.end(JSON.stringify(parsed))
+      } catch (e) {
+        res.statusCode = 400
+        res.setHeader('Content-Type', 'text/plain')
+        res.end(`Bad backup: ${(e as Error).message}`)
+      }
+    })
+  }
+  return {
+    name: 'backup-download-endpoint',
+    configureServer(server: { middlewares: { use: (p: string, h: typeof handler) => void } }) {
+      server.middlewares.use('/api/backup-download', handler)
+    },
+    configurePreviewServer(server: { middlewares: { use: (p: string, h: typeof handler) => void } }) {
+      server.middlewares.use('/api/backup-download', handler)
+    },
+  }
+}
 
 // Modes:
 //   (default / production) -> the real app, "Kanji"
@@ -32,6 +80,7 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VARIANT__: JSON.stringify(isPhone ? 'dev' : 'prod') },
     plugins: [
       react(),
+      ...(isPhone ? [backupDownloadPlugin()] : []),
       VitePWA({
         registerType: 'autoUpdate',
         // No dev service worker: dev:phone must always serve fresh code
