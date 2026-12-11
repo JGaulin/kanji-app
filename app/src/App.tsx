@@ -19,7 +19,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/settings'
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
-import { primeSpeech } from './lib/speech'
+import { ensureVoices, primeSpeech, speakJa } from './lib/speech'
 import './App.css'
 
 const showDev = import.meta.env.DEV || __APP_VARIANT__ === 'dev'
@@ -113,6 +113,7 @@ export default function App() {
 
   // Unlock iOS speech on the first tap anywhere (autoplay otherwise stays silent).
   useEffect(() => {
+    ensureVoices()
     const unlock = () => {
       primeSpeech()
       window.removeEventListener('pointerdown', unlock, true)
@@ -140,7 +141,8 @@ export default function App() {
       await downloadBackupFile(db)
       await db.settings.put({ key: 'lastExportAt', value: t })
       setSettings((s) => ({ ...s, lastExportAt: t }))
-      autoBackupAttemptedRef.current = String(t)
+      // Guard must never equal a future attempt's key (String(lastExportAt))
+      autoBackupAttemptedRef.current = `${key}:done:${t}`
       return true
     } catch {
       return false // manual Export remains the fallback
@@ -206,6 +208,16 @@ export default function App() {
     if (!content) return
     const level = currentLevel(content.sequence, introducedIds, suspendedIds)
     const items = selectNextLesson(content.sequence[level], introducedIds, suspendedIds)
+    // Speak the first teach item synchronously in the tap handler: iOS only
+    // plays speech triggered directly inside a user gesture on first use.
+    if (settings.audioAutoplay && items[0]) {
+      const first = items[0]
+      const txt =
+        first.type === 'word'
+          ? content.wordById.get(first.id)?.written
+          : content.kanjiById.get(first.id)?.char
+      if (txt) speakJa(txt)
+    }
     push({ name: 'lesson', items })
   }
 
@@ -350,7 +362,14 @@ export default function App() {
                   ? ` (${lessonsRemaining} left in ${homeLevel.toUpperCase()})`
                   : ''}
               </button>
-              <button className="big-button" disabled={!content} onClick={() => push({ name: 'review' })}>
+              <button
+                className="big-button"
+                disabled={!content}
+                onClick={() => {
+                  primeSpeech()
+                  push({ name: 'review' })
+                }}
+              >
                 Review{dueCount != null && dueCount > 0 ? ` (${dueCount} due)` : ''}
               </button>
             </section>
@@ -382,7 +401,7 @@ export default function App() {
               )}
             </section>
 
-            {showDev && <DevPanel onChange={refresh} />}
+            {showDev && <DevPanel onChange={refresh} onSimulateAutoBackup={attemptAutoBackup} />}
           </div>
         )}
 

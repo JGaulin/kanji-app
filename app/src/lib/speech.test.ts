@@ -36,9 +36,9 @@ describe('speakJa dedupe', () => {
     speakJa('本')
     expect(speak).toHaveBeenCalledTimes(2)
   })
-  it('primeSpeech speaks a silent utterance', () => {
+  it('primeSpeech speaks a faint priming utterance', () => {
     primeSpeech()
     expect(speak).toHaveBeenCalledTimes(1)
-    expect(speak.mock.calls[0][0].volume).toBe(0)
+    expect(speak.mock.calls[0][0].volume).toBe(0.25)
   })
 })

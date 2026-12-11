@@ -7,7 +7,13 @@ import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
 import { buildGradientDemoCards } from './demoCards'
 
 // Development-only tools. Never shown in the production build.
-export function DevPanel({ onChange }: { onChange: () => void }) {
+export function DevPanel({
+  onChange,
+  onSimulateAutoBackup,
+}: {
+  onChange: () => void
+  onSimulateAutoBackup?: () => Promise<boolean>
+}) {
   const [, force] = useState(0)
   const [dump, setDump] = useState('')
   const update = () => {
@@ -46,18 +52,26 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
     update()
   }
 
-  async function backupDebug() {
+  async function backupDebug(): Promise<string> {
     const s = await loadSettings(db)
     const latest = await latestChangeAt(db)
     const t = now()
-    setDump(JSON.stringify({
+    const text = JSON.stringify({
       now: new Date(t).toISOString(),
       autoBackup: s.autoBackup,
       autoBackupHours: s.autoBackupHours,
       lastExportAt: s.lastExportAt ? new Date(s.lastExportAt).toISOString() : null,
       elapsedHours: s.lastExportAt != null ? ((t - s.lastExportAt) / 3_600_000).toFixed(2) : null,
       latestChangeAt: latest ? new Date(latest).toISOString() : null,
-    }, null, 2))
+    }, null, 2)
+    setDump(text)
+    return text
+  }
+
+  async function simulateLessonCompletion() {
+    const triggered = (await onSimulateAutoBackup?.()) ?? false
+    const dbg = await backupDebug()
+    setDump(`simulateLessonCompletion -> triggered=${triggered}\n${dbg}`)
   }
 
   async function makeAllDue() {
@@ -102,6 +116,7 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
       <button onClick={seedGradientDemo}>Seed gradient demo (N5 + leeches)</button>
       <button onClick={triggerAutoBackup}>Trigger auto-backup download (test)</button>
       <button onClick={backupDebug}>Backup debug info</button>
+      <button onClick={simulateLessonCompletion}>Simulate lesson completion</button>
       <button onClick={makeAllDue}>Make all due</button>
       <button onClick={inspect}>Inspect DB</button>
       <button className="danger" onClick={wipe}>Wipe data</button>

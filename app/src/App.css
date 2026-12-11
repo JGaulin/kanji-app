@@ -147,7 +147,7 @@ button, .button {
 /* lesson quiz — fixed-height options; the prompt stage absorbs spare height */
 .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; flex: none; }
 .quiz-option {
-  min-height: 56px; margin: 0; background: var(--card); color: inherit; font-size: 17px;
+  min-height: 56px; margin: 0; background: var(--card); color: inherit; font-size: 20px;
   display: flex; align-items: center; justify-content: center; text-align: center;
 }
 .quiz-option.right { background: #2e9d4f; color: #fff; }
