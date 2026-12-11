@@ -6,7 +6,7 @@
   flex-direction: column;
   overflow: hidden;
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px)
-    calc(env(safe-area-inset-bottom) + 84px) calc(env(safe-area-inset-left) + 14px);
+    calc(env(safe-area-inset-bottom) + 68px) calc(env(safe-area-inset-left) + 14px);
 }
 .app > * { min-height: 0; }
 .home-screen, .browse-screen, .detail-screen, .settings-screen, .lesson-screen {
@@ -18,7 +18,7 @@
 .teach-details { flex: none; max-height: 38%; min-height: 0; overflow-y: auto; }
 /* Prompt stage: a size container — glyphs scale to its actual height via cqh units. */
 .prompt-stage {
-  flex: 1 1 auto; min-height: 64px;
+  flex: 1 1 auto; min-height: 0;
   display: flex; align-items: center; justify-content: center;
   container-type: size;
 }
@@ -26,10 +26,10 @@
 .prompt-stage .prompt-ruby { font-size: min(132px, var(--pw, 56vw), 14vh); }
 @supports (height: 1cqh) {
   .prompt-stage .prompt-text { font-size: min(132px, var(--pw, 56vw), 55cqh); }
-  .prompt-stage .prompt-ruby { font-size: min(132px, var(--pw, 56vw), 40cqh); }
+  .prompt-stage .prompt-ruby { font-size: min(132px, var(--pw, 56vw), 48cqh); }
 }
-/* safety valve: lesson content normally fits without scrolling */
-.lesson-screen { overflow-y: auto; }
+/* lesson screens must fit exactly — no internal scrollbar */
+.lesson-screen { overflow: hidden; }
 h1 { font-size: 34px; margin: 8px 0 0; }
 h2 { font-size: 17px; margin: 0 0 6px; }
 .screen-title { font-size: 26px; margin: 4px 0 12px; }
@@ -50,7 +50,8 @@ button, .button {
 .danger { background: #d23c3c; }
 .dev-panel { border: 2px dashed #f0be28; }
 .dump { font-size: 11px; overflow: auto; max-height: 300px; white-space: pre-wrap; }
-.back { margin-bottom: 6px; }
+.back { margin: 0 0 4px; padding: 6px 12px; font-size: 14px; }
+.lesson-screen p { margin: 4px 0; }
 .big-button { display: block; width: 100%; font-size: 19px; padding: 16px; margin: 8px 0; }
 
 /* bottom tab bar */
@@ -100,7 +101,7 @@ button, .button {
 
 /* details */
 .detail-kanji { font-size: 110px; text-align: center; line-height: 1.15; margin-top: 6px; }
-.detail-word { font-size: 56px; text-align: center; line-height: 1.25; margin-top: 10px; }
+.detail-word { font-size: 56px; text-align: center; line-height: 1.15; margin-top: 10px; }
 .word-reading-big { font-size: 22px; margin: 2px 0; }
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .link-row {
@@ -137,15 +138,15 @@ button, .button {
 }
 .segmented .seg.lvl-active { background: var(--lvl); color: var(--lvl-fg, #fff); }
 .listen-button {
-  background: transparent; color: inherit; padding: 6px; margin: 0;
+  background: transparent; color: inherit; padding: 2px; margin: 0;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .listen-button:active { opacity: 0.6; }
 
 /* lesson quiz — fixed-height options; the prompt stage absorbs spare height */
-.quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; flex: none; }
+.quiz-options { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; flex: none; }
 .quiz-option {
-  min-height: 56px; margin: 0; background: var(--card); color: inherit; font-size: 17px;
+  min-height: 48px; margin: 0; background: var(--card); color: inherit; font-size: 17px;
   display: flex; align-items: center; justify-content: center; text-align: center;
 }
 .quiz-option.right { background: #2e9d4f; color: #fff; }

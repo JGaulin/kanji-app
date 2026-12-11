@@ -10,9 +10,14 @@ test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', a
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Start Quiz' }).click()
   await expect(page.getByTestId('lesson-quiz')).toBeVisible()
-  // fixed viewport: the page itself must not scroll at SE size
+  // fixed viewport: neither the page nor the lesson screen itself scrolls at SE size
   await expect.poll(() =>
     page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight + 1),
+  ).toBe(true)
+  await expect.poll(() =>
+    page.locator('[data-testid="lesson-quiz"]').evaluate(
+      (el) => el.scrollHeight <= el.clientHeight + 1,
+    ),
   ).toBe(true)
 
   // auto-advance is on by default: no Next button during the quiz;
@@ -44,6 +49,7 @@ test('prompt sizing: glyphs grow when the viewport gets taller', async ({ page }
   await expect(prompt).toBeVisible() // 4th teach item is 行う (text includes furigana)
   const fontSize = () => prompt.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
   const small = await fontSize()
+  expect(small).toBeGreaterThanOrEqual(90) // stage has room at SE size; not squeezed tiny
   await page.setViewportSize({ width: 430, height: 932 })
   await expect.poll(fontSize).toBeGreaterThan(small + 8)
 })
