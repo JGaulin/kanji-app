@@ -1,0 +1,150 @@
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 84px) calc(env(safe-area-inset-left) + 14px);
+}
+h1 { font-size: 34px; margin: 8px 0 0; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+.screen-title { font-size: 26px; margin: 4px 0 12px; }
+.muted { opacity: 0.7; font-size: 14px; }
+.small { font-size: 12px; margin: 4px 0 0; }
+.center { text-align: center; }
+.card { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+.label { opacity: 0.65; }
+.dev-tag {
+  font-size: 13px; vertical-align: middle; background: #f0be28; color: #111;
+  padding: 2px 8px; border-radius: 99px; font-weight: 700;
+}
+button, .button {
+  font: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 10px 14px;
+  margin: 8px 6px 0 0; background: #3a6ff7; color: #fff; display: inline-block; cursor: pointer;
+}
+.secondary { background: #666; }
+.danger { background: #d23c3c; }
+.dev-panel { border: 2px dashed #f0be28; }
+.dump { font-size: 11px; overflow: auto; max-height: 300px; white-space: pre-wrap; }
+.back { margin-bottom: 6px; }
+.big-button { display: block; width: 100%; font-size: 19px; padding: 16px; margin: 8px 0; }
+
+/* bottom tab bar */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px;
+  padding: 8px 14px calc(env(safe-area-inset-bottom) + 8px);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(127, 127, 127, 0.25);
+}
+.tabbar .tab {
+  flex: 1; margin: 0; background: transparent; color: inherit; opacity: 0.65;
+  font-size: 16px; padding: 10px;
+}
+.tabbar .tab.active { opacity: 1; font-weight: 700; background: var(--card); }
+
+/* browse */
+.segmented { display: flex; gap: 6px; margin: 10px 0; }
+.segmented .seg {
+  flex: 1; margin: 0; background: var(--card); color: inherit; opacity: 0.75;
+  padding: 9px 4px; font-size: 14px;
+}
+.segmented .seg.active { background: #3a6ff7; color: #fff; opacity: 1; font-weight: 700; }
+.search {
+  width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; margin: 4px 0 2px;
+  border-radius: 10px; border: 1px solid rgba(127, 127, 127, 0.4);
+  background: transparent; color: inherit;
+}
+.group-title { margin: 18px 0 8px; font-size: 15px; opacity: 0.8; }
+.kanji-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+.kanji-cell {
+  margin: 0; aspect-ratio: 1; font-size: 34px; line-height: 1;
+  background: var(--card); color: inherit; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.word-list { list-style: none; margin: 0; padding: 0; }
+.word-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  width: 100%; margin: 0 0 6px; background: var(--card); color: inherit; text-align: left;
+}
+.word-main { display: flex; flex-direction: column; }
+.word-written { font-size: 20px; }
+.word-reading { font-size: 13px; opacity: 0.7; }
+.word-meaning { opacity: 0.85; font-size: 14px; text-align: right; }
+
+/* details */
+.detail-kanji { font-size: 110px; text-align: center; line-height: 1.15; margin-top: 6px; }
+.detail-word { font-size: 56px; text-align: center; line-height: 1.25; margin-top: 10px; }
+.word-reading-big { font-size: 22px; margin: 2px 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.link-row {
+  display: block; width: 100%; margin: 0 0 6px; background: transparent; color: inherit;
+  text-align: left; padding: 8px 4px;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  margin: 0; font-size: 26px; padding: 8px 14px; background: var(--card); color: inherit;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+/* known/unknown status coloring: known = green gradient by stability
+   (inline style from lib/status.ts); suspended dimmed; leech = amber border */
+.status-known { background: rgba(46, 157, 79, 0.22); }
+.status-suspended { opacity: 0.45; }
+.status-leech { border: 2px solid #e0a100; }
+.lvl-badge {
+  font-size: 11px; font-weight: 700; line-height: 1.4; vertical-align: middle;
+  padding: 2px 7px; border-radius: 99px;
+  background: var(--lvl, #888); color: var(--lvl-fg, #fff);
+}
+/* neutral progressive level colourway: sequential blues, lightest (N5) -> darkest (N1).
+   Deliberately avoids green (known) / amber (leech) semantics. */
+.lvl-n5 { --lvl: #a8c6e0; --lvl-fg: #173f5f; }
+.lvl-n4 { --lvl: #84aed6; --lvl-fg: #173f5f; }
+.lvl-n3 { --lvl: #4a7fb8; --lvl-fg: #fff; }
+.lvl-n2 { --lvl: #34679c; --lvl-fg: #fff; }
+.lvl-n1 { --lvl: #1f4a75; --lvl-fg: #fff; }
+/* browse level tabs use the same colours */
+.segmented .seg[class*='lvl-'] {
+  background: color-mix(in srgb, var(--lvl) 20%, transparent);
+  border: 1px solid var(--lvl);
+}
+.segmented .seg.lvl-active { background: var(--lvl); color: var(--lvl-fg, #fff); }
+.listen-button {
+  background: transparent; color: inherit; padding: 6px; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.listen-button:active { opacity: 0.6; }
+
+/* lesson quiz — original first-run sizing (prompt at detail size, never shrinks) */
+.quiz-options { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+.quiz-option {
+  margin: 0; min-height: 56px; background: var(--card); color: inherit; font-size: 17px;
+}
+.quiz-option.right { background: #2e9d4f; color: #fff; }
+.quiz-option.wrong { background: #d23c3c; color: #fff; }
+.quiz-next {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + 62px);
+  margin-top: 8px;
+}
+ruby rt { font-size: 0.42em; }
+
+
+/* settings */
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 10px 0;
+}
+.settings-row + .settings-row { border-top: 1px solid rgba(127, 127, 127, 0.2); }
+.settings-text { flex: 1; }
+.switch {
+  flex: none; width: 60px; height: 38px; border-radius: 99px; margin: 0; padding: 0;
+  background: rgba(127, 127, 127, 0.45); position: relative;
+}
+.switch .knob {
+  position: absolute; top: 3px; left: 3px; width: 32px; height: 32px; border-radius: 50%;
+  background: #fff; transition: left 0.15s ease;
+}
+.switch.on { background: #2e9d4f; }
+.switch.on .knob { left: 25px; }

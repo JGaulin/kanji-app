@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+
+test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('card-count')).toHaveText('390')
+
+  await page.getByRole('button', { name: /New Lesson/ }).click()
+  await expect(page.getByTestId('lesson-teach')).toBeVisible()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Start Quiz' }).click()
+  await expect(page.getByTestId('lesson-quiz')).toBeVisible()
+
+  // auto-advance is on by default: no Next button during the quiz;
+  // after the correct tap the question advances by itself (~0.75s).
+  await expect(page.locator('.quiz-next')).toHaveCount(0)
+  for (let q = 0; q < 4; q++) {
+    const right = page.locator('.quiz-option.right')
+    for (let attempt = 0; attempt < 6 && (await right.count()) === 0; attempt++) {
+      await page.locator('.quiz-option:enabled').first().click()
+    }
+    await expect(right).toBeVisible()
+    if (q < 3) {
+      await expect(page.locator('[data-testid="lesson-quiz"] > p').first()).toContainText(`${q + 2} / 4`, { timeout: 5000 })
+    }
+  }
+
+  await expect(page.getByTestId('lesson-done')).toBeVisible({ timeout: 5000 })
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByTestId('card-count')).toHaveText('394')
+})
+
+test('settings: auto-advance off shows Next button; prompt stays at original size', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const toggle = page.getByRole('switch', { name: 'Auto-advance' })
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+
+  await page.getByRole('button', { name: 'Home' }).click()
+  await page.getByRole('button', { name: /New Lesson/ }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Start Quiz' }).click()
+
+  // original-size prompt while answering, no Next button yet
+  await expect(page.locator('.detail-kanji, .detail-word')).toBeVisible()
+  await expect(page.locator('.quiz-next')).toHaveCount(0)
+
+  const right = page.locator('.quiz-option.right')
+  for (let attempt = 0; attempt < 6 && (await right.count()) === 0; attempt++) {
+    await page.locator('.quiz-option:enabled').first().click()
+  }
+  // correct: prompt stays the same size, manual Next button appears
+  await expect(page.locator('.detail-kanji, .detail-word')).toBeVisible()
+  await page.locator('.quiz-next').click()
+
+  // next question: Next gone again
+  await expect(page.locator('.quiz-next')).toHaveCount(0)
+})

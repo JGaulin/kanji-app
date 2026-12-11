@@ -1,0 +1,9 @@
+:root {
+  color-scheme: light dark;
+  --card: rgba(127, 127, 127, 0.12);
+  font-family: -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }

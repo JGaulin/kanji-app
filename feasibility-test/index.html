@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kanji Test">
+<meta name="theme-color" content="#1e1e24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Kanji App – Feasibility Test</title>
+<style>
+  :root { color-scheme: light dark; --ok:#2e9d4f; --bad:#d23c3c; --warn:#d99a1e; --card: rgba(127,127,127,.12); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 16px/1.4 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px)
+             calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px);
+  }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .sub { opacity: .7; font-size: 13px; margin-bottom: 12px; }
+  .card { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row h2 { font-size: 16px; margin: 0; flex: 1; }
+  .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; color: #fff; background: #888; white-space: nowrap; }
+  .badge.ok { background: var(--ok); } .badge.bad { background: var(--bad); } .badge.warn { background: var(--warn); }
+  .detail { font-size: 13px; opacity: .85; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+  button, .btn {
+    font: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 10px 14px; margin: 8px 6px 0 0;
+    background: #3a6ff7; color: #fff; display: inline-block; cursor: pointer;
+  }
+  button.secondary { background: #666; }
+  .kanji { font-size: 96px; text-align: center; line-height: 1.1; margin: 6px 0; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .choices button { margin: 0; background: var(--card); color: inherit; min-height: 52px; }
+  .choices button.right { background: var(--ok); color: #fff; }
+  .choices button.wrong { background: var(--bad); color: #fff; }
+  #summary { font-weight: 600; }
+  input[type=file] { margin-top: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>Kanji App – Feasibility Test</h1>
+  <div class="sub">Checks that the planned architecture works on this iPhone. <span id="version"></span></div>
+
+  <div class="card"><div id="summary">Running checks…</div>
+    <div class="detail">Best results: open in Safari → Share → <b>Add to Home Screen</b>, then launch from the icon and run again.</div>
+    <button id="rerun">Re-run all checks</button>
+  </div>
+
+  <div id="checks"></div>
+
+  <div class="card">
+    <div class="row"><h2>Quiz mechanic demo</h2><span class="badge" id="quiz-badge">try it</span></div>
+    <div class="detail">Tap the meaning. First try = Good, otherwise keep tapping until right = Again.</div>
+    <div class="kanji" id="quiz-kanji">日本</div>
+    <div class="choices" id="quiz-choices"></div>
+    <div class="detail" id="quiz-result"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Audio (Japanese voice)</h2><span class="badge" id="tts-badge">…</span></div>
+    <div class="detail" id="tts-detail"></div>
+    <button id="tts-btn">▶︎ Speak 日本語を勉強します</button>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Export / Import backup</h2><span class="badge" id="io-badge">manual</span></div>
+    <div class="detail">Export saves your test data as a JSON file (Share sheet → Save to Files). Then Import it back.</div>
+    <button id="export-share">Export (Share sheet)</button>
+    <button id="export-dl" class="secondary">Export (Download)</button>
+    <div><input type="file" id="import-file" accept="application/json,.json"></div>
+    <div class="detail" id="io-detail"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Offline test (manual)</h2><span class="badge" id="offline-badge">manual</span></div>
+    <div class="detail">1. Wait for "Offline cache" to pass.
+2. Turn on Airplane Mode.
+3. Fully close the app (swipe it away) and reopen it from the Home Screen icon.
+4. If this page loads and "Network" shows offline → offline works.</div>
+  </div>
+
+  <div class="card">
+    <button id="wipe" class="secondary">Reset test data</button>
+  </div>
+
+<script>
+const VERSION = 'v1';
+document.getElementById('version').textContent = '(' + VERSION + ')';
+const checksEl = document.getElementById('checks');
+const results = {};
+
+function card(id, title) {
+  let el = document.getElementById('c-' + id);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'card'; el.id = 'c-' + id;
+    el.innerHTML = `<div class="row"><h2>${title}</h2><span class="badge">…</span></div><div class="detail"></div>`;
+    checksEl.appendChild(el);
+  }
+  return el;
+}
+function set(id, title, status, detail) {
+  const el = card(id, title);
+  const b = el.querySelector('.badge');
+  b.className = 'badge ' + (status === 'pass' ? 'ok' : status === 'fail' ? 'bad' : 'warn');
+  b.textContent = status === 'pass' ? 'PASS' : status === 'fail' ? 'FAIL' : 'CHECK';
+  el.querySelector('.detail').textContent = detail || '';
+  results[id] = status;
+}
+
+// ---------- IndexedDB helpers ----------
+const DB_NAME = 'kanji-feasibility';
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      db.createObjectStore('meta');
+      db.createObjectStore('cards', { keyPath: 'id' });
+      db.createObjectStore('logs', { autoIncrement: true });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(db, store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode);
+    const s = t.objectStore(store);
+    let out; const r = fn(s);
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = () => rej(t.error);
+  });
+}
+
+// ---------- Checks ----------
+async function checkEnv() {
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  set('env', 'Launched from Home Screen', standalone ? 'pass' : 'warn',
+    standalone ? 'Running as installed web app (full screen).'
+               : 'Running in a Safari tab. Add to Home Screen and open from the icon for the real test.\n' + navigator.userAgent);
+  set('net', 'Network', 'pass', navigator.onLine ? 'Online' : 'OFFLINE — page loaded from cache ✔︎');
+  if (!navigator.onLine) { const b = document.getElementById('offline-badge'); b.className='badge ok'; b.textContent='PASS'; }
+}
+
+async function checkIDB() {
+  try {
+    const db = await openDB();
+    const launches = ((await tx(db, 'meta', 'readonly', s => s.get('launches'))) || 0) + 1;
+    const first = (await tx(db, 'meta', 'readonly', s => s.get('firstLaunch'))) || Date.now();
+    await tx(db, 'meta', 'readwrite', s => { s.put(launches, 'launches'); return s.put(first, 'firstLaunch'); });
+    set('idb', 'Local storage (IndexedDB)', 'pass',
+      `Read/write OK.\nLaunch count: ${launches} (should go up each time you reopen)\nFirst launch: ${new Date(first).toLocaleString()}`);
+    return db;
+  } catch (e) { set('idb', 'Local storage (IndexedDB)', 'fail', String(e)); }
+}
+
+async function checkBulk(db) {
+  if (!db) return set('bulk', 'Bulk data (10,000 cards)', 'fail', 'No database');
+  try {
+    const N = 10000;
+    let t0 = performance.now();
+    await new Promise((res, rej) => {
+      const t = db.transaction('cards', 'readwrite'); const s = t.objectStore('cards');
+      for (let i = 0; i < N; i++) s.put({ id: 'word:' + i, due: Date.now() + i * 1000, stability: Math.random() * 30, lapses: i % 9, suspended: i % 50 === 0 });
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    });
+    const wMs = performance.now() - t0;
+    t0 = performance.now();
+    const all = await tx(db, 'cards', 'readonly', s => s.getAll());
+    const due = all.filter(c => !c.suspended && c.due <= Date.now() + 3600e3).length;
+    const rMs = performance.now() - t0;
+    const ok = all.length === N && wMs < 5000 && rMs < 2000;
+    set('bulk', 'Bulk data (10,000 cards)', ok ? 'pass' : 'warn',
+      `Write: ${wMs.toFixed(0)} ms · Read all + filter: ${rMs.toFixed(0)} ms\nCards: ${all.length}, due-in-1h sample: ${due}`);
+  } catch (e) { set('bulk', 'Bulk data (10,000 cards)', 'fail', String(e)); }
+}
+
+async function checkContent() {
+  // Simulates shipping the dictionary: ~6,000 words + 2,136 kanji generated as JSON (~1–2 MB)
+  try {
+    const t0 = performance.now();
+    const words = [];
+    for (let i = 0; i < 6000; i++) words.push({ id: String(1000000 + i), written: '日本語' + i, reading: 'にほんご', meanings: ['Japanese (language)', 'example gloss ' + i], jlpt: 1 + (i % 5), kanjiIds: ['日', '本', '語'] });
+    const json = JSON.stringify(words);
+    const parsed = JSON.parse(json);
+    const ms = performance.now() - t0;
+    set('content', 'Content size (6,000 words JSON)', ms < 1500 ? 'pass' : 'warn',
+      `Size: ${(json.length / 1024 / 1024).toFixed(2)} MB · build+parse: ${ms.toFixed(0)} ms · entries: ${parsed.length}`);
+  } catch (e) { set('content', 'Content size', 'fail', String(e)); }
+}
+
+async function checkPersist() {
+  if (!navigator.storage) return set('persist', 'Persistent storage', 'warn', 'navigator.storage not available');
+  try {
+    let persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    if (!persisted && navigator.storage.persist) persisted = await navigator.storage.persist();
+    let est = '';
+    if (navigator.storage.estimate) {
+      const e = await navigator.storage.estimate();
+      est = `\nUsed: ${(e.usage / 1024 / 1024).toFixed(2)} MB of ~${(e.quota / 1024 / 1024).toFixed(0)} MB quota`;
+    }
+    set('persist', 'Persistent storage', persisted ? 'pass' : 'warn',
+      (persisted ? 'Granted — iOS should not auto-delete data.' : 'Not granted (common in a Safari tab; usually granted once installed to Home Screen). Export backups cover this.') + est);
+  } catch (e) { set('persist', 'Persistent storage', 'warn', String(e)); }
+}
+
+async function checkSW() {
+  if (!('serviceWorker' in navigator)) return set('sw', 'Offline cache (service worker)', 'fail', 'Not supported — page must be served over HTTPS.');
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    const controlled = !!navigator.serviceWorker.controller;
+    const cached = (await caches.keys()).length > 0;
+    set('sw', 'Offline cache (service worker)', controlled && cached ? 'pass' : 'warn',
+      controlled ? 'Active and controlling this page. App files cached for offline use.'
+                 : 'Installed. Reload the page once so it takes control, then re-check.');
+  } catch (e) { set('sw', 'Offline cache (service worker)', 'fail', String(e) + '\n(Requires HTTPS.)'); }
+}
+
+function checkFont() {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '40px "Hiragino Sans", sans-serif';
+  const w = c.measureText('漢字').width;
+  set('font', 'Japanese text rendering', w > 40 ? 'pass' : 'warn', `漢字・ひらがな・カタカナ — rendered width ${w.toFixed(0)}px. Check the big kanji in the quiz looks right.`);
+}
+
+// ---------- TTS ----------
+function jaVoices() { return (speechSynthesis.getVoices() || []).filter(v => /^ja/i.test(v.lang)); }
+function updateTTS() {
+  const b = document.getElementById('tts-badge'), d = document.getElementById('tts-detail');
+  if (!('speechSynthesis' in window)) { b.className = 'badge bad'; b.textContent = 'FAIL'; d.textContent = 'Speech synthesis not supported.'; return; }
+  const v = jaVoices();
+  b.className = 'badge ' + (v.length ? 'ok' : 'warn'); b.textContent = v.length ? 'PASS' : 'CHECK';
+  d.textContent = v.length ? `Japanese voices: ${v.map(x => x.name).join(', ')}\nTap the button and listen.`
+                           : 'No Japanese voice listed yet. Tap the button anyway; if silent, add one in Settings → Accessibility → Spoken Content → Voices → Japanese.';
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = updateTTS;
+document.getElementById('tts-btn').onclick = () => {
+  const u = new SpeechSynthesisUtterance('日本語を勉強します');
+  u.lang = 'ja-JP'; const v = jaVoices()[0]; if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+
+// ---------- Quiz demo ----------
+const quiz = { prompt: '日本', answer: 'Japan', options: ['Japan', 'Sunday', 'Japanese (language)', 'book'] };
+function renderQuiz() {
+  const box = document.getElementById('quiz-choices'); box.innerHTML = '';
+  document.getElementById('quiz-result').textContent = '';
+  let wrong = 0;
+  [...quiz.options].sort(() => Math.random() - .5).forEach(opt => {
+    const btn = document.createElement('button'); btn.textContent = opt;
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      if (opt === quiz.answer) {
+        btn.classList.add('right'); box.querySelectorAll('button').forEach(b => b.disabled = true);
+        const grade = wrong === 0 ? 'Good' : 'Again';
+        const qb = document.getElementById('quiz-badge'); qb.className = 'badge ok'; qb.textContent = grade;
+        document.getElementById('quiz-result').textContent = `にほん — Japan · Grade: ${grade}`;
+        try { const db = await openDB(); await tx(db, 'logs', 'readwrite', s => s.add({ card: 'word:日本', grade, wrong, at: Date.now() })); } catch {}
+        setTimeout(renderQuiz, 2500);
+      } else { wrong++; btn.classList.add('wrong'); btn.disabled = true; }
+    };
+    box.appendChild(btn);
+  });
+}
+
+// ---------- Export / Import ----------
+async function buildExport() {
+  const db = await openDB();
+  const meta = {};
+  await new Promise(res => { const t = db.transaction('meta'); const c = t.objectStore('meta').openCursor();
+    c.onsuccess = () => { const cur = c.result; if (cur) { meta[cur.key] = cur.value; cur.continue(); } }; t.oncomplete = res; });
+  const logs = await tx(db, 'logs', 'readonly', s => s.getAll());
+  const data = { app: 'kanji-feasibility', schema: 1, exportedAt: new Date().toISOString(), meta, logs };
+  return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+}
+const io = (status, msg) => { const b = document.getElementById('io-badge'); b.className = 'badge ' + (status === 'pass' ? 'ok' : status === 'fail' ? 'bad' : 'warn'); b.textContent = status.toUpperCase(); document.getElementById('io-detail').textContent = msg; };
+document.getElementById('export-share').onclick = async () => {
+  try {
+    const blob = await buildExport();
+    const file = new File([blob], `kanji-backup-${Date.now()}.json`, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Kanji backup' }); io('pass', 'Shared. Choose "Save to Files", then try Import.'); }
+    else io('check', 'File sharing not supported here — use Download instead.');
+  } catch (e) { io(e.name === 'AbortError' ? 'check' : 'fail', String(e)); }
+};
+document.getElementById('export-dl').onclick = async () => {
+  try {
+    const url = URL.createObjectURL(await buildExport());
+    const a = document.createElement('a'); a.href = url; a.download = `kanji-backup-${Date.now()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    io('check', 'Download started. Check the Files app → Downloads, then try Import.');
+  } catch (e) { io('fail', String(e)); }
+};
+document.getElementById('import-file').onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'kanji-feasibility') throw new Error('Not a test backup file');
+    const db = await openDB();
+    await tx(db, 'meta', 'readwrite', s => { for (const [k, v] of Object.entries(data.meta)) s.put(v, k); });
+    await tx(db, 'logs', 'readwrite', s => { s.clear(); for (const l of data.logs) s.add(l); });
+    io('pass', `Imported backup from ${data.exportedAt}: launch count ${data.meta.launches}, ${data.logs.length} quiz answers restored.`);
+  } catch (e) { io('fail', 'Import failed: ' + e.message); }
+};
+
+document.getElementById('wipe').onclick = async () => {
+  if (!confirm('Delete all test data?')) return;
+  indexedDB.deleteDatabase(DB_NAME); location.reload();
+};
+
+// ---------- Run ----------
+async function runAll() {
+  document.getElementById('summary').textContent = 'Running checks…';
+  await checkEnv();
+  checkFont();
+  const db = await checkIDB();
+  await checkPersist();
+  await checkSW();
+  await checkBulk(db);
+  await checkContent();
+  updateTTS();
+  const vals = Object.values(results);
+  const fails = vals.filter(v => v === 'fail').length, warns = vals.filter(v => v === 'warn').length;
+  document.getElementById('summary').textContent =
+    fails ? `❌ ${fails} check(s) failed, ${warns} need attention` :
+    warns ? `⚠️ All core checks passed, ${warns} need attention` : '✅ All automatic checks passed';
+}
+document.getElementById('rerun').onclick = runAll;
+window.addEventListener('online', checkEnv); window.addEventListener('offline', checkEnv);
+renderQuiz();
+runAll();
+</script>
+</body>
+</html>

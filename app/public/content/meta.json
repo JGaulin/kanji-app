@@ -1,0 +1,56 @@
+{
+ "generatedAt": "2026-12-11T05:41:00.900267+00:00",
+ "sources": {
+  "openjlpt": "https://github.com/evanclan/OpenJLPT (CC BY-SA 4.0)",
+  "jmdict": "JMdict_e (EDRDG, CC BY-SA)",
+  "kanjidic2": "KANJIDIC2 (EDRDG, CC BY-SA)"
+ },
+ "counts": {
+  "n5": {
+   "kanjiListed": 84,
+   "kanjiUnlisted": 2,
+   "wordsEffective": 304,
+   "wordsPushedUp": 0,
+   "sequenceItems": 390
+  },
+  "n4": {
+   "kanjiListed": 169,
+   "kanjiUnlisted": 2,
+   "wordsEffective": 442,
+   "wordsPushedUp": 162,
+   "sequenceItems": 613
+  },
+  "n3": {
+   "kanjiListed": 387,
+   "kanjiUnlisted": 22,
+   "wordsEffective": 1413,
+   "wordsPushedUp": 332,
+   "sequenceItems": 1822
+  },
+  "n2": {
+   "kanjiListed": 398,
+   "kanjiUnlisted": 49,
+   "wordsEffective": 1807,
+   "wordsPushedUp": 412,
+   "sequenceItems": 2254
+  },
+  "n1": {
+   "kanjiListed": 1345,
+   "kanjiUnlisted": 84,
+   "wordsEffective": 3845,
+   "wordsPushedUp": 775,
+   "sequenceItems": 5274
+  }
+ },
+ "totals": {
+  "kanji": 2542,
+  "words": 7811,
+  "unlistedKanji": 159,
+  "confusablePairs": 44
+ },
+ "stats": {
+  "jmdict_matched": 7800,
+  "jmdict_fallback": 11,
+  "missing_meanings": 0
+ }
+}

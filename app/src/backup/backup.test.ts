@@ -1,0 +1,39 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { KanjiDB } from '../db/db'
+import { exportBackup, importBackup, parseBackup } from './backup'
+
+let dbs: KanjiDB[] = []
+function freshDB() {
+  const d = new KanjiDB('test-' + Math.random())
+  dbs.push(d)
+  return d
+}
+afterEach(async () => {
+  for (const d of dbs) await d.delete()
+  dbs = []
+})
+
+describe('backup', () => {
+  it('round-trips all data through export → JSON → import', async () => {
+    const a = freshDB()
+    await a.cards.add({ id: 'word:1', itemType: 'word', itemId: '1', due: 5, fsrs: { s: 1 }, suspended: true, leech: false, learnedAt: 1 })
+    await a.reviewLogs.add({ cardId: 'word:1', rating: 'again', wrongPicks: ['word:2'], timestamp: 9 })
+    await a.definitionEdits.add({ itemKey: 'kanji:日', meanings: ['sun', 'day'], updatedAt: 3 })
+    await a.settings.add({ key: 'leechThreshold', value: 8 })
+
+    const json = JSON.stringify(await exportBackup(a))
+    const b = freshDB()
+    await b.cards.add({ id: 'word:999', itemType: 'word', itemId: '999', due: 0, fsrs: null, suspended: false, leech: false, learnedAt: 0 })
+    await importBackup(b, parseBackup(json))
+
+    expect(await b.cards.toArray()).toEqual(await a.cards.toArray())
+    expect(await b.reviewLogs.count()).toBe(1)
+    expect((await b.definitionEdits.get('kanji:日'))?.meanings).toEqual(['sun', 'day'])
+    expect((await b.settings.get('leechThreshold'))?.value).toBe(8)
+  })
+
+  it('rejects files that are not backups', () => {
+    expect(() => parseBackup('{"app":"other"}')).toThrow(/not a Kanji app backup/)
+    expect(() => parseBackup('not json')).toThrow()
+  })
+})

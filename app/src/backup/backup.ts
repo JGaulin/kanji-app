@@ -1,0 +1,41 @@
+import { TABLES, type KanjiDB } from '../db/db'
+import { now } from '../lib/clock'
+
+export const BACKUP_APP_ID = 'kanji-app'
+export const BACKUP_SCHEMA = 1
+
+export interface Backup {
+  app: typeof BACKUP_APP_ID
+  schema: number
+  exportedAt: string
+  data: Record<(typeof TABLES)[number], unknown[]>
+}
+
+export async function exportBackup(db: KanjiDB): Promise<Backup> {
+  const data = {} as Backup['data']
+  for (const t of TABLES) data[t] = await db.table(t).toArray()
+  return { app: BACKUP_APP_ID, schema: BACKUP_SCHEMA, exportedAt: new Date(now()).toISOString(), data }
+}
+
+export function parseBackup(text: string): Backup {
+  const b = JSON.parse(text) as Backup
+  if (b?.app !== BACKUP_APP_ID) throw new Error('This is not a Kanji app backup file.')
+  if (typeof b.schema !== 'number' || b.schema > BACKUP_SCHEMA)
+    throw new Error(`Backup is from a newer app version (schema ${b.schema}).`)
+  for (const t of TABLES) if (!Array.isArray(b.data?.[t])) throw new Error(`Backup is missing "${t}".`)
+  return b
+}
+
+/** Replaces ALL current data with the backup's contents. */
+export async function importBackup(db: KanjiDB, backup: Backup): Promise<void> {
+  await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
+    for (const t of TABLES) {
+      await db.table(t).clear()
+      await db.table(t).bulkAdd(backup.data[t])
+    }
+  })
+}
+
+export function backupFileName(): string {
+  return `kanji-backup-${new Date(now()).toISOString().slice(0, 10)}.json`
+}
