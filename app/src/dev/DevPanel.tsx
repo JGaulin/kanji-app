@@ -39,31 +39,24 @@ export function DevPanel({ onChange }: { onChange: () => void }) {
   }
 
   /**
-   * Fire the auto-backup download on command via the local attachment endpoint
-   * (form POST -> octet-stream attachment), bypassing blob-download preview.
+   * Fire the auto-backup download on command via the local attachment endpoint:
+   * POST the backup to the dev server, then navigate to its GET URL which returns
+   * it as an attachment (browser download-manager path, not a blob).
    * Automatic triggers are disabled pending this on-device test.
    */
   async function triggerAutoBackup() {
     const backup = JSON.stringify(await exportBackup(db))
-    let iframe = document.querySelector<HTMLIFrameElement>('iframe[name="kanji-sync-iframe"]')
-    if (!iframe) {
-      iframe = document.createElement('iframe')
-      iframe.name = 'kanji-sync-iframe'
-      iframe.style.display = 'none'
-      document.body.appendChild(iframe)
-    }
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = '/api/backup-download'
-    form.target = 'kanji-sync-iframe'
-    form.style.display = 'none'
-    const input = document.createElement('textarea')
-    input.name = 'backup'
-    input.value = backup
-    form.appendChild(input)
-    document.body.appendChild(form)
-    form.submit()
-    form.remove()
+    const res = await fetch('/api/backup-download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: backup,
+    })
+    const { id } = (await res.json()) as { id: string }
+    const a = document.createElement('a')
+    a.href = `/api/backup-download?id=${encodeURIComponent(id)}`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
     await db.settings.put({ key: 'lastExportAt', value: now() })
     update()
   }
