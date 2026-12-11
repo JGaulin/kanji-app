@@ -49,7 +49,7 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
   )
 
   return (
-    <div>
+    <div className="browse-screen">
       <h1 className="screen-title">Browse</h1>
 
       <div className="segmented" role="tablist" aria-label="JLPT level">
@@ -86,6 +86,7 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
         </button>
       </div>
 
+      <div className="browse-scroll">
       {searching ? (
         tab === 'kanji' ? (
           kanjiResults.length === 0 ? (
@@ -135,6 +136,7 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
       ) : (
         <WordList words={levelWords} cardsById={cardsById} onOpenWord={onOpenWord} />
       )}
+      </div>
     </div>
   )
 }

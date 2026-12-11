@@ -37,7 +37,7 @@ function ToggleRow({
 
 export function SettingsScreen({ settings, onChange }: Props) {
   return (
-    <div>
+    <div className="settings-screen">
       <h1 className="screen-title">Settings</h1>
       <section className="card">
         <ToggleRow

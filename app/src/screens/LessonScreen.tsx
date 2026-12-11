@@ -34,23 +34,28 @@ function BigPrompt({
   content,
   item,
   furigana,
+  heightVh = 18,
 }: {
   content: Content
   item: SequenceItem
   furigana: boolean
+  /** Height budget for the prompt font-size cap (vh of viewport height). */
+  heightVh?: number
 }) {
   if (item.type === 'word') {
     const w = content.wordById.get(item.id)
     if (!w) return null
+    // Furigana ruby adds height above the glyphs, so its font budget is smaller.
+    const vh = furigana && /[一-鿿]/.test(w.written) ? Math.round(heightVh * 0.78 * 10) / 10 : heightVh
     return (
-      <div className="detail-word" style={{ fontSize: promptFontSize(w.written) }}>
+      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 120, vh) }}>
         <FuriganaText written={w.written} reading={w.reading} enabled={furigana} />
       </div>
     )
   }
   const ch = content.kanjiById.get(item.id)?.char ?? ''
   return (
-    <div className="detail-kanji" style={{ fontSize: promptFontSize(ch) }}>
+    <div className="detail-kanji" style={{ fontSize: promptFontSize(ch, 120, heightVh) }}>
       {ch}
     </div>
   )
@@ -150,15 +155,17 @@ export function LessonScreen({ content, items, preferredIds, confusions, setting
   if (phase === 'teach' && teachItem) {
     const last = teachIdx === items.length - 1
     return (
-      <div data-testid="lesson-teach">
+      <div data-testid="lesson-teach" className="lesson-screen">
         <p className="muted center">
           {teachIdx + 1} / {items.length}
         </p>
-        <BigPrompt content={content} item={teachItem} furigana={settings.furigana} />
+        <BigPrompt content={content} item={teachItem} furigana={settings.furigana} heightVh={15} />
         <p className="center">
           <ListenButton text={speakText(content, teachItem)} onSpeak={speakJa} />
         </p>
-        <ItemDetails content={content} item={teachItem} />
+        <div className="teach-details">
+          <ItemDetails content={content} item={teachItem} />
+        </div>
         <button
           className="big-button"
           onClick={() => (last ? setPhase('quiz') : setTeachIdx(teachIdx + 1))}
@@ -171,7 +178,7 @@ export function LessonScreen({ content, items, preferredIds, confusions, setting
 
   if (phase === 'quiz' && quizItem && question) {
     return (
-      <div data-testid="lesson-quiz">
+      <div data-testid="lesson-quiz" className="lesson-screen">
         <p className="muted center">
           {quizIdx + 1} / {quizOrder.length}
         </p>
@@ -221,7 +228,7 @@ export function LessonScreen({ content, items, preferredIds, confusions, setting
     .filter((r): r is LessonResult => r !== undefined)
   const againCount = results.filter((r) => !r.good).length
   return (
-    <div data-testid="lesson-done">
+    <div data-testid="lesson-done" className="lesson-screen">
       <h1 className="screen-title center">Lesson complete</h1>
       <p className="center muted">
         {results.length} items · {results.length - againCount} Good · {againCount} Again

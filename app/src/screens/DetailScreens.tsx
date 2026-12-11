@@ -22,8 +22,8 @@ export function KanjiDetail({ content, char, cardsById, onOpenWord }: KanjiProps
     .filter((w) => w !== undefined)
 
   return (
-    <div>
-      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char) }}>
+    <div className="detail-screen">
+      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char, 120, 24) }}>
         {k.char}
       </div>
       <p className="center muted">
@@ -83,8 +83,8 @@ export function WordDetail({ content, wordId, cardsById, onOpenKanji }: WordProp
   if (!w) return <p className="muted">Word not found.</p>
 
   return (
-    <div>
-      <div className="detail-word" style={{ fontSize: promptFontSize(w.written) }}>
+    <div className="detail-screen">
+      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 120, 24) }}>
         {w.written}
       </div>
       <p className="center word-reading-big">{w.reading}</p>

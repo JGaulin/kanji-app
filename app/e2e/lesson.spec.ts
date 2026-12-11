@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 }) // iPhone SE size
   await page.goto('/')
   await expect(page.getByTestId('card-count')).toHaveText('390')
 
@@ -9,6 +10,10 @@ test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', a
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Start Quiz' }).click()
   await expect(page.getByTestId('lesson-quiz')).toBeVisible()
+  // fixed viewport: the page itself must not scroll at SE size
+  await expect.poll(() =>
+    page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight + 1),
+  ).toBe(true)
 
   // auto-advance is on by default: no Next button during the quiz;
   // after the correct tap the question advances by itself (~0.75s).

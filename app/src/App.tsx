@@ -184,7 +184,7 @@ export default function App() {
         )}
 
         {screen.name === 'home' && (
-          <>
+          <div className="home-screen">
             <h1>
               漢字 {__APP_VARIANT__ === 'dev' && <span className="dev-tag">DEV</span>}
             </h1>
@@ -229,7 +229,7 @@ export default function App() {
             </section>
 
             {showDev && <DevPanel onChange={refresh} />}
-          </>
+          </div>
         )}
 
         {contentError && <p className="muted">Could not load dictionary: {contentError}</p>}

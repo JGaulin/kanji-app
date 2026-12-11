@@ -6,4 +6,6 @@
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+/* Fixed app viewport: the page itself never scrolls; screens manage their own internal scroll areas. */
+html, body, #root { height: 100%; }
+body { margin: 0; overflow: hidden; overscroll-behavior: none; }
