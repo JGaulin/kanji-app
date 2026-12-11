@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,8 @@
     "certs": "mkdir -p certs && mkcert -cert-file certs/dev-cert.pem -key-file certs/dev-key.pem localhost 127.0.0.1 Joshuas-Laptop.local",
     "icons": "python3 scripts/make-icons.py",
     "data": "python3 data-pipeline/build_data.py",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "splash": "python3 scripts/make-splash.py"
   },
   "dependencies": {
     "dexie": "^4.4.7",

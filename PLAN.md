@@ -415,12 +415,12 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
 
 ## 10. PWA / iPhone Polish (Phase 7)
 
-- Manifest, icons, splash screens, `display: standalone`, safe-area insets
-- Offline caching of app + content JSON
-- Japanese font stack (Hiragino on iOS) + large, legible kanji
-- Haptics not available in Safari web — use visual feedback instead
-- Test install via Safari → Share → Add to Home Screen
-- Dark mode
+- [x] Manifest, icons, splash screens (`apple-touch-startup-image`, 8 sizes, both variants), `display: standalone`, safe-area insets
+- [x] Offline caching of app + content JSON (precache ~4.7 MB)
+- [x] Japanese font stack (Hiragino on iOS) + large, legible kanji
+- [x] Dark mode (system `color-scheme`; e2e-verified)
+- [x] Release prep: version 1.0.0, `netlify.toml`, README deploy instructions
+- [ ] **User step**: upload `dist/` to a static host (Netlify Drop / Pages), open final URL in Safari → Add to Home Screen, verify offline + restore backup there
 
 ---
 
@@ -481,7 +481,7 @@ public hosting **only once**, when the app is done.
 | **4** | SRS reviews | Learned items come back due; Again/Good scheduling via FSRS works — **built + tested, pending iPhone check** |
 | **5** | Suspend + leeches | Suspend/unsuspend everywhere; leeches flagged and listed — **built + tested, pending iPhone check** |
 | **6** | Definitions + backup | In-app definition editing; export/import round-trips cleanly — **built + tested, pending iPhone check** |
-| **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted |
+| **7** | iPhone polish + deploy | Installed on iPhone home screen, works offline, hosted — **prep done; awaiting user's one-time upload** |
 | **8** | Adaptive distractors | Confusion-based distractor selection live |
 | **9** | Nice-to-haves | Stats, example sentences, bulk actions, prior-progress import |
 
