@@ -30,6 +30,9 @@ test('romaji search finds words', async ({ page }) => {
   await page.getByTestId('browse-search').fill('nippon')
   await page.getByRole('button', { name: 'Words' }).click()
   await expect(page.locator('button.word-row').filter({ hasText: 'にっぽん' }).first()).toBeVisible()
+  // alternate pronunciation (にほん) also finds it
+  await page.getByTestId('browse-search').fill('nihon')
+  await expect(page.locator('button.word-row').filter({ hasText: 'にっぽん' }).first()).toBeVisible()
 })
 
 test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {

@@ -22,6 +22,7 @@ export interface WordEntry {
   written: string
   reading: string
   romaji: string
+  allReadings: string[]
   meanings: string[]
   level: Level // effective level (push-up rule applied)
   sourceLevel: Level

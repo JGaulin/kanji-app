@@ -3844,6 +3844,31 @@
   ]
  },
  {
+  "id": "kanji:飴",
+  "char": "飴",
+  "level": "n5",
+  "meanings": [
+   "rice jelly",
+   "candy"
+  ],
+  "onyomi": [
+   "イ",
+   "シ"
+  ],
+  "kunyomi": [
+   "あめ",
+   "やしな.う"
+  ],
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 84,
+  "wordIds": [
+   "word:5d72771a3c"
+  ]
+ },
+ {
   "id": "kanji:賑",
   "char": "賑",
   "level": "n5",
@@ -3865,35 +3890,10 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 84,
+  "orderInLevel": 85,
   "wordIds": [
    "word:c17f97fafc",
    "word:b89194a740"
-  ]
- },
- {
-  "id": "kanji:飴",
-  "char": "飴",
-  "level": "n5",
-  "meanings": [
-   "rice jelly",
-   "candy"
-  ],
-  "onyomi": [
-   "イ",
-   "シ"
-  ],
-  "kunyomi": [
-   "あめ",
-   "やしな.う"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 85,
-  "wordIds": [
-   "word:5d72771a3c"
   ]
  },
  {
@@ -24265,6 +24265,33 @@
   ]
  },
  {
+  "id": "kanji:咳",
+  "char": "咳",
+  "level": "n3",
+  "meanings": [
+   "cough",
+   "clear throat"
+  ],
+  "onyomi": [
+   "カイ",
+   "ガイ"
+  ],
+  "kunyomi": [
+   "せ.く",
+   "しわぶ.く",
+   "せき",
+   "しわぶき"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 393,
+  "wordIds": [
+   "word:8eae03ec6e"
+  ]
+ },
+ {
   "id": "kanji:嘩",
   "char": "嘩",
   "level": "n3",
@@ -24282,69 +24309,9 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 393,
-  "wordIds": [
-   "word:c9366999ee"
-  ]
- },
- {
-  "id": "kanji:掴",
-  "char": "掴",
-  "level": "n3",
-  "meanings": [
-   "catch",
-   "seize",
-   "grasp",
-   "hold",
-   "arrest",
-   "capture"
-  ],
-  "onyomi": [
-   "カク"
-  ],
-  "kunyomi": [
-   "つか.む",
-   "つか.まえる",
-   "つか.まる"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
   "orderInLevel": 394,
   "wordIds": [
-   "word:331fc42604"
-  ]
- },
- {
-  "id": "kanji:繋",
-  "char": "繋",
-  "level": "n3",
-  "meanings": [
-   "tie",
-   "fasten",
-   "chain",
-   "tether",
-   "connect"
-  ],
-  "onyomi": [
-   "ケイ"
-  ],
-  "kunyomi": [
-   "つな.ぐ",
-   "かか.る",
-   "か.ける"
-  ],
-  "strokeCount": 17,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 395,
-  "wordIds": [
-   "word:e629f70aca",
-   "word:f8dd76ee4c",
-   "word:5cee671ad8",
-   "word:9b2486562a"
+   "word:c9366999ee"
   ]
  },
  {
@@ -24366,9 +24333,37 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 396,
+  "orderInLevel": 395,
   "wordIds": [
    "word:60e92a64ac"
+  ]
+ },
+ {
+  "id": "kanji:尤",
+  "char": "尤",
+  "level": "n3",
+  "meanings": [
+   "reasonable",
+   "just",
+   "natural",
+   "superb",
+   "outstanding",
+   "plausible"
+  ],
+  "onyomi": [
+   "ユウ"
+  ],
+  "kunyomi": [
+   "もっと.も",
+   "とが.める"
+  ],
+  "strokeCount": 4,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 396,
+  "wordIds": [
+   "word:779c980843"
   ]
  },
  {
@@ -24401,6 +24396,91 @@
   ]
  },
  {
+  "id": "kanji:紐",
+  "char": "紐",
+  "level": "n3",
+  "meanings": [
+   "string",
+   "cord",
+   "braid",
+   "lace",
+   "tape",
+   "strap",
+   "ribbon"
+  ],
+  "onyomi": [
+   "チュウ",
+   "ジュウ"
+  ],
+  "kunyomi": [
+   "ひも"
+  ],
+  "strokeCount": 10,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 398,
+  "wordIds": [
+   "word:dee0d769c7"
+  ]
+ },
+ {
+  "id": "kanji:兎",
+  "char": "兎",
+  "level": "n3",
+  "meanings": [
+   "rabbit",
+   "hare"
+  ],
+  "onyomi": [
+   "ト",
+   "ツ"
+  ],
+  "kunyomi": [
+   "うさぎ"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 399,
+  "wordIds": [
+   "word:fbbdf50bbb",
+   "word:2df626326b"
+  ]
+ },
+ {
+  "id": "kanji:繋",
+  "char": "繋",
+  "level": "n3",
+  "meanings": [
+   "tie",
+   "fasten",
+   "chain",
+   "tether",
+   "connect"
+  ],
+  "onyomi": [
+   "ケイ"
+  ],
+  "kunyomi": [
+   "つな.ぐ",
+   "かか.る",
+   "か.ける"
+  ],
+  "strokeCount": 17,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 400,
+  "wordIds": [
+   "word:e629f70aca",
+   "word:f8dd76ee4c",
+   "word:5cee671ad8",
+   "word:9b2486562a"
+  ]
+ },
+ {
   "id": "kanji:莫",
   "char": "莫",
   "level": "n3",
@@ -24425,32 +24505,9 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 398,
+  "orderInLevel": 401,
   "wordIds": [
    "word:978071c13d"
-  ]
- },
- {
-  "id": "kanji:轢",
-  "char": "轢",
-  "level": "n3",
-  "meanings": [
-   "run over"
-  ],
-  "onyomi": [
-   "レキ"
-  ],
-  "kunyomi": [
-   "ひ.く",
-   "きし.る"
-  ],
-  "strokeCount": 22,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 399,
-  "wordIds": [
-   "word:c33ec335f7"
   ]
  },
  {
@@ -24474,34 +24531,83 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 400,
+  "orderInLevel": 402,
   "wordIds": [
    "word:98d2fa2ac3"
   ]
  },
  {
-  "id": "kanji:兎",
-  "char": "兎",
+  "id": "kanji:掴",
+  "char": "掴",
   "level": "n3",
   "meanings": [
-   "rabbit",
-   "hare"
+   "catch",
+   "seize",
+   "grasp",
+   "hold",
+   "arrest",
+   "capture"
   ],
   "onyomi": [
-   "ト",
-   "ツ"
+   "カク"
   ],
   "kunyomi": [
-   "うさぎ"
+   "つか.む",
+   "つか.まえる",
+   "つか.まる"
   ],
-  "strokeCount": 8,
+  "strokeCount": 11,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 401,
+  "orderInLevel": 403,
   "wordIds": [
-   "word:fbbdf50bbb",
-   "word:2df626326b"
+   "word:331fc42604"
+  ]
+ },
+ {
+  "id": "kanji:諺",
+  "char": "諺",
+  "level": "n3",
+  "meanings": [
+   "proverb"
+  ],
+  "onyomi": [
+   "ゲン"
+  ],
+  "kunyomi": [
+   "ことわざ"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 404,
+  "wordIds": [
+   "word:5b0d9b6282"
+  ]
+ },
+ {
+  "id": "kanji:轢",
+  "char": "轢",
+  "level": "n3",
+  "meanings": [
+   "run over"
+  ],
+  "onyomi": [
+   "レキ"
+  ],
+  "kunyomi": [
+   "ひ.く",
+   "きし.る"
+  ],
+  "strokeCount": 22,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 405,
+  "wordIds": [
+   "word:c33ec335f7"
   ]
  },
  {
@@ -24522,7 +24628,7 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 402,
+  "orderInLevel": 406,
   "wordIds": [
    "word:e8c040a956"
   ]
@@ -24548,87 +24654,10 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 403,
+  "orderInLevel": 407,
   "wordIds": [
    "word:1151601f8e",
    "word:f38adaef87"
-  ]
- },
- {
-  "id": "kanji:咳",
-  "char": "咳",
-  "level": "n3",
-  "meanings": [
-   "cough",
-   "clear throat"
-  ],
-  "onyomi": [
-   "カイ",
-   "ガイ"
-  ],
-  "kunyomi": [
-   "せ.く",
-   "しわぶ.く",
-   "せき",
-   "しわぶき"
-  ],
-  "strokeCount": 9,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 404,
-  "wordIds": [
-   "word:8eae03ec6e"
-  ]
- },
- {
-  "id": "kanji:諺",
-  "char": "諺",
-  "level": "n3",
-  "meanings": [
-   "proverb"
-  ],
-  "onyomi": [
-   "ゲン"
-  ],
-  "kunyomi": [
-   "ことわざ"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 405,
-  "wordIds": [
-   "word:5b0d9b6282"
-  ]
- },
- {
-  "id": "kanji:尤",
-  "char": "尤",
-  "level": "n3",
-  "meanings": [
-   "reasonable",
-   "just",
-   "natural",
-   "superb",
-   "outstanding",
-   "plausible"
-  ],
-  "onyomi": [
-   "ユウ"
-  ],
-  "kunyomi": [
-   "もっと.も",
-   "とが.める"
-  ],
-  "strokeCount": 4,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 406,
-  "wordIds": [
-   "word:779c980843"
   ]
  },
  {
@@ -24652,39 +24681,10 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 407,
+  "orderInLevel": 408,
   "wordIds": [
    "word:38191588bb",
    "word:1ac6d9ceaf"
-  ]
- },
- {
-  "id": "kanji:紐",
-  "char": "紐",
-  "level": "n3",
-  "meanings": [
-   "string",
-   "cord",
-   "braid",
-   "lace",
-   "tape",
-   "strap",
-   "ribbon"
-  ],
-  "onyomi": [
-   "チュウ",
-   "ジュウ"
-  ],
-  "kunyomi": [
-   "ひも"
-  ],
-  "strokeCount": 10,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 408,
-  "wordIds": [
-   "word:dee0d769c7"
   ]
  },
  {
@@ -36513,52 +36513,107 @@
   ]
  },
  {
-  "id": "kanji:燭",
-  "char": "燭",
+  "id": "kanji:椀",
+  "char": "椀",
   "level": "n2",
   "meanings": [
-   "light",
-   "candlepower"
+   "wooden or lacquered bowl"
   ],
   "onyomi": [
-   "ソク",
-   "ショク"
+   "ワン"
   ],
   "kunyomi": [
-   "ともしび"
-  ],
-  "strokeCount": 17,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 417,
-  "wordIds": [
-   "word:037cf136b2"
-  ]
- },
- {
-  "id": "kanji:覗",
-  "char": "覗",
-  "level": "n2",
-  "meanings": [
-   "peep",
-   "peek",
-   "come in sight"
-  ],
-  "onyomi": [
-   "シ"
-  ],
-  "kunyomi": [
-   "のぞ.く",
-   "うかが.う"
+   "はち"
   ],
   "strokeCount": 12,
   "frequency": null,
   "radical": null,
   "listed": false,
+  "orderInLevel": 417,
+  "wordIds": [
+   "word:bf1161cb2c"
+  ]
+ },
+ {
+  "id": "kanji:咥",
+  "char": "咥",
+  "level": "n2",
+  "meanings": [
+   "laugh",
+   "chew",
+   "eat"
+  ],
+  "onyomi": [
+   "テツ",
+   "キ"
+  ],
+  "kunyomi": [
+   "か.む",
+   "くわ.える"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
   "orderInLevel": 418,
   "wordIds": [
-   "word:c49779952e"
+   "word:ab00e10adf"
+  ]
+ },
+ {
+  "id": "kanji:俄",
+  "char": "俄",
+  "level": "n2",
+  "meanings": [
+   "sudden",
+   "abrupt",
+   "improvised"
+  ],
+  "onyomi": [
+   "ガ"
+  ],
+  "kunyomi": [
+   "にわか"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 419,
+  "wordIds": [
+   "word:7cd16edcd6"
+  ]
+ },
+ {
+  "id": "kanji:纏",
+  "char": "纏",
+  "level": "n2",
+  "meanings": [
+   "wear",
+   "wrap",
+   "tie",
+   "follow around",
+   "collect"
+  ],
+  "onyomi": [
+   "テン",
+   "デン"
+  ],
+  "kunyomi": [
+   "まつ.わる",
+   "まと.う",
+   "まと.める",
+   "まと.まる",
+   "まと.い"
+  ],
+  "strokeCount": 21,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 420,
+  "wordIds": [
+   "word:929b330442",
+   "word:0234ae0bc2"
   ]
  },
  {
@@ -36582,7 +36637,7 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 419,
+  "orderInLevel": 421,
   "wordIds": [
    "word:38ac1ca047",
    "word:2bde908249",
@@ -36590,153 +36645,109 @@
   ]
  },
  {
-  "id": "kanji:糊",
-  "char": "糊",
+  "id": "kanji:揉",
+  "char": "揉",
   "level": "n2",
   "meanings": [
-   "paste",
-   "glue",
-   "sizing"
+   "rub",
+   "massage",
+   "shampoo",
+   "debate vigorously",
+   "train",
+   "coach",
+   "worry",
+   "get in trouble"
   ],
   "onyomi": [
-   "コ",
-   "ゴ",
-   "コツ"
+   "ジュウ"
   ],
   "kunyomi": [
-   "のり"
-  ],
-  "strokeCount": 15,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 420,
-  "wordIds": [
-   "word:8098fd19b1"
-  ]
- },
- {
-  "id": "kanji:錆",
-  "char": "錆",
-  "level": "n2",
-  "meanings": [
-   "rust",
-   "tarnish"
-  ],
-  "onyomi": [
-   "ショウ",
-   "セイ"
-  ],
-  "kunyomi": [
-   "さび",
-   "くわ.しい"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 421,
-  "wordIds": [
-   "word:313b301ef7",
-   "word:bf85d1b239"
-  ]
- },
- {
-  "id": "kanji:姪",
-  "char": "姪",
-  "level": "n2",
-  "meanings": [
-   "niece"
-  ],
-  "onyomi": [
-   "テツ",
-   "チツ",
-   "ジチ",
-   "イツ",
-   "イチ"
-  ],
-  "kunyomi": [
-   "めい",
-   "おい"
-  ],
-  "strokeCount": 9,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 422,
-  "wordIds": [
-   "word:0b3f7b2cf0"
-  ]
- },
- {
-  "id": "kanji:鹸",
-  "char": "鹸",
-  "level": "n2",
-  "meanings": [
-   "saltiness"
-  ],
-  "onyomi": [
-   "ケン",
-   "カン",
-   "セン"
-  ],
-  "kunyomi": [
-   "あ.く"
-  ],
-  "strokeCount": 19,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 423,
-  "wordIds": [
-   "word:018b71a3e2"
-  ]
- },
- {
-  "id": "kanji:煉",
-  "char": "煉",
-  "level": "n2",
-  "meanings": [
-   "refine metals",
-   "kneading over fire"
-  ],
-  "onyomi": [
-   "レン"
-  ],
-  "kunyomi": [
-   "ね.る"
+   "も.む",
+   "も.める"
   ],
   "strokeCount": 12,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 424,
+  "orderInLevel": 422,
   "wordIds": [
-   "word:da17d2355a"
+   "word:a81e282d67",
+   "word:30c939edbf"
   ]
  },
  {
-  "id": "kanji:俄",
-  "char": "俄",
+  "id": "kanji:馴",
+  "char": "馴",
   "level": "n2",
   "meanings": [
-   "sudden",
-   "abrupt",
-   "improvised"
+   "get used to",
+   "experienced",
+   "tamed"
   ],
   "onyomi": [
-   "ガ"
+   "ジュン",
+   "シュン",
+   "クン"
   ],
   "kunyomi": [
-   "にわか"
+   "な.れる",
+   "な.らす",
+   "したが.う"
   ],
-  "strokeCount": 9,
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 423,
+  "wordIds": [
+   "word:dc2f465cad",
+   "word:c35361ecb7",
+   "word:6bd687836f"
+  ]
+ },
+ {
+  "id": "kanji:蕎",
+  "char": "蕎",
+  "level": "n2",
+  "meanings": [
+   "buckwheat"
+  ],
+  "onyomi": [
+   "キョウ"
+  ],
+  "kunyomi": [
+   "そば"
+  ],
+  "strokeCount": 15,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 424,
+  "wordIds": [
+   "word:5f30ae15e7"
+  ]
+ },
+ {
+  "id": "kanji:囁",
+  "char": "囁",
+  "level": "n2",
+  "meanings": [
+   "whisper",
+   "murmur"
+  ],
+  "onyomi": [
+   "ショウ"
+  ],
+  "kunyomi": [
+   "ささや.く"
+  ],
+  "strokeCount": 21,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 425,
   "wordIds": [
-   "word:7cd16edcd6"
+   "word:2c6792879b"
   ]
  },
  {
@@ -36766,196 +36777,31 @@
   ]
  },
  {
-  "id": "kanji:蕎",
-  "char": "蕎",
+  "id": "kanji:屑",
+  "char": "屑",
   "level": "n2",
   "meanings": [
-   "buckwheat"
+   "rubbish",
+   "junk",
+   "trash",
+   "waste",
+   "scraps"
   ],
   "onyomi": [
-   "キョウ"
+   "セツ"
   ],
   "kunyomi": [
-   "そば"
+   "くず",
+   "いさぎよ.い"
   ],
-  "strokeCount": 15,
+  "strokeCount": 10,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 427,
   "wordIds": [
-   "word:5f30ae15e7"
-  ]
- },
- {
-  "id": "kanji:襖",
-  "char": "襖",
-  "level": "n2",
-  "meanings": [
-   "opaque sliding door"
-  ],
-  "onyomi": [
-   "オウ"
-  ],
-  "kunyomi": [
-   "ふすま",
-   "あお"
-  ],
-  "strokeCount": 17,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 428,
-  "wordIds": [
-   "word:8d8f0273ec"
-  ]
- },
- {
-  "id": "kanji:揉",
-  "char": "揉",
-  "level": "n2",
-  "meanings": [
-   "rub",
-   "massage",
-   "shampoo",
-   "debate vigorously",
-   "train",
-   "coach",
-   "worry",
-   "get in trouble"
-  ],
-  "onyomi": [
-   "ジュウ"
-  ],
-  "kunyomi": [
-   "も.む",
-   "も.める"
-  ],
-  "strokeCount": 12,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 429,
-  "wordIds": [
-   "word:a81e282d67",
-   "word:30c939edbf"
-  ]
- },
- {
-  "id": "kanji:碗",
-  "char": "碗",
-  "level": "n2",
-  "meanings": [
-   "porcelain bowl",
-   "tea cup"
-  ],
-  "onyomi": [
-   "ワン"
-  ],
-  "kunyomi": [
-   "こばち"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 430,
-  "wordIds": [
-   "word:c1a788035c"
-  ]
- },
- {
-  "id": "kanji:撒",
-  "char": "撒",
-  "level": "n2",
-  "meanings": [
-   "scatter",
-   "sprinkle",
-   "give them the slip"
-  ],
-  "onyomi": [
-   "サン",
-   "サツ"
-  ],
-  "kunyomi": [
-   "ま.く"
-  ],
-  "strokeCount": 15,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 431,
-  "wordIds": [
-   "word:2dcd1e6d1c"
-  ]
- },
- {
-  "id": "kanji:椀",
-  "char": "椀",
-  "level": "n2",
-  "meanings": [
-   "wooden or lacquered bowl"
-  ],
-  "onyomi": [
-   "ワン"
-  ],
-  "kunyomi": [
-   "はち"
-  ],
-  "strokeCount": 12,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 432,
-  "wordIds": [
-   "word:bf1161cb2c"
-  ]
- },
- {
-  "id": "kanji:汲",
-  "char": "汲",
-  "level": "n2",
-  "meanings": [
-   "draw (water)",
-   "ladle",
-   "scoop",
-   "pump"
-  ],
-  "onyomi": [
-   "キュウ"
-  ],
-  "kunyomi": [
-   "く.む"
-  ],
-  "strokeCount": 7,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 433,
-  "wordIds": [
-   "word:1cbdf2b53c"
-  ]
- },
- {
-  "id": "kanji:匙",
-  "char": "匙",
-  "level": "n2",
-  "meanings": [
-   "spoon"
-  ],
-  "onyomi": [
-   "シ"
-  ],
-  "kunyomi": [
-   "さじ"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 434,
-  "wordIds": [
-   "word:4d2dd03405"
+   "word:4e0ee519ff",
+   "word:973d4dd61b"
   ]
  },
  {
@@ -36976,9 +36822,171 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 435,
+  "orderInLevel": 428,
   "wordIds": [
    "word:037cf136b2"
+  ]
+ },
+ {
+  "id": "kanji:糊",
+  "char": "糊",
+  "level": "n2",
+  "meanings": [
+   "paste",
+   "glue",
+   "sizing"
+  ],
+  "onyomi": [
+   "コ",
+   "ゴ",
+   "コツ"
+  ],
+  "kunyomi": [
+   "のり"
+  ],
+  "strokeCount": 15,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 429,
+  "wordIds": [
+   "word:8098fd19b1"
+  ]
+ },
+ {
+  "id": "kanji:錆",
+  "char": "錆",
+  "level": "n2",
+  "meanings": [
+   "rust",
+   "tarnish"
+  ],
+  "onyomi": [
+   "ショウ",
+   "セイ"
+  ],
+  "kunyomi": [
+   "さび",
+   "くわ.しい"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 430,
+  "wordIds": [
+   "word:313b301ef7",
+   "word:bf85d1b239"
+  ]
+ },
+ {
+  "id": "kanji:這",
+  "char": "這",
+  "level": "n2",
+  "meanings": [
+   "crawl",
+   "creep",
+   "grovel",
+   "trail (vines)"
+  ],
+  "onyomi": [
+   "シャ",
+   "ゲン"
+  ],
+  "kunyomi": [
+   "は.う",
+   "は.い",
+   "むか.える",
+   "この"
+  ],
+  "strokeCount": 10,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 431,
+  "wordIds": [
+   "word:c9e8c0c717"
+  ]
+ },
+ {
+  "id": "kanji:捩",
+  "char": "捩",
+  "level": "n2",
+  "meanings": [
+   "screw",
+   "twist",
+   "wrench",
+   "distort"
+  ],
+  "onyomi": [
+   "レイ",
+   "レツ"
+  ],
+  "kunyomi": [
+   "よじ.る",
+   "ね.じる",
+   "ねじ.れる",
+   "もじ.る"
+  ],
+  "strokeCount": 10,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 432,
+  "wordIds": [
+   "word:f3946a0625"
+  ]
+ },
+ {
+  "id": "kanji:襖",
+  "char": "襖",
+  "level": "n2",
+  "meanings": [
+   "opaque sliding door"
+  ],
+  "onyomi": [
+   "オウ"
+  ],
+  "kunyomi": [
+   "ふすま",
+   "あお"
+  ],
+  "strokeCount": 17,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 433,
+  "wordIds": [
+   "word:8d8f0273ec"
+  ]
+ },
+ {
+  "id": "kanji:佚",
+  "char": "佚",
+  "level": "n2",
+  "meanings": [
+   "lost",
+   "hide",
+   "peace",
+   "mistake",
+   "beautiful",
+   "in turn"
+  ],
+  "onyomi": [
+   "イツ",
+   "テツ"
+  ],
+  "kunyomi": [
+   "たのし.む",
+   "のが.れる"
+  ],
+  "strokeCount": 7,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 434,
+  "wordIds": [
+   "word:a86f29464a"
   ]
  },
  {
@@ -37002,88 +37010,157 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 436,
+  "orderInLevel": 435,
   "wordIds": [
    "word:e062e45bac"
   ]
  },
  {
-  "id": "kanji:囁",
-  "char": "囁",
+  "id": "kanji:撒",
+  "char": "撒",
   "level": "n2",
   "meanings": [
-   "whisper",
-   "murmur"
+   "scatter",
+   "sprinkle",
+   "give them the slip"
   ],
   "onyomi": [
-   "ショウ"
+   "サン",
+   "サツ"
   ],
   "kunyomi": [
-   "ささや.く"
+   "ま.く"
   ],
-  "strokeCount": 21,
+  "strokeCount": 15,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 436,
+  "wordIds": [
+   "word:2dcd1e6d1c"
+  ]
+ },
+ {
+  "id": "kanji:匙",
+  "char": "匙",
+  "level": "n2",
+  "meanings": [
+   "spoon"
+  ],
+  "onyomi": [
+   "シ"
+  ],
+  "kunyomi": [
+   "さじ"
+  ],
+  "strokeCount": 11,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 437,
   "wordIds": [
-   "word:2c6792879b"
+   "word:4d2dd03405"
   ]
  },
  {
-  "id": "kanji:馴",
-  "char": "馴",
+  "id": "kanji:鹸",
+  "char": "鹸",
   "level": "n2",
   "meanings": [
-   "get used to",
-   "experienced",
-   "tamed"
+   "saltiness"
   ],
   "onyomi": [
-   "ジュン",
-   "シュン",
-   "クン"
+   "ケン",
+   "カン",
+   "セン"
   ],
   "kunyomi": [
-   "な.れる",
-   "な.らす",
-   "したが.う"
+   "あ.く"
   ],
-  "strokeCount": 13,
+  "strokeCount": 19,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 438,
   "wordIds": [
-   "word:dc2f465cad",
-   "word:c35361ecb7",
-   "word:6bd687836f"
+   "word:018b71a3e2"
   ]
  },
  {
-  "id": "kanji:咥",
-  "char": "咥",
+  "id": "kanji:覗",
+  "char": "覗",
   "level": "n2",
   "meanings": [
-   "laugh",
-   "chew",
-   "eat"
+   "peep",
+   "peek",
+   "come in sight"
   ],
   "onyomi": [
-   "テツ",
-   "キ"
+   "シ"
   ],
   "kunyomi": [
-   "か.む",
-   "くわ.える"
+   "のぞ.く",
+   "うかが.う"
   ],
-  "strokeCount": 9,
+  "strokeCount": 12,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 439,
   "wordIds": [
-   "word:ab00e10adf"
+   "word:c49779952e"
+  ]
+ },
+ {
+  "id": "kanji:姪",
+  "char": "姪",
+  "level": "n2",
+  "meanings": [
+   "niece"
+  ],
+  "onyomi": [
+   "テツ",
+   "チツ",
+   "ジチ",
+   "イツ",
+   "イチ"
+  ],
+  "kunyomi": [
+   "めい",
+   "おい"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 440,
+  "wordIds": [
+   "word:0b3f7b2cf0"
+  ]
+ },
+ {
+  "id": "kanji:汲",
+  "char": "汲",
+  "level": "n2",
+  "meanings": [
+   "draw (water)",
+   "ladle",
+   "scoop",
+   "pump"
+  ],
+  "onyomi": [
+   "キュウ"
+  ],
+  "kunyomi": [
+   "く.む"
+  ],
+  "strokeCount": 7,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 441,
+  "wordIds": [
+   "word:1cbdf2b53c"
   ]
  },
  {
@@ -37104,7 +37181,7 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 440,
+  "orderInLevel": 442,
   "wordIds": [
    "word:7d7ffe5b69"
   ]
@@ -37134,157 +37211,80 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 441,
+  "orderInLevel": 443,
   "wordIds": [
    "word:991f3cdf5d",
    "word:63f8921eaf"
   ]
  },
  {
-  "id": "kanji:捩",
-  "char": "捩",
+  "id": "kanji:碗",
+  "char": "碗",
   "level": "n2",
   "meanings": [
-   "screw",
-   "twist",
-   "wrench",
-   "distort"
+   "porcelain bowl",
+   "tea cup"
   ],
   "onyomi": [
-   "レイ",
-   "レツ"
+   "ワン"
   ],
   "kunyomi": [
-   "よじ.る",
-   "ね.じる",
-   "ねじ.れる",
-   "もじ.る"
+   "こばち"
   ],
-  "strokeCount": 10,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 442,
-  "wordIds": [
-   "word:f3946a0625"
-  ]
- },
- {
-  "id": "kanji:這",
-  "char": "這",
-  "level": "n2",
-  "meanings": [
-   "crawl",
-   "creep",
-   "grovel",
-   "trail (vines)"
-  ],
-  "onyomi": [
-   "シャ",
-   "ゲン"
-  ],
-  "kunyomi": [
-   "は.う",
-   "は.い",
-   "むか.える",
-   "この"
-  ],
-  "strokeCount": 10,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 443,
-  "wordIds": [
-   "word:c9e8c0c717"
-  ]
- },
- {
-  "id": "kanji:纏",
-  "char": "纏",
-  "level": "n2",
-  "meanings": [
-   "wear",
-   "wrap",
-   "tie",
-   "follow around",
-   "collect"
-  ],
-  "onyomi": [
-   "テン",
-   "デン"
-  ],
-  "kunyomi": [
-   "まつ.わる",
-   "まと.う",
-   "まと.める",
-   "まと.まる",
-   "まと.い"
-  ],
-  "strokeCount": 21,
+  "strokeCount": 13,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 444,
   "wordIds": [
-   "word:929b330442",
-   "word:0234ae0bc2"
+   "word:c1a788035c"
   ]
  },
  {
-  "id": "kanji:屑",
-  "char": "屑",
+  "id": "kanji:燭",
+  "char": "燭",
   "level": "n2",
   "meanings": [
-   "rubbish",
-   "junk",
-   "trash",
-   "waste",
-   "scraps"
+   "light",
+   "candlepower"
   ],
   "onyomi": [
-   "セツ"
+   "ソク",
+   "ショク"
   ],
   "kunyomi": [
-   "くず",
-   "いさぎよ.い"
+   "ともしび"
   ],
-  "strokeCount": 10,
+  "strokeCount": 17,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 445,
   "wordIds": [
-   "word:4e0ee519ff",
-   "word:973d4dd61b"
+   "word:037cf136b2"
   ]
  },
  {
-  "id": "kanji:佚",
-  "char": "佚",
+  "id": "kanji:煉",
+  "char": "煉",
   "level": "n2",
   "meanings": [
-   "lost",
-   "hide",
-   "peace",
-   "mistake",
-   "beautiful",
-   "in turn"
+   "refine metals",
+   "kneading over fire"
   ],
   "onyomi": [
-   "イツ",
-   "テツ"
+   "レン"
   ],
   "kunyomi": [
-   "たのし.む",
-   "のが.れる"
+   "ね.る"
   ],
-  "strokeCount": 7,
+  "strokeCount": 12,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 446,
   "wordIds": [
-   "word:a86f29464a"
+   "word:da17d2355a"
   ]
  },
  {
@@ -71449,6 +71449,84 @@
   "wordIds": []
  },
  {
+  "id": "kanji:怯",
+  "char": "怯",
+  "level": "n1",
+  "meanings": [
+   "cowardice",
+   "wince",
+   "flinch",
+   "hesitate",
+   "waver"
+  ],
+  "onyomi": [
+   "キョウ",
+   "コウ"
+  ],
+  "kunyomi": [
+   "ひる.む",
+   "おびえ.る",
+   "おじる",
+   "おび.える",
+   "おそ.れる"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1369,
+  "wordIds": [
+   "word:a7833aaa2c",
+   "word:37a4d0c9b3"
+  ]
+ },
+ {
+  "id": "kanji:辿",
+  "char": "辿",
+  "level": "n1",
+  "meanings": [
+   "follow (road)",
+   "pursue"
+  ],
+  "onyomi": [
+   "テン"
+  ],
+  "kunyomi": [
+   "たど.る",
+   "たどり"
+  ],
+  "strokeCount": 6,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1370,
+  "wordIds": [
+   "word:1ad79e658f",
+   "word:91ef5b35f4"
+  ]
+ },
+ {
+  "id": "kanji:褄",
+  "char": "褄",
+  "level": "n1",
+  "meanings": [
+   "skirt",
+   "(kokuji)"
+  ],
+  "onyomi": [],
+  "kunyomi": [
+   "つま"
+  ],
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1371,
+  "wordIds": [
+   "word:134e796195"
+  ]
+ },
+ {
   "id": "kanji:嗚",
   "char": "嗚",
   "level": "n1",
@@ -71468,234 +71546,9 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1369,
-  "wordIds": [
-   "word:1cf257772e"
-  ]
- },
- {
-  "id": "kanji:些",
-  "char": "些",
-  "level": "n1",
-  "meanings": [
-   "a little bit",
-   "sometimes"
-  ],
-  "onyomi": [
-   "サ",
-   "シャ"
-  ],
-  "kunyomi": [
-   "ち.と",
-   "ち.っと",
-   "いささか"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1370,
-  "wordIds": [
-   "word:a8e61e8f39"
-  ]
- },
- {
-  "id": "kanji:抓",
-  "char": "抓",
-  "level": "n1",
-  "meanings": [
-   "pick",
-   "pinch",
-   "summarize"
-  ],
-  "onyomi": [
-   "ソウ"
-  ],
-  "kunyomi": [
-   "つ.ねる",
-   "つ.める",
-   "つね.る",
-   "つま.む"
-  ],
-  "strokeCount": 7,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1371,
-  "wordIds": [
-   "word:637c1223d2"
-  ]
- },
- {
-  "id": "kanji:黴",
-  "char": "黴",
-  "level": "n1",
-  "meanings": [
-   "mold",
-   "mildew"
-  ],
-  "onyomi": [
-   "バイ",
-   "ビ",
-   "マイ",
-   "ミ"
-  ],
-  "kunyomi": [
-   "かび",
-   "かび.る",
-   "か.びる"
-  ],
-  "strokeCount": 23,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
   "orderInLevel": 1372,
   "wordIds": [
-   "word:4fe5047b84"
-  ]
- },
- {
-  "id": "kanji:憫",
-  "char": "憫",
-  "level": "n1",
-  "meanings": [
-   "anxiety",
-   "mercy"
-  ],
-  "onyomi": [
-   "ビン",
-   "ミン"
-  ],
-  "kunyomi": [
-   "あわれ.む",
-   "うれ.える"
-  ],
-  "strokeCount": 15,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1373,
-  "wordIds": [
-   "word:2e2b2bb861"
-  ]
- },
- {
-  "id": "kanji:云",
-  "char": "云",
-  "level": "n1",
-  "meanings": [
-   "say"
-  ],
-  "onyomi": [
-   "ウン"
-  ],
-  "kunyomi": [
-   "い.う",
-   "ここに"
-  ],
-  "strokeCount": 4,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1374,
-  "wordIds": [
-   "word:326a77ddc9"
-  ]
- },
- {
-  "id": "kanji:甥",
-  "char": "甥",
-  "level": "n1",
-  "meanings": [
-   "nephew"
-  ],
-  "onyomi": [
-   "セイ",
-   "ソウ",
-   "ショウ"
-  ],
-  "kunyomi": [
-   "おい",
-   "むこ"
-  ],
-  "strokeCount": 12,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1375,
-  "wordIds": [
-   "word:4fe63ccd71"
-  ]
- },
- {
-  "id": "kanji:痺",
-  "char": "痺",
-  "level": "n1",
-  "meanings": [
-   "palsy",
-   "become numb",
-   "paralysed"
-  ],
-  "onyomi": [
-   "ヒ"
-  ],
-  "kunyomi": [
-   "しび.れる"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1376,
-  "wordIds": [
-   "word:3904257f59"
-  ]
- },
- {
-  "id": "kanji:腿",
-  "char": "腿",
-  "level": "n1",
-  "meanings": [
-   "thigh",
-   "femur"
-  ],
-  "onyomi": [
-   "タイ"
-  ],
-  "kunyomi": [
-   "もも"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1377,
-  "wordIds": [
-   "word:b8b395d09e"
-  ]
- },
- {
-  "id": "kanji:逞",
-  "char": "逞",
-  "level": "n1",
-  "meanings": [
-   "sturdy",
-   "brawny",
-   "bold"
-  ],
-  "onyomi": [
-   "テイ"
-  ],
-  "kunyomi": [
-   "たくま.しい"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1378,
-  "wordIds": [
-   "word:6f9cce2604"
+   "word:1cf257772e"
   ]
  },
  {
@@ -71719,131 +71572,105 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1379,
+  "orderInLevel": 1373,
   "wordIds": [
    "word:c4a19532a5"
   ]
  },
  {
-  "id": "kanji:伜",
-  "char": "伜",
+  "id": "kanji:憫",
+  "char": "憫",
   "level": "n1",
   "meanings": [
-   "son",
-   "my son"
+   "anxiety",
+   "mercy"
   ],
   "onyomi": [
-   "サイ",
-   "ソツ",
-   "ソチ"
+   "ビン",
+   "ミン"
   ],
   "kunyomi": [
-   "せがれ"
-  ],
-  "strokeCount": 6,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1380,
-  "wordIds": [
-   "word:02d1463696"
-  ]
- },
- {
-  "id": "kanji:筈",
-  "char": "筈",
-  "level": "n1",
-  "meanings": [
-   "notch of an arrow",
-   "ought",
-   "must",
-   "should be",
-   "expected"
-  ],
-  "onyomi": [
-   "カツ"
-  ],
-  "kunyomi": [
-   "はず",
-   "やはず"
-  ],
-  "strokeCount": 12,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1381,
-  "wordIds": [
-   "word:a98d722351"
-  ]
- },
- {
-  "id": "kanji:蝿",
-  "char": "蝿",
-  "level": "n1",
-  "meanings": [
-   "fly"
-  ],
-  "onyomi": [
-   "ヨウ"
-  ],
-  "kunyomi": [
-   "はえ",
-   "はい"
+   "あわれ.む",
+   "うれ.える"
   ],
   "strokeCount": 15,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1382,
+  "orderInLevel": 1374,
   "wordIds": [
-   "word:cca92e4195"
+   "word:2e2b2bb861"
   ]
  },
  {
-  "id": "kanji:夥",
-  "char": "夥",
+  "id": "kanji:腿",
+  "char": "腿",
   "level": "n1",
   "meanings": [
-   "immense",
-   "tremendous"
+   "thigh",
+   "femur"
   ],
   "onyomi": [
-   "カ",
-   "ワ"
+   "タイ"
   ],
   "kunyomi": [
-   "おびただ.しい"
-  ],
-  "strokeCount": 14,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1383,
-  "wordIds": [
-   "word:8fa321af86"
-  ]
- },
- {
-  "id": "kanji:碌",
-  "char": "碌",
-  "level": "n1",
-  "meanings": [
-   "satisfactory"
-  ],
-  "onyomi": [
-   "ロク"
-  ],
-  "kunyomi": [
-   "ろく.な"
+   "もも"
   ],
   "strokeCount": 13,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1384,
+  "orderInLevel": 1375,
   "wordIds": [
-   "word:6098e9e230",
-   "word:7533eeec58"
+   "word:b8b395d09e"
+  ]
+ },
+ {
+  "id": "kanji:垢",
+  "char": "垢",
+  "level": "n1",
+  "meanings": [
+   "dirt",
+   "grime",
+   "earwax"
+  ],
+  "onyomi": [
+   "コウ",
+   "ク"
+  ],
+  "kunyomi": [
+   "あか",
+   "はじ"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1376,
+  "wordIds": [
+   "word:3b72fad905"
+  ]
+ },
+ {
+  "id": "kanji:董",
+  "char": "董",
+  "level": "n1",
+  "meanings": [
+   "correct"
+  ],
+  "onyomi": [
+   "トウ"
+  ],
+  "kunyomi": [
+   "ただ.す"
+  ],
+  "strokeCount": 12,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1377,
+  "wordIds": [
+   "word:4951764bd4"
   ]
  },
  {
@@ -71868,174 +71695,9 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1385,
+  "orderInLevel": 1378,
   "wordIds": [
    "word:f291ca1d87"
-  ]
- },
- {
-  "id": "kanji:嘴",
-  "char": "嘴",
-  "level": "n1",
-  "meanings": [
-   "beak",
-   "bill"
-  ],
-  "onyomi": [
-   "シ"
-  ],
-  "kunyomi": [
-   "くちばし",
-   "はし"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1386,
-  "wordIds": [
-   "word:388eca3ffa"
-  ]
- },
- {
-  "id": "kanji:庖",
-  "char": "庖",
-  "level": "n1",
-  "meanings": [
-   "kitchen"
-  ],
-  "onyomi": [
-   "ホウ"
-  ],
-  "kunyomi": [
-   "くりや"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1387,
-  "wordIds": [
-   "word:0ef2dfb416"
-  ]
- },
- {
-  "id": "kanji:囀",
-  "char": "囀",
-  "level": "n1",
-  "meanings": [
-   "sing",
-   "chirp",
-   "warble",
-   "chatter"
-  ],
-  "onyomi": [
-   "テン"
-  ],
-  "kunyomi": [
-   "さえず.る"
-  ],
-  "strokeCount": 21,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1388,
-  "wordIds": [
-   "word:03c235eae3"
-  ]
- },
- {
-  "id": "kanji:呟",
-  "char": "呟",
-  "level": "n1",
-  "meanings": [
-   "mutter",
-   "grumble",
-   "murmur"
-  ],
-  "onyomi": [
-   "ゲン"
-  ],
-  "kunyomi": [
-   "つぶや.く"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1389,
-  "wordIds": [
-   "word:1d6e69684f"
-  ]
- },
- {
-  "id": "kanji:涸",
-  "char": "涸",
-  "level": "n1",
-  "meanings": [
-   "dry up",
-   "mature"
-  ],
-  "onyomi": [
-   "コ",
-   "カク"
-  ],
-  "kunyomi": [
-   "か.れる",
-   "か.らす",
-   "こお.る"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1390,
-  "wordIds": [
-   "word:4012ffd5eb"
-  ]
- },
- {
-  "id": "kanji:鼾",
-  "char": "鼾",
-  "level": "n1",
-  "meanings": [
-   "snoring"
-  ],
-  "onyomi": [
-   "カン"
-  ],
-  "kunyomi": [
-   "いびき"
-  ],
-  "strokeCount": 17,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1391,
-  "wordIds": [
-   "word:e21dfd4766"
-  ]
- },
- {
-  "id": "kanji:躾",
-  "char": "躾",
-  "level": "n1",
-  "meanings": [
-   "training",
-   "(kokuji)"
-  ],
-  "onyomi": [],
-  "kunyomi": [
-   "しつ.ける",
-   "しつけ"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1392,
-  "wordIds": [
-   "word:f017c2a6b0"
   ]
  },
  {
@@ -72059,33 +71721,255 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1393,
+  "orderInLevel": 1379,
   "wordIds": [
    "word:159906d23f"
   ]
  },
  {
-  "id": "kanji:奢",
-  "char": "奢",
+  "id": "kanji:躾",
+  "char": "躾",
   "level": "n1",
   "meanings": [
-   "extravagance",
-   "luxury"
+   "training",
+   "(kokuji)"
+  ],
+  "onyomi": [],
+  "kunyomi": [
+   "しつ.ける",
+   "しつけ"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1380,
+  "wordIds": [
+   "word:f017c2a6b0"
+  ]
+ },
+ {
+  "id": "kanji:呟",
+  "char": "呟",
+  "level": "n1",
+  "meanings": [
+   "mutter",
+   "grumble",
+   "murmur"
   ],
   "onyomi": [
-   "シャ"
+   "ゲン"
   ],
   "kunyomi": [
-   "おご.る",
-   "おご.り"
+   "つぶや.く"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1381,
+  "wordIds": [
+   "word:1d6e69684f"
+  ]
+ },
+ {
+  "id": "kanji:蕾",
+  "char": "蕾",
+  "level": "n1",
+  "meanings": [
+   "bud (plants, mushrooms not yet opened)"
+  ],
+  "onyomi": [
+   "ライ"
+  ],
+  "kunyomi": [
+   "つぼみ"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1382,
+  "wordIds": [
+   "word:a72d0a162f"
+  ]
+ },
+ {
+  "id": "kanji:碌",
+  "char": "碌",
+  "level": "n1",
+  "meanings": [
+   "satisfactory"
+  ],
+  "onyomi": [
+   "ロク"
+  ],
+  "kunyomi": [
+   "ろく.な"
+  ],
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1383,
+  "wordIds": [
+   "word:6098e9e230",
+   "word:7533eeec58"
+  ]
+ },
+ {
+  "id": "kanji:煽",
+  "char": "煽",
+  "level": "n1",
+  "meanings": [
+   "fan",
+   "flap",
+   "instigate",
+   "agitate",
+   "bolster up",
+   "gulp down"
+  ],
+  "onyomi": [
+   "セン"
+  ],
+  "kunyomi": [
+   "あお.る",
+   "おだ.てる",
+   "おこ.る"
+  ],
+  "strokeCount": 14,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1384,
+  "wordIds": [
+   "word:774c34ef39"
+  ]
+ },
+ {
+  "id": "kanji:嫋",
+  "char": "嫋",
+  "level": "n1",
+  "meanings": [
+   "supple",
+   "pliant",
+   "delicate",
+   "slender"
+  ],
+  "onyomi": [
+   "ジョウ",
+   "ジャク",
+   "デキ"
+  ],
+  "kunyomi": [
+   "なよ.やかな",
+   "しなや.か",
+   "たお.やか"
+  ],
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1385,
+  "wordIds": [
+   "word:192cd7a066"
+  ]
+ },
+ {
+  "id": "kanji:鱈",
+  "char": "鱈",
+  "level": "n1",
+  "meanings": [
+   "codfish",
+   "(kokuji)"
+  ],
+  "onyomi": [
+   "セツ"
+  ],
+  "kunyomi": [
+   "たら"
+  ],
+  "strokeCount": 22,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1386,
+  "wordIds": [
+   "word:bd3e76856f"
+  ]
+ },
+ {
+  "id": "kanji:痺",
+  "char": "痺",
+  "level": "n1",
+  "meanings": [
+   "palsy",
+   "become numb",
+   "paralysed"
+  ],
+  "onyomi": [
+   "ヒ"
+  ],
+  "kunyomi": [
+   "しび.れる"
+  ],
+  "strokeCount": 13,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1387,
+  "wordIds": [
+   "word:3904257f59"
+  ]
+ },
+ {
+  "id": "kanji:甥",
+  "char": "甥",
+  "level": "n1",
+  "meanings": [
+   "nephew"
+  ],
+  "onyomi": [
+   "セイ",
+   "ソウ",
+   "ショウ"
+  ],
+  "kunyomi": [
+   "おい",
+   "むこ"
   ],
   "strokeCount": 12,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1394,
+  "orderInLevel": 1388,
   "wordIds": [
-   "word:904529718c"
+   "word:4fe63ccd71"
+  ]
+ },
+ {
+  "id": "kanji:踵",
+  "char": "踵",
+  "level": "n1",
+  "meanings": [
+   "heel"
+  ],
+  "onyomi": [
+   "ショウ"
+  ],
+  "kunyomi": [
+   "かかと",
+   "くび.す",
+   "きび.す",
+   "つ.ぐ"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1389,
+  "wordIds": [
+   "word:408b1b2559"
   ]
  },
  {
@@ -72112,7 +71996,7 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1395,
+  "orderInLevel": 1390,
   "wordIds": [
    "word:f291ca1d87"
   ]
@@ -72139,57 +72023,289 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1396,
+  "orderInLevel": 1391,
   "wordIds": [
    "word:2d13e31758"
   ]
  },
  {
-  "id": "kanji:繍",
-  "char": "繍",
+  "id": "kanji:几",
+  "char": "几",
   "level": "n1",
   "meanings": [
-   "sew",
-   "figured cloth"
+   "table",
+   "table enclosure",
+   "table or windy radical (no. 16)"
   ],
   "onyomi": [
-   "シュウ"
+   "キ"
   ],
   "kunyomi": [
-   "ぬいとり"
+   "きにょう"
   ],
-  "strokeCount": 17,
+  "strokeCount": 2,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1392,
+  "wordIds": [
+   "word:d5ab320203"
+  ]
+ },
+ {
+  "id": "kanji:嘴",
+  "char": "嘴",
+  "level": "n1",
+  "meanings": [
+   "beak",
+   "bill"
+  ],
+  "onyomi": [
+   "シ"
+  ],
+  "kunyomi": [
+   "くちばし",
+   "はし"
+  ],
+  "strokeCount": 16,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1393,
+  "wordIds": [
+   "word:388eca3ffa"
+  ]
+ },
+ {
+  "id": "kanji:屎",
+  "char": "屎",
+  "level": "n1",
+  "meanings": [
+   "shit",
+   "excrement"
+  ],
+  "onyomi": [
+   "シ",
+   "キ"
+  ],
+  "kunyomi": [
+   "くそ"
+  ],
+  "strokeCount": 9,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1394,
+  "wordIds": [
+   "word:67174ad4d8"
+  ]
+ },
+ {
+  "id": "kanji:蝿",
+  "char": "蝿",
+  "level": "n1",
+  "meanings": [
+   "fly"
+  ],
+  "onyomi": [
+   "ヨウ"
+  ],
+  "kunyomi": [
+   "はえ",
+   "はい"
+  ],
+  "strokeCount": 15,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1395,
+  "wordIds": [
+   "word:cca92e4195"
+  ]
+ },
+ {
+  "id": "kanji:拗",
+  "char": "拗",
+  "level": "n1",
+  "meanings": [
+   "crooked",
+   "twisted",
+   "distorted",
+   "perverted",
+   "cross"
+  ],
+  "onyomi": [
+   "オウ",
+   "ヨウ",
+   "イク",
+   "ユウ"
+  ],
+  "kunyomi": [
+   "ねじ.れる",
+   "こじ.れる",
+   "す.ねる",
+   "ねじ.ける"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1396,
+  "wordIds": [
+   "word:b10eceb833"
+  ]
+ },
+ {
+  "id": "kanji:嗽",
+  "char": "嗽",
+  "level": "n1",
+  "meanings": [
+   "rinse",
+   "wash",
+   "gargle"
+  ],
+  "onyomi": [
+   "ソウ",
+   "シュウ",
+   "ソク"
+  ],
+  "kunyomi": [
+   "すす.ぐ",
+   "ゆす.ぐ",
+   "くちすす.ぐ",
+   "うがい"
+  ],
+  "strokeCount": 14,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 1397,
   "wordIds": [
-   "word:8b1e86984f"
+   "word:3b9ec31cf4"
   ]
  },
  {
-  "id": "kanji:辿",
-  "char": "辿",
+  "id": "kanji:煌",
+  "char": "煌",
   "level": "n1",
   "meanings": [
-   "follow (road)",
-   "pursue"
+   "glitter",
+   "gleam",
+   "twinkle"
   ],
   "onyomi": [
-   "テン"
+   "コウ"
   ],
   "kunyomi": [
-   "たど.る",
-   "たどり"
+   "きらめ.く",
+   "きら.めく",
+   "かがや.く"
   ],
-  "strokeCount": 6,
+  "strokeCount": 13,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 1398,
   "wordIds": [
-   "word:1ad79e658f",
-   "word:91ef5b35f4"
+   "word:0500973033",
+   "word:24113c7b64"
+  ]
+ },
+ {
+  "id": "kanji:囀",
+  "char": "囀",
+  "level": "n1",
+  "meanings": [
+   "sing",
+   "chirp",
+   "warble",
+   "chatter"
+  ],
+  "onyomi": [
+   "テン"
+  ],
+  "kunyomi": [
+   "さえず.る"
+  ],
+  "strokeCount": 21,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1399,
+  "wordIds": [
+   "word:03c235eae3"
+  ]
+ },
+ {
+  "id": "kanji:滲",
+  "char": "滲",
+  "level": "n1",
+  "meanings": [
+   "imbued with"
+  ],
+  "onyomi": [
+   "シン"
+  ],
+  "kunyomi": [
+   "し.みる",
+   "にじ.む"
+  ],
+  "strokeCount": 14,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1400,
+  "wordIds": [
+   "word:fdb80c541c"
+  ]
+ },
+ {
+  "id": "kanji:筈",
+  "char": "筈",
+  "level": "n1",
+  "meanings": [
+   "notch of an arrow",
+   "ought",
+   "must",
+   "should be",
+   "expected"
+  ],
+  "onyomi": [
+   "カツ"
+  ],
+  "kunyomi": [
+   "はず",
+   "やはず"
+  ],
+  "strokeCount": 12,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1401,
+  "wordIds": [
+   "word:a98d722351"
+  ]
+ },
+ {
+  "id": "kanji:庖",
+  "char": "庖",
+  "level": "n1",
+  "meanings": [
+   "kitchen"
+  ],
+  "onyomi": [
+   "ホウ"
+  ],
+  "kunyomi": [
+   "くりや"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1402,
+  "wordIds": [
+   "word:0ef2dfb416"
   ]
  },
  {
@@ -72220,9 +72336,61 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1399,
+  "orderInLevel": 1403,
   "wordIds": [
    "word:f1d383593c"
+  ]
+ },
+ {
+  "id": "kanji:黴",
+  "char": "黴",
+  "level": "n1",
+  "meanings": [
+   "mold",
+   "mildew"
+  ],
+  "onyomi": [
+   "バイ",
+   "ビ",
+   "マイ",
+   "ミ"
+  ],
+  "kunyomi": [
+   "かび",
+   "かび.る",
+   "か.びる"
+  ],
+  "strokeCount": 23,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1404,
+  "wordIds": [
+   "word:4fe5047b84"
+  ]
+ },
+ {
+  "id": "kanji:奢",
+  "char": "奢",
+  "level": "n1",
+  "meanings": [
+   "extravagance",
+   "luxury"
+  ],
+  "onyomi": [
+   "シャ"
+  ],
+  "kunyomi": [
+   "おご.る",
+   "おご.り"
+  ],
+  "strokeCount": 12,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1405,
+  "wordIds": [
+   "word:904529718c"
   ]
  },
  {
@@ -72249,362 +72417,9 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1400,
-  "wordIds": [
-   "word:f6b83448e3"
-  ]
- },
- {
-  "id": "kanji:煽",
-  "char": "煽",
-  "level": "n1",
-  "meanings": [
-   "fan",
-   "flap",
-   "instigate",
-   "agitate",
-   "bolster up",
-   "gulp down"
-  ],
-  "onyomi": [
-   "セン"
-  ],
-  "kunyomi": [
-   "あお.る",
-   "おだ.てる",
-   "おこ.る"
-  ],
-  "strokeCount": 14,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1401,
-  "wordIds": [
-   "word:774c34ef39"
-  ]
- },
- {
-  "id": "kanji:董",
-  "char": "董",
-  "level": "n1",
-  "meanings": [
-   "correct"
-  ],
-  "onyomi": [
-   "トウ"
-  ],
-  "kunyomi": [
-   "ただ.す"
-  ],
-  "strokeCount": 12,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1402,
-  "wordIds": [
-   "word:4951764bd4"
-  ]
- },
- {
-  "id": "kanji:籤",
-  "char": "籤",
-  "level": "n1",
-  "meanings": [
-   "lottery",
-   "raffle"
-  ],
-  "onyomi": [
-   "セン"
-  ],
-  "kunyomi": [
-   "くじ",
-   "かずとり"
-  ],
-  "strokeCount": 23,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1403,
-  "wordIds": [
-   "word:90bc8fc506"
-  ]
- },
- {
-  "id": "kanji:几",
-  "char": "几",
-  "level": "n1",
-  "meanings": [
-   "table",
-   "table enclosure",
-   "table or windy radical (no. 16)"
-  ],
-  "onyomi": [
-   "キ"
-  ],
-  "kunyomi": [
-   "きにょう"
-  ],
-  "strokeCount": 2,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1404,
-  "wordIds": [
-   "word:d5ab320203"
-  ]
- },
- {
-  "id": "kanji:貶",
-  "char": "貶",
-  "level": "n1",
-  "meanings": [
-   "degrade",
-   "disparage",
-   "belittle",
-   "demote"
-  ],
-  "onyomi": [
-   "ヘン"
-  ],
-  "kunyomi": [
-   "けな.す",
-   "おとし.める",
-   "おと.す"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1405,
-  "wordIds": [
-   "word:0c0bb5782e"
-  ]
- },
- {
-  "id": "kanji:屎",
-  "char": "屎",
-  "level": "n1",
-  "meanings": [
-   "shit",
-   "excrement"
-  ],
-  "onyomi": [
-   "シ",
-   "キ"
-  ],
-  "kunyomi": [
-   "くそ"
-  ],
-  "strokeCount": 9,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
   "orderInLevel": 1406,
   "wordIds": [
-   "word:67174ad4d8"
-  ]
- },
- {
-  "id": "kanji:拗",
-  "char": "拗",
-  "level": "n1",
-  "meanings": [
-   "crooked",
-   "twisted",
-   "distorted",
-   "perverted",
-   "cross"
-  ],
-  "onyomi": [
-   "オウ",
-   "ヨウ",
-   "イク",
-   "ユウ"
-  ],
-  "kunyomi": [
-   "ねじ.れる",
-   "こじ.れる",
-   "す.ねる",
-   "ねじ.ける"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1407,
-  "wordIds": [
-   "word:b10eceb833"
-  ]
- },
- {
-  "id": "kanji:軋",
-  "char": "軋",
-  "level": "n1",
-  "meanings": [
-   "squeak",
-   "creak",
-   "grate"
-  ],
-  "onyomi": [
-   "アツ"
-  ],
-  "kunyomi": [
-   "きし.る",
-   "きし.む"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1408,
-  "wordIds": [
-   "word:d80fc9667c"
-  ]
- },
- {
-  "id": "kanji:怯",
-  "char": "怯",
-  "level": "n1",
-  "meanings": [
-   "cowardice",
-   "wince",
-   "flinch",
-   "hesitate",
-   "waver"
-  ],
-  "onyomi": [
-   "キョウ",
-   "コウ"
-  ],
-  "kunyomi": [
-   "ひる.む",
-   "おびえ.る",
-   "おじる",
-   "おび.える",
-   "おそ.れる"
-  ],
-  "strokeCount": 8,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1409,
-  "wordIds": [
-   "word:a7833aaa2c",
-   "word:37a4d0c9b3"
-  ]
- },
- {
-  "id": "kanji:褄",
-  "char": "褄",
-  "level": "n1",
-  "meanings": [
-   "skirt",
-   "(kokuji)"
-  ],
-  "onyomi": [],
-  "kunyomi": [
-   "つま"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1410,
-  "wordIds": [
-   "word:134e796195"
-  ]
- },
- {
-  "id": "kanji:踵",
-  "char": "踵",
-  "level": "n1",
-  "meanings": [
-   "heel"
-  ],
-  "onyomi": [
-   "ショウ"
-  ],
-  "kunyomi": [
-   "かかと",
-   "くび.す",
-   "きび.す",
-   "つ.ぐ"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1411,
-  "wordIds": [
-   "word:408b1b2559"
-  ]
- },
- {
-  "id": "kanji:蕾",
-  "char": "蕾",
-  "level": "n1",
-  "meanings": [
-   "bud (plants, mushrooms not yet opened)"
-  ],
-  "onyomi": [
-   "ライ"
-  ],
-  "kunyomi": [
-   "つぼみ"
-  ],
-  "strokeCount": 16,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1412,
-  "wordIds": [
-   "word:a72d0a162f"
-  ]
- },
- {
-  "id": "kanji:滲",
-  "char": "滲",
-  "level": "n1",
-  "meanings": [
-   "imbued with"
-  ],
-  "onyomi": [
-   "シン"
-  ],
-  "kunyomi": [
-   "し.みる",
-   "にじ.む"
-  ],
-  "strokeCount": 14,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1413,
-  "wordIds": [
-   "word:fdb80c541c"
-  ]
- },
- {
-  "id": "kanji:聳",
-  "char": "聳",
-  "level": "n1",
-  "meanings": [
-   "rise",
-   "tower"
-  ],
-  "onyomi": [
-   "ショウ"
-  ],
-  "kunyomi": [
-   "そび.える"
-  ],
-  "strokeCount": 17,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1414,
-  "wordIds": [
-   "word:475970fb6d"
+   "word:f6b83448e3"
   ]
  },
  {
@@ -72630,32 +72445,156 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1415,
+  "orderInLevel": 1407,
   "wordIds": [
    "word:e9b4b3b383"
   ]
  },
  {
-  "id": "kanji:鱈",
-  "char": "鱈",
+  "id": "kanji:聳",
+  "char": "聳",
   "level": "n1",
   "meanings": [
-   "codfish",
-   "(kokuji)"
+   "rise",
+   "tower"
   ],
   "onyomi": [
-   "セツ"
+   "ショウ"
   ],
   "kunyomi": [
-   "たら"
+   "そび.える"
   ],
-  "strokeCount": 22,
+  "strokeCount": 17,
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1416,
+  "orderInLevel": 1408,
   "wordIds": [
-   "word:bd3e76856f"
+   "word:475970fb6d"
+  ]
+ },
+ {
+  "id": "kanji:伜",
+  "char": "伜",
+  "level": "n1",
+  "meanings": [
+   "son",
+   "my son"
+  ],
+  "onyomi": [
+   "サイ",
+   "ソツ",
+   "ソチ"
+  ],
+  "kunyomi": [
+   "せがれ"
+  ],
+  "strokeCount": 6,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1409,
+  "wordIds": [
+   "word:02d1463696"
+  ]
+ },
+ {
+  "id": "kanji:繍",
+  "char": "繍",
+  "level": "n1",
+  "meanings": [
+   "sew",
+   "figured cloth"
+  ],
+  "onyomi": [
+   "シュウ"
+  ],
+  "kunyomi": [
+   "ぬいとり"
+  ],
+  "strokeCount": 17,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1410,
+  "wordIds": [
+   "word:8b1e86984f"
+  ]
+ },
+ {
+  "id": "kanji:抓",
+  "char": "抓",
+  "level": "n1",
+  "meanings": [
+   "pick",
+   "pinch",
+   "summarize"
+  ],
+  "onyomi": [
+   "ソウ"
+  ],
+  "kunyomi": [
+   "つ.ねる",
+   "つ.める",
+   "つね.る",
+   "つま.む"
+  ],
+  "strokeCount": 7,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1411,
+  "wordIds": [
+   "word:637c1223d2"
+  ]
+ },
+ {
+  "id": "kanji:云",
+  "char": "云",
+  "level": "n1",
+  "meanings": [
+   "say"
+  ],
+  "onyomi": [
+   "ウン"
+  ],
+  "kunyomi": [
+   "い.う",
+   "ここに"
+  ],
+  "strokeCount": 4,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1412,
+  "wordIds": [
+   "word:326a77ddc9"
+  ]
+ },
+ {
+  "id": "kanji:些",
+  "char": "些",
+  "level": "n1",
+  "meanings": [
+   "a little bit",
+   "sometimes"
+  ],
+  "onyomi": [
+   "サ",
+   "シャ"
+  ],
+  "kunyomi": [
+   "ち.と",
+   "ち.っと",
+   "いささか"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1413,
+  "wordIds": [
+   "word:a8e61e8f39"
   ]
  },
  {
@@ -72675,38 +72614,104 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1417,
+  "orderInLevel": 1414,
   "wordIds": [
    "word:32fc7863a8"
   ]
  },
  {
-  "id": "kanji:嗽",
-  "char": "嗽",
+  "id": "kanji:鼾",
+  "char": "鼾",
   "level": "n1",
   "meanings": [
-   "rinse",
-   "wash",
-   "gargle"
+   "snoring"
   ],
   "onyomi": [
-   "ソウ",
-   "シュウ",
-   "ソク"
+   "カン"
   ],
   "kunyomi": [
-   "すす.ぐ",
-   "ゆす.ぐ",
-   "くちすす.ぐ",
-   "うがい"
+   "いびき"
+  ],
+  "strokeCount": 17,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1415,
+  "wordIds": [
+   "word:e21dfd4766"
+  ]
+ },
+ {
+  "id": "kanji:掬",
+  "char": "掬",
+  "level": "n1",
+  "meanings": [
+   "scoop up water with the hand"
+  ],
+  "onyomi": [
+   "キク",
+   "コク"
+  ],
+  "kunyomi": [
+   "きく.す",
+   "むす.ぶ",
+   "すく.う",
+   "たなごころ"
+  ],
+  "strokeCount": 11,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1416,
+  "wordIds": [
+   "word:aee9789002"
+  ]
+ },
+ {
+  "id": "kanji:夥",
+  "char": "夥",
+  "level": "n1",
+  "meanings": [
+   "immense",
+   "tremendous"
+  ],
+  "onyomi": [
+   "カ",
+   "ワ"
+  ],
+  "kunyomi": [
+   "おびただ.しい"
   ],
   "strokeCount": 14,
   "frequency": null,
   "radical": null,
   "listed": false,
+  "orderInLevel": 1417,
+  "wordIds": [
+   "word:8fa321af86"
+  ]
+ },
+ {
+  "id": "kanji:毟",
+  "char": "毟",
+  "level": "n1",
+  "meanings": [
+   "pluck",
+   "pick",
+   "tear",
+   "(kokuji)"
+  ],
+  "onyomi": [],
+  "kunyomi": [
+   "むし.る"
+  ],
+  "strokeCount": 8,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
   "orderInLevel": 1418,
   "wordIds": [
-   "word:3b9ec31cf4"
+   "word:4d0b322af9"
   ]
  },
  {
@@ -72733,203 +72738,81 @@
   ]
  },
  {
-  "id": "kanji:毟",
-  "char": "毟",
+  "id": "kanji:涸",
+  "char": "涸",
   "level": "n1",
   "meanings": [
-   "pluck",
-   "pick",
-   "tear",
-   "(kokuji)"
+   "dry up",
+   "mature"
   ],
-  "onyomi": [],
+  "onyomi": [
+   "コ",
+   "カク"
+  ],
   "kunyomi": [
-   "むし.る"
+   "か.れる",
+   "か.らす",
+   "こお.る"
   ],
-  "strokeCount": 8,
+  "strokeCount": 11,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 1420,
   "wordIds": [
-   "word:4d0b322af9"
+   "word:4012ffd5eb"
   ]
  },
  {
-  "id": "kanji:歎",
-  "char": "歎",
+  "id": "kanji:貶",
+  "char": "貶",
   "level": "n1",
   "meanings": [
-   "grief",
-   "lamentation"
+   "degrade",
+   "disparage",
+   "belittle",
+   "demote"
   ],
   "onyomi": [
-   "タン"
+   "ヘン"
   ],
   "kunyomi": [
-   "なげ.く",
-   "なげ.き"
+   "けな.す",
+   "おとし.める",
+   "おと.す"
   ],
-  "strokeCount": 14,
+  "strokeCount": 11,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 1421,
   "wordIds": [
-   "word:789cb27c85"
+   "word:0c0bb5782e"
   ]
  },
  {
-  "id": "kanji:掬",
-  "char": "掬",
+  "id": "kanji:軋",
+  "char": "軋",
   "level": "n1",
   "meanings": [
-   "scoop up water with the hand"
+   "squeak",
+   "creak",
+   "grate"
   ],
   "onyomi": [
-   "キク",
-   "コク"
+   "アツ"
   ],
   "kunyomi": [
-   "きく.す",
-   "むす.ぶ",
-   "すく.う",
-   "たなごころ"
+   "きし.る",
+   "きし.む"
   ],
-  "strokeCount": 11,
+  "strokeCount": 8,
   "frequency": null,
   "radical": null,
   "listed": false,
   "orderInLevel": 1422,
   "wordIds": [
-   "word:aee9789002"
-  ]
- },
- {
-  "id": "kanji:饉",
-  "char": "饉",
-  "level": "n1",
-  "meanings": [
-   "hunger"
-  ],
-  "onyomi": [
-   "キン"
-  ],
-  "kunyomi": [
-   "う.える"
-  ],
-  "strokeCount": 20,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1423,
-  "wordIds": [
-   "word:57726876db"
-  ]
- },
- {
-  "id": "kanji:嫋",
-  "char": "嫋",
-  "level": "n1",
-  "meanings": [
-   "supple",
-   "pliant",
-   "delicate",
-   "slender"
-  ],
-  "onyomi": [
-   "ジョウ",
-   "ジャク",
-   "デキ"
-  ],
-  "kunyomi": [
-   "なよ.やかな",
-   "しなや.か",
-   "たお.やか"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1424,
-  "wordIds": [
-   "word:192cd7a066"
-  ]
- },
- {
-  "id": "kanji:垢",
-  "char": "垢",
-  "level": "n1",
-  "meanings": [
-   "dirt",
-   "grime",
-   "earwax"
-  ],
-  "onyomi": [
-   "コウ",
-   "ク"
-  ],
-  "kunyomi": [
-   "あか",
-   "はじ"
-  ],
-  "strokeCount": 9,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1425,
-  "wordIds": [
-   "word:3b72fad905"
-  ]
- },
- {
-  "id": "kanji:婉",
-  "char": "婉",
-  "level": "n1",
-  "meanings": [
-   "graceful"
-  ],
-  "onyomi": [
-   "エン"
-  ],
-  "kunyomi": [
-   "うつく.しい",
-   "したが.う"
-  ],
-  "strokeCount": 11,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1426,
-  "wordIds": [
-   "word:93fe84e748"
-  ]
- },
- {
-  "id": "kanji:煌",
-  "char": "煌",
-  "level": "n1",
-  "meanings": [
-   "glitter",
-   "gleam",
-   "twinkle"
-  ],
-  "onyomi": [
-   "コウ"
-  ],
-  "kunyomi": [
-   "きらめ.く",
-   "きら.めく",
-   "かがや.く"
-  ],
-  "strokeCount": 13,
-  "frequency": null,
-  "radical": null,
-  "listed": false,
-  "orderInLevel": 1427,
-  "wordIds": [
-   "word:0500973033",
-   "word:24113c7b64"
+   "word:d80fc9667c"
   ]
  },
  {
@@ -72962,9 +72845,126 @@
   "frequency": null,
   "radical": null,
   "listed": false,
-  "orderInLevel": 1428,
+  "orderInLevel": 1423,
   "wordIds": [
    "word:751e056741"
+  ]
+ },
+ {
+  "id": "kanji:歎",
+  "char": "歎",
+  "level": "n1",
+  "meanings": [
+   "grief",
+   "lamentation"
+  ],
+  "onyomi": [
+   "タン"
+  ],
+  "kunyomi": [
+   "なげ.く",
+   "なげ.き"
+  ],
+  "strokeCount": 14,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1424,
+  "wordIds": [
+   "word:789cb27c85"
+  ]
+ },
+ {
+  "id": "kanji:饉",
+  "char": "饉",
+  "level": "n1",
+  "meanings": [
+   "hunger"
+  ],
+  "onyomi": [
+   "キン"
+  ],
+  "kunyomi": [
+   "う.える"
+  ],
+  "strokeCount": 20,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1425,
+  "wordIds": [
+   "word:57726876db"
+  ]
+ },
+ {
+  "id": "kanji:籤",
+  "char": "籤",
+  "level": "n1",
+  "meanings": [
+   "lottery",
+   "raffle"
+  ],
+  "onyomi": [
+   "セン"
+  ],
+  "kunyomi": [
+   "くじ",
+   "かずとり"
+  ],
+  "strokeCount": 23,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1426,
+  "wordIds": [
+   "word:90bc8fc506"
+  ]
+ },
+ {
+  "id": "kanji:逞",
+  "char": "逞",
+  "level": "n1",
+  "meanings": [
+   "sturdy",
+   "brawny",
+   "bold"
+  ],
+  "onyomi": [
+   "テイ"
+  ],
+  "kunyomi": [
+   "たくま.しい"
+  ],
+  "strokeCount": 11,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1427,
+  "wordIds": [
+   "word:6f9cce2604"
+  ]
+ },
+ {
+  "id": "kanji:婉",
+  "char": "婉",
+  "level": "n1",
+  "meanings": [
+   "graceful"
+  ],
+  "onyomi": [
+   "エン"
+  ],
+  "kunyomi": [
+   "うつく.しい",
+   "したが.う"
+  ],
+  "strokeCount": 11,
+  "frequency": null,
+  "radical": null,
+  "listed": false,
+  "orderInLevel": 1428,
+  "wordIds": [
+   "word:93fe84e748"
   ]
  }
 ]

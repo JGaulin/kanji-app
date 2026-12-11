@@ -1,3 +1,4 @@
+import { romajiVariants } from '../lib/romaji'
 import { LEVELS, type KanjiEntry, type Level, type Sequence, type WordEntry } from './types'
 
 export function toHiragana(s: string): string {
@@ -57,11 +58,16 @@ export function searchWords(words: WordEntry[], rawQuery: string): WordEntry[] {
   const q = normalizeQuery(rawQuery)
   if (!q) return []
   const qKana = toHiragana(q)
+  const isLatin = /^[a-z]+$/.test(q)
   return words.filter(
     (w) =>
       w.written.includes(q) ||
       toHiragana(w.reading).includes(qKana) ||
       (w.romaji ?? '').toLowerCase().includes(q) ||
+      (isLatin &&
+        (w.allReadings ?? [w.reading]).some((r) =>
+          romajiVariants(r).some((v) => v.includes(q)),
+        )) ||
       w.meanings.some((m) => m.toLowerCase().includes(q)),
   )
 }

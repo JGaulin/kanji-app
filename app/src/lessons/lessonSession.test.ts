@@ -7,7 +7,7 @@ const kanji = (char: string, level: KanjiEntry['level'], meanings: string[], rad
   frequency: null, radical, listed: true, orderInLevel: 0, wordIds: [],
 })
 const word = (id: string, written: string, level: WordEntry['level'], meanings: string[], kanjiIds: string[] = [], pos: string[] = []): WordEntry => ({
-  id: `word:${id}`, jmdictId: id, written, reading: written, romaji: '', meanings, level, sourceLevel: level, pos, kanjiIds,
+  id: `word:${id}`, jmdictId: id, written, reading: written, romaji: '', allReadings: [written], meanings, level, sourceLevel: level, pos, kanjiIds,
 })
 
 const kanjis = [kanji('日', 'n5', ['day']), kanji('本', 'n5', ['book'], '木'), kanji('月', 'n5', ['month', 'day'])]

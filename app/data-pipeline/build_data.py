@@ -153,7 +153,7 @@ def parse_kanjidic2(path: Path):
 
 
 def parse_jmdict(path: Path, wanted_ids):
-    """ent_seq -> {meanings (first-sense glosses, max 3), pos} for wanted entries only."""
+    """ent_seq -> {meanings (first-sense glosses, max 3), pos, readings} for wanted entries only."""
     out = {}
     with gzip.open(path, "rb") as f:
         for _event, el in ET.iterparse(f, events=("end",)):
@@ -168,7 +168,8 @@ def parse_jmdict(path: Path, wanted_ids):
                     meanings = [g.text.strip() for g in first.findall("gloss")
                                 if g.get("{http://www.w3.org/XML/1998/namespace}lang", "eng") == "eng" and g.text]
                     pos = [p.text for p in first.findall("pos") if p.text]
-                out[seq] = {"meanings": [m for m in meanings[:3] if m], "pos": pos}
+                readings = [r.findtext("reb") for r in el.findall("r_ele") if r.findtext("reb")]
+                out[seq] = {"meanings": [m for m in meanings[:3] if m], "pos": pos, "readings": readings}
             el.clear()
     return out
 
@@ -214,6 +215,8 @@ def main():
             w["meanings"] = list(w.get("meanings") or [])
             stats["jmdict_fallback"] += 1
         w["pos"] = entry["pos"] if entry and entry["pos"] else list(w.get("pos") or [])
+        w["all_readings"] = list(dict.fromkeys(
+            [w["reading"]] + (entry["readings"] if entry else [])))
         w["kanji_chars"] = kanjis_in(w["word"])
         key = w["wid"]
         if key in overrides:
@@ -309,6 +312,7 @@ def main():
     word_entries = [{
         "id": w["wid"], "jmdictId": str(w["jmdict_id"]) if w.get("jmdict_id") else None,
         "written": w["word"], "reading": w["reading"], "romaji": w.get("romaji") or "",
+        "allReadings": w["all_readings"],
         "meanings": w["meanings"], "level": w["eff_level"], "sourceLevel": w["level"],
         "pos": w["pos"], "kanjiIds": [f"kanji:{c}" for c in w["kanji_chars"]],
     } for w in vocab]

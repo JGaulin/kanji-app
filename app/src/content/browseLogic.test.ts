@@ -7,8 +7,8 @@ const kanji: KanjiEntry[] = [
   { id: 'kanji:本', char: '本', level: 'n5', meanings: ['book'], onyomi: ['ホン'], kunyomi: ['もと'], strokeCount: 5, frequency: 10, radical: '木', listed: true, orderInLevel: 1, wordIds: [] },
 ]
 const words: WordEntry[] = [
-  { id: 'word:1', jmdictId: '1', written: '日本', reading: 'にっぽん', romaji: 'nippon', meanings: ['Japan'], level: 'n3', sourceLevel: 'n3', pos: ['noun'], kanjiIds: ['kanji:日', 'kanji:本'] },
-  { id: 'word:2', jmdictId: '2', written: '今日', reading: 'きょう', romaji: 'kyou', meanings: ['today'], level: 'n5', sourceLevel: 'n5', pos: ['noun'], kanjiIds: ['kanji:日'] },
+  { id: 'word:1', jmdictId: '1', written: '日本', reading: 'にっぽん', romaji: 'nippon', allReadings: ['にっぽん', 'にほん'], meanings: ['Japan'], level: 'n3', sourceLevel: 'n3', pos: ['noun'], kanjiIds: ['kanji:日', 'kanji:本'] },
+  { id: 'word:2', jmdictId: '2', written: '今日', reading: 'きょう', romaji: 'kyou', allReadings: ['きょう'], meanings: ['today'], level: 'n5', sourceLevel: 'n5', pos: ['noun'], kanjiIds: ['kanji:日'] },
 ]
 const sequence: Sequence = {
   n5: [{ type: 'kanji', id: 'kanji:日' }, { type: 'word', id: 'word:2' }, { type: 'kanji', id: 'kanji:本' }],
@@ -40,6 +40,8 @@ describe('global search', () => {
     expect(searchWords(words, '日本').map((w) => w.id)).toEqual(['word:1'])
     expect(searchWords(words, 'キョウ').map((w) => w.id)).toEqual(['word:2'])
     expect(searchWords(words, 'japan').map((w) => w.id)).toEqual(['word:1'])
+    expect(searchWords(words, 'nihon').map((w) => w.id)).toEqual(['word:1']) // alternate reading
+    expect(searchWords(words, 'nippon').map((w) => w.id)).toEqual(['word:1'])
   })
   it('returns nothing for an empty query', () => {
     expect(searchWords(words, '  ')).toEqual([])

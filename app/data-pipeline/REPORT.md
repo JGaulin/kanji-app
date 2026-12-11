@@ -1,4 +1,4 @@
-# Data pipeline report — 2026-12-11T22:32:30.060045+00:00
+# Data pipeline report — 2026-12-11T22:42:30.197690+00:00
 
 - Kanji total: **2542** (2383 listed + 159 unlisted added)
 - Words total: **7811**
