@@ -152,11 +152,7 @@ button, .button {
 }
 .quiz-option.right { background: #2e9d4f; color: #fff; }
 .quiz-option.wrong { background: #d23c3c; color: #fff; }
-.quiz-next {
-  position: sticky;
-  bottom: calc(env(safe-area-inset-bottom) + 62px);
-  margin-top: 8px;
-}
+.quiz-next { margin-top: 8px; flex: none; }
 ruby rt { font-size: 0.42em; }
 
 

@@ -75,8 +75,13 @@ test('settings: auto-advance off shows Next button; prompt stays at original siz
   for (let attempt = 0; attempt < 6 && (await right.count()) === 0; attempt++) {
     await page.locator('.quiz-option:enabled').first().click()
   }
-  // correct: prompt stays the same size, manual Next button appears
+  // correct: prompt stays the same size, manual Next button appears below the options (no overlap)
   await expect(page.locator('.detail-kanji, .detail-word')).toBeVisible()
+  const nextBox = await page.locator('.quiz-next').boundingBox()
+  const lastOptionBox = await page.locator('.quiz-option').nth(3).boundingBox()
+  expect(nextBox).not.toBeNull()
+  expect(lastOptionBox).not.toBeNull()
+  expect(nextBox!.y).toBeGreaterThanOrEqual(lastOptionBox!.y + lastOptionBox!.height - 1)
   await page.locator('.quiz-next').click()
 
   // next question: Next gone again
