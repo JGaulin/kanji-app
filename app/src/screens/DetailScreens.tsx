@@ -192,7 +192,7 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
 
   return (
     <div className="detail-screen">
-      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char, 200, 24) }}>
+      <div className="detail-kanji" style={{ fontSize: promptFontSize(k.char, 150, 24) }}>
         {k.char}
       </div>
       <p className="center muted">
@@ -276,7 +276,7 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
 
   return (
     <div className="detail-screen">
-      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 200, 24) }}>
+      <div className="detail-word" style={{ fontSize: promptFontSize(w.written, 150, 24) }}>
         {w.written}
       </div>
       <p className="center word-reading-big">{w.reading}</p>

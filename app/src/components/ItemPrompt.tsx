@@ -27,22 +27,22 @@ export function BigPrompt({
     const hasKanji = /[一-鿿]/.test(w.written)
     // Furigana ruby adds height above the glyphs, so its font budget is smaller.
     const vh = furigana && hasKanji ? Math.round(heightVh * 0.78 * 10) / 10 : heightVh
-    const widthVar = { '--pw': `${(88 / Math.max(1, [...w.written].length)).toFixed(2)}vw` } as CSSProperties
+    const widthVar = { '--pw': `${(72 / Math.max(1, [...w.written].length)).toFixed(2)}vw` } as CSSProperties
     return (
       <div
         className={`detail-word${stage ? ' prompt-text' : ''}${stage && furigana && hasKanji ? ' prompt-ruby' : ''}`}
-        style={stage ? widthVar : { fontSize: promptFontSize(w.written, 200, vh) }}
+        style={stage ? widthVar : { fontSize: promptFontSize(w.written, 150, vh) }}
       >
         <FuriganaText written={w.written} reading={w.reading} enabled={furigana} />
       </div>
     )
   }
   const ch = content.kanjiById.get(item.id)?.char ?? ''
-  const widthVar = { '--pw': '88.00vw' } as CSSProperties
+  const widthVar = { '--pw': '72.00vw' } as CSSProperties
   return (
     <div
       className={`detail-kanji${stage ? ' prompt-text' : ''}`}
-      style={stage ? widthVar : { fontSize: promptFontSize(ch, 200, heightVh) }}
+      style={stage ? widthVar : { fontSize: promptFontSize(ch, 150, heightVh) }}
     >
       {ch}
     </div>

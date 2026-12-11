@@ -22,12 +22,12 @@
   display: flex; align-items: center; justify-content: center;
   container-type: size;
 }
-.prompt-stage .prompt-text { font-size: min(200px, var(--pw, 88vw), 22vh); }
-.prompt-stage .prompt-ruby { font-size: min(200px, var(--pw, 88vw), 17vh); }
+.prompt-stage .prompt-text { font-size: min(150px, var(--pw, 72vw), 20vh); }
+.prompt-stage .prompt-ruby { font-size: min(150px, var(--pw, 72vw), 15vh); }
 @supports (height: 1cqh) {
-  /* glyph block fills ~97% of stage height (x1.15 line-height, x~1.6 with ruby) */
-  .prompt-stage .prompt-text { font-size: min(200px, var(--pw, 88vw), 85cqh); }
-  .prompt-stage .prompt-ruby { font-size: min(200px, var(--pw, 88vw), 62cqh); }
+  /* glyph block fills ~90% of stage height (x1.15 line-height, x~1.6 with ruby) */
+  .prompt-stage .prompt-text { font-size: min(150px, var(--pw, 72vw), 78cqh); }
+  .prompt-stage .prompt-ruby { font-size: min(150px, var(--pw, 72vw), 56cqh); }
 }
 /* lesson screens must fit exactly — no internal scrollbar */
 .lesson-screen { overflow: hidden; }
