@@ -421,7 +421,7 @@ Settings { questionKinds, autoPlayAudio, leechThreshold, leechAction, ... }
 - [x] Japanese font stack (Hiragino on iOS) + large, legible kanji
 - [x] Dark mode (system `color-scheme`; e2e-verified)
 - [x] Release prep: version 1.0.0, `netlify.toml`, README deploy instructions
-- [ ] **User step**: upload `dist/` to a static host (Netlify Drop / Pages), open final URL in Safari → Add to Home Screen, verify offline + restore backup there
+- [x] **Deployed** to Netlify (Drop): https://fancy-cannoli-d2762c.netlify.app — password protection removed so iOS can fetch the icon; installed on iPhone home screen and verified working. Repo made public after purging the unknown-license icon source image from history.
 
 ---
 
