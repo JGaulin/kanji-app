@@ -101,6 +101,24 @@ test('settings: auto-backup interval is a days slider and persists', async ({ pa
   await expect(page.getByTestId('auto-backup-days-slider')).toHaveValue('3')
 })
 
+test('verify backup file: reads date/counts without importing', async ({ page }) => {
+  await page.goto('/')
+  const backup = {
+    app: 'kanji-app', schema: 1, exportedAt: '2026-12-01T10:00:00.000Z',
+    data: {
+      cards: [{}, {}],
+      reviewLogs: [{}],
+      confusions: [], definitionEdits: [], settings: [], excludedPairs: [],
+    },
+  }
+  await page.getByTestId('verify-input').setInputFiles({
+    name: 'kanji-latest.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toContainText('2 cards')
+  await expect(page.getByTestId('message')).toContainText('1 reviews')
+})
+
 test('import preview: confirmation lists backup contents', async ({ page }) => {
   await page.goto('/')
   let message = ''

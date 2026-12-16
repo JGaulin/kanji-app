@@ -505,6 +505,27 @@ export default function App() {
                   onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])}
                 />
               </label>
+              <label className="button secondary">
+                Verify a backup file…
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  data-testid="verify-input"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0]
+                    if (!f) return
+                    try {
+                      const b = parseBackup(await f.text())
+                      setMessage(
+                        `Backup file from ${new Date(b.exportedAt).toLocaleString()} · ${b.data.cards.length} cards · ${b.data.reviewLogs.length} reviews`,
+                      )
+                    } catch {
+                      setMessage('That file is not a valid Kanji backup.')
+                    }
+                  }}
+                />
+              </label>
               {message && (
                 <p className="muted" data-testid="message">
                   {message}
