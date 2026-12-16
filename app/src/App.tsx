@@ -149,9 +149,13 @@ export default function App() {
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
   // Unlock iOS speech on the first tap anywhere (autoplay otherwise stays silent).
+  // Only prime when autoplay is on; stay armed if it's off and the user enables it later.
+  const audioAutoplayRef = useRef(settings.audioAutoplay)
+  audioAutoplayRef.current = settings.audioAutoplay
   useEffect(() => {
     ensureVoices()
     const unlock = () => {
+      if (!audioAutoplayRef.current) return
       primeSpeech()
       window.removeEventListener('pointerdown', unlock, true)
     }
