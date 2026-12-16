@@ -6,7 +6,9 @@ import { now } from '../lib/clock'
 import {
   dueForecast,
   heatmapWeeks,
+  historyDays,
   maxDueDays,
+  reviewHistory,
   statusBreakdown,
   summarizeActivity,
 } from '../lib/stats'
@@ -51,6 +53,17 @@ export function StatsScreen({ content }: { content: Content }) {
     return maxDueDays(cards, now())
   }, [cards, forecastRange])
   const forecast = useMemo(() => dueForecast(cards, now(), forecastDays), [cards, forecastDays])
+  const [selectedForecastDay, setSelectedForecastDay] = useState(0)
+  const [historyRange, setHistoryRange] = useState<'30' | '365' | 'all'>('30')
+  const histDays = useMemo(() => {
+    if (historyRange === '30') return 30
+    if (historyRange === '365') return 365
+    return historyDays(logs, now())
+  }, [logs, historyRange])
+  const history = useMemo(() => reviewHistory(logs, now(), histDays), [logs, histDays])
+  const maxHistory = Math.max(1, ...history)
+  const fmtDate = (offsetDays: number) =>
+    new Date(now() + offsetDays * 86_400_000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
   const activity = useMemo(() => summarizeActivity(cards, logs, now()), [cards, logs])
 
   const perLevel = useMemo(() => {
@@ -160,6 +173,49 @@ export function StatsScreen({ content }: { content: Content }) {
       </section>
 
       <section className="card">
+        <h2>Review history</h2>
+        <div className="segmented">
+          {(
+            [
+              ['30', '30d'],
+              ['365', '1y'],
+              ['all', 'All'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              className={historyRange === value ? 'seg active' : 'seg'}
+              data-testid={`history-range-${value}`}
+              onClick={() => setHistoryRange(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div
+          className="forecast-chart"
+          data-testid="history-chart"
+          style={{ gap: histDays > 60 ? 0 : 2 }}
+          role="img"
+          aria-label="Reviews per day chart"
+        >
+          {history.map((count, i) => (
+            <span key={i} className="forecast-col" title={`${count} answers`}>
+              <span
+                className="forecast-bar"
+                style={{ height: count > 0 ? `${Math.max(4, Math.round((count / maxHistory) * 100))}%` : '0%' }}
+              />
+            </span>
+          ))}
+        </div>
+        <div className="forecast-axis">
+          <span>{fmtDate(-(histDays - 1))}</span>
+          <span>Today</span>
+        </div>
+        <p className="muted small">{history.reduce((a, b) => a + b, 0)} answers in this range</p>
+      </section>
+
+      <section className="card">
         <h2>Due forecast</h2>
         <div className="segmented">
           {(
@@ -173,28 +229,48 @@ export function StatsScreen({ content }: { content: Content }) {
               key={value}
               className={forecastRange === value ? 'seg active' : 'seg'}
               data-testid={`forecast-range-${value}`}
-              onClick={() => setForecastRange(value)}
+              onClick={() => {
+                setForecastRange(value)
+                setSelectedForecastDay(0)
+              }}
             >
               {label}
             </button>
           ))}
         </div>
-        <div className="forecast-chart" data-testid="forecast-chart" role="img" aria-label="Due cards per day chart">
+        <div
+          className="forecast-chart"
+          data-testid="forecast-chart"
+          style={{ gap: forecastDays > 60 ? 0 : 2 }}
+          role="img"
+          aria-label="Due cards per day chart"
+        >
           {forecast.map((count, i) => (
-            <span key={i} className="forecast-col" title={count > 0 ? `${count} due` : undefined}>
+            <button
+              key={i}
+              type="button"
+              className={`forecast-col${i === selectedForecastDay ? ' selected' : ''}`}
+              title={count > 0 ? `${count} due` : undefined}
+              aria-label={i === 0 ? `${count} due now (including overdue)` : `${fmtDate(i)}: ${count} due`}
+              onClick={() => setSelectedForecastDay(i)}
+            >
               <span
-                className={`forecast-bar${i === 0 ? ' today' : ''}`}
+                className="forecast-bar"
                 style={{ height: count > 0 ? `${Math.max(4, Math.round((count / maxForecast) * 100))}%` : '0%' }}
               />
-            </span>
+            </button>
           ))}
         </div>
         <div className="forecast-axis">
           <span>Due</span>
           <span>+{forecastDays - 1}d</span>
         </div>
-        <p className="muted small">
-          {forecast[0]} due now (incl. overdue) · {forecast.reduce((a, b) => a + b, 0)} in this range
+        <p className="muted small" data-testid="forecast-detail">
+          {selectedForecastDay === 0
+            ? `${forecast[0] ?? 0} due now (incl. overdue)`
+            : `${fmtDate(selectedForecastDay)}: ${forecast[selectedForecastDay] ?? 0} due`}
+          {' · '}
+          {forecast.reduce((a, b) => a + b, 0)} in this range — tap a bar for its day
         </p>
       </section>
     </div>

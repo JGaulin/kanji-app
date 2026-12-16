@@ -120,6 +120,17 @@ export function heatmapWeeks(
   return cells
 }
 
+/** Days spanned by the review history (for the "All" history range), clamped 30..1095. */
+export function historyDays(logs: Iterable<{ timestamp: number }>, nowMs: number): number {
+  let first: number | null = null
+  for (const l of logs) {
+    if (first == null || l.timestamp < first) first = l.timestamp
+  }
+  if (first == null) return 30
+  const days = Math.floor((nowMs - first) / DAY_MS) + 1
+  return Math.min(1095, Math.max(30, days))
+}
+
 /**
  * Due counts per day over the next `days` days for introduced, non-suspended cards:
  * bucket 0 = overdue + today, bucket i = due in i days.
@@ -144,6 +155,27 @@ export function maxDueDays(cards: Iterable<Card>, nowMs: number): number {
     if (day > max) max = day
   }
   return Math.min(1095, max)
+}
+
+/** Review counts per day over the last `days` days, chronological (oldest first, today last). */
+export function reviewHistory(
+  logs: Iterable<{ timestamp: number }>,
+  nowMs: number,
+  days: number,
+): number[] {
+  const counts = new Map<string, number>()
+  for (const l of logs) {
+    const k = dateKeyOf(new Date(l.timestamp))
+    counts.set(k, (counts.get(k) ?? 0) + 1)
+  }
+  const today = new Date(nowMs)
+  today.setHours(0, 0, 0, 0)
+  const out: number[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * DAY_MS)
+    out.push(counts.get(dateKeyOf(d)) ?? 0)
+  }
+  return out
 }
 
 export function summarizeCards(cards: Iterable<Card>): ProgressStats {

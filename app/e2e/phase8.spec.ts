@@ -49,6 +49,9 @@ test('statistics page: heatmap, status pie, per-level counts', async ({ page }) 
   await expect(page.getByTestId('forecast-chart').locator('.forecast-col')).toHaveCount(365)
   await page.getByTestId('forecast-range-all').click()
   await expect(page.getByTestId('forecast-chart').locator('.forecast-col')).toHaveCount(30)
+  await page.getByTestId('forecast-chart').locator('.forecast-col').first().click()
+  await expect(page.getByTestId('forecast-detail')).toContainText('due now')
+  await expect(page.getByTestId('history-chart').locator('.forecast-col')).toHaveCount(30)
 })
 
 test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {
@@ -78,6 +81,24 @@ test('misclick undo: wrong pick can be undone before answering', async ({ page }
     }
   }
   expect(undone).toBe(true)
+})
+
+test('settings: auto-backup interval is a days slider and persists', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const slider = page.getByTestId('auto-backup-days-slider')
+  await expect(slider).toHaveValue('1')
+  await slider.evaluate((el) => {
+    const input = el as HTMLInputElement
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set
+    setter?.call(input, '3')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await expect(page.getByText(/3 days/)).toBeVisible()
+  await page.waitForTimeout(500) // let the settings write land before reload
+  await page.reload()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByTestId('auto-backup-days-slider')).toHaveValue('3')
 })
 
 test('import preview: confirmation lists backup contents', async ({ page }) => {

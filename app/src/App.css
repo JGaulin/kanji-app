@@ -54,12 +54,18 @@ h2 { font-size: 17px; margin: 0 0 6px; }
 .hm-4 { background: #0f5e37; }
 .hm-future { background: transparent; box-shadow: inset 0 0 0 1px var(--card-border); }
 .forecast-chart {
-  display: flex; align-items: flex-end; gap: 2px; height: 90px; margin-top: 6px;
+  display: flex; align-items: flex-end; gap: 2px; height: 90px; margin-top: 6px; overflow: hidden;
 }
-.forecast-col { flex: 1; display: flex; align-items: flex-end; height: 100%; min-width: 1px; }
+.forecast-col {
+  flex: 1 1 0; display: flex; align-items: flex-end; height: 100%; min-width: 0;
+  background: none; border: 0; padding: 0; margin: 0; box-shadow: none;
+}
+.forecast-col.selected .forecast-bar { box-shadow: inset 0 0 0 2px var(--ink); }
+.backup-slider { accent-color: var(--accent); width: 120px; flex: none; }
+.home-screen, .detail-screen, .settings-screen, .browse-scroll, .teach-details, .manage-scroll { overflow-x: hidden; }
 .forecast-col .forecast-bar { width: 100%; }
 .forecast-axis { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; margin-top: 4px; }
-.pie-wrap { display: flex; gap: 16px; align-items: center; }
+.pie-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .pie { width: 150px; height: 150px; flex: none; }
 .pie-legend li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex: none; }
@@ -236,7 +242,7 @@ ruby rt { font-size: 0.42em; }
 .manage-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .manage-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .manage-row {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   background: var(--card); border-radius: 12px; padding: 8px 10px; margin: 0 0 8px;
 }
 .manage-main {

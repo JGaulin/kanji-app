@@ -5,7 +5,6 @@ import {
   REVIEW_LIMIT_MAX,
   REVIEW_LIMIT_MIN,
   REVIEW_LIMIT_STEP,
-  AUTO_BACKUP_HOURS_MAX,
   clampAutoBackupHours,
   clampLeechThreshold,
   clampReviewLimit,
@@ -158,16 +157,32 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           value={settings.autoBackup}
           onToggle={() => onChange('autoBackup', !settings.autoBackup)}
         />
-        <StepperRow
-          label="Auto-backup interval (hours)"
-          description="Hours between auto-backup prompts (0 = never)"
-          value={settings.autoBackupHours}
-          min={0}
-          max={AUTO_BACKUP_HOURS_MAX}
-          step={1}
-          testId="auto-backup-hours-value"
-          onChange={(v) => onChange('autoBackupHours', clampAutoBackupHours(v))}
-        />
+        <div className="settings-row">
+          <div className="settings-text">
+            <div>Auto-backup interval</div>
+            <div className="muted small">
+              {settings.autoBackupHours === 0
+                ? 'Never'
+                : settings.autoBackupHours < 24
+                  ? `${settings.autoBackupHours}h`
+                  : `${settings.autoBackupHours / 24} days`}
+              {settings.autoBackupHours > 0 ? ' between auto-backup prompts' : ''}
+            </div>
+          </div>
+          <input
+            type="range"
+            className="backup-slider"
+            min={0}
+            max={7}
+            step={0.5}
+            value={settings.autoBackupHours / 24}
+            data-testid="auto-backup-days-slider"
+            aria-label="Auto-backup interval in days"
+            onChange={(e) =>
+              onChange('autoBackupHours', clampAutoBackupHours(Math.round(parseFloat(e.target.value) * 24)))
+            }
+          />
+        </div>
       </section>
 
       <section className="card">

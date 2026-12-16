@@ -97,6 +97,22 @@ export default function App() {
     db.excludedPairs.toArray().then((rows) => setDbPairKeys(new Set(rows.map((r) => r.id))))
   }
 
+  // Refresh counts when returning to Home or when the app becomes visible again
+  // (iOS may resume this page days later with stale state).
+  useEffect(() => {
+    if (screen.name === 'home') loadCounts()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen.name])
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) loadCounts()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Seed built-in confusable pairs into the DB (removable in-app after that);
   // re-seed missing pairs when the shipped content set grows (new pairs only —
   // the seeded version is the content pair count at last seeding).

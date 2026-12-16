@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../db/db'
-import { dueForecast, heatmapWeeks, statusBreakdown, summarizeActivity, summarizeCards } from './stats'
+import { dueForecast, heatmapWeeks, reviewHistory, statusBreakdown, summarizeActivity, summarizeCards } from './stats'
 
 const card = (over: Partial<Card>): Card => ({
   id: 'kanji:日', itemType: 'kanji', itemId: '日', due: 0,
@@ -49,6 +49,14 @@ describe('statusBreakdown', () => {
       10,
     )
     expect(s).toEqual({ newItems: 5, learning: 1, young: 1, mature: 1, suspended: 2 })
+  })
+})
+
+describe('reviewHistory', () => {
+  it('buckets counts chronologically ending today', () => {
+    const t = new Date(2026, 11, 11, 12).getTime()
+    const h = reviewHistory([{ timestamp: t }, { timestamp: t - 86_400_000 }, { timestamp: t - 10 * 86_400_000 }], t, 3)
+    expect(h).toEqual([0, 1, 1])
   })
 })
 
