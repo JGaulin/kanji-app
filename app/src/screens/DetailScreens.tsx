@@ -3,6 +3,7 @@ import { LevelBadge } from '../components/LevelBadge'
 import { ListenButton } from '../components/ListenButton'
 import type { Content } from '../content/types'
 import type { Card } from '../db/db'
+import { speechTextForItem } from '../lib/itemSpeech'
 import { promptFontSize } from '../lib/promptSize'
 import { speakJa } from '../lib/speech'
 import { leechClass, statusClass, statusInfo, statusStyle } from '../lib/status'
@@ -211,7 +212,7 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
         {k.frequency != null ? ` · frequency ${k.frequency}` : ''}
       </p>
       <ActionRow
-        speakText={k.char}
+        speakText={speechTextForItem(content, { type: 'kanji', id: k.id })}
         suspended={suspended}
         onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}
@@ -298,7 +299,7 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
         {w.pos.length > 0 ? ` · ${w.pos.join(', ')}` : ''}
       </p>
       <ActionRow
-        speakText={w.written}
+        speakText={speechTextForItem(content, { type: 'word', id: w.id })}
         suspended={suspended}
         onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}

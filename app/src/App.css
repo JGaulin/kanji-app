@@ -211,6 +211,11 @@ button:active, .button:active { transform: scale(0.98); }
 .quiz-option.right { background: #2e9d4f; color: #fff; }
 .quiz-option.wrong { background: #d23c3c; color: #fff; }
 .quiz-next { margin-top: 8px; flex: none; }
+.next-due { display: flex; justify-content: center; margin-top: 8px; flex: none; }
+.next-due span {
+  background: var(--accent-soft); color: var(--accent); border-radius: 99px;
+  padding: 3px 12px; font-size: 13px; font-weight: 600;
+}
 .quiz-listen-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .suspend-btn { margin: 0; padding: 6px 14px; font-size: 14px; }
 ruby rt { font-size: 0.42em; }

@@ -72,7 +72,7 @@ test('status coloring: known/settled in browse and detail cross-links', async ({
   await expect(chips.nth(0)).toHaveClass(/status-known/)
   await expect(chips.nth(0)).toContainText('N5')
   await expect(chips.nth(1)).toHaveClass(/status-leech/)
-  await expect(page.getByRole('button', { name: 'Listen: 日本' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Listen: にっぽん' })).toBeVisible()
 
   await page.getByRole('button', { name: '← Back' }).click()
   await expect(page.locator('.detail-kanji')).toHaveText('日')

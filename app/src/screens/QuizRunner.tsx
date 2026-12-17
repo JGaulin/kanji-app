@@ -5,7 +5,11 @@ import type { Content, SequenceItem } from '../content/types'
 import { buildQuestion, primaryMeaning } from '../lessons/lessonSession'
 import type { LessonResult } from './LessonScreen'
 import type { AppSettings } from '../settings/settings'
+import { now } from '../lib/clock'
+import { formatUntil } from '../lib/interval'
+import { speechTextForItem } from '../lib/itemSpeech'
 import { speakJa } from '../lib/speech'
+import { scheduleCard } from '../srs/schedule'
 
 /** Pause after a correct answer before auto-advancing (when the setting is on). */
 export const AUTO_ADVANCE_MS = 500
@@ -34,6 +38,8 @@ interface Props {
   onAdvance: () => void
   /** If provided, a Suspend button appears next to Listen after a wrong pick. */
   onSuspend?: () => void
+  /** Existing FSRS state for this card (reviews), used to show the next due interval. */
+  existingFsrs?: unknown
 }
 
 /**
@@ -54,6 +60,7 @@ export function QuizRunner({
   onAnswer,
   onAdvance,
   onSuspend,
+  existingFsrs,
 }: Props) {
   const [wrongIds, setWrongIds] = useState<string[]>([])
   const [revealed, setRevealed] = useState(false)
@@ -65,10 +72,7 @@ export function QuizRunner({
     [content, item.id],
   )
 
-  const speakText =
-    item.type === 'word'
-      ? (content.wordById.get(item.id)?.written ?? '')
-      : (content.kanjiById.get(item.id)?.char ?? '')
+  const speakText = speechTextForItem(content, item)
 
   const spokenRef = useRef<string | null>(null)
   useEffect(() => {
@@ -84,6 +88,17 @@ export function QuizRunner({
     const t = setTimeout(onAdvance, AUTO_ADVANCE_MS)
     return () => clearTimeout(t)
   }, [revealed, settings.autoAdvance, onAdvance])
+
+  const nextDueLabel = revealed
+    ? (() => {
+        try {
+          const sched = scheduleCard(existingFsrs, wrongIds.length === 0 ? 'good' : 'again', now())
+          return formatUntil(sched.due - now())
+        } catch {
+          return null
+        }
+      })()
+    : null
 
   return (
     <div data-testid="lesson-quiz" className="lesson-screen">
@@ -133,6 +148,11 @@ export function QuizRunner({
           )
         })}
       </div>
+      {nextDueLabel && (
+        <div className="next-due" data-testid="next-due">
+          <span>Next in {nextDueLabel}</span>
+        </div>
+      )}
       {revealed && !settings.autoAdvance && (
         <button className="big-button quiz-next" onClick={onAdvance}>
           {nextLabel}

@@ -3,6 +3,7 @@ import { BigPrompt } from '../components/ItemPrompt'
 import { ListenButton } from '../components/ListenButton'
 import type { Content, SequenceItem } from '../content/types'
 import type { AppSettings } from '../settings/settings'
+import { speechTextForItem } from '../lib/itemSpeech'
 import { speakJa } from '../lib/speech'
 import { QuizRunner } from './QuizRunner'
 
@@ -25,8 +26,7 @@ interface Props {
 }
 
 function speakText(content: Content, item: SequenceItem): string {
-  if (item.type === 'word') return content.wordById.get(item.id)?.written ?? ''
-  return content.kanjiById.get(item.id)?.char ?? ''
+  return speechTextForItem(content, item)
 }
 
 function ItemDetails({

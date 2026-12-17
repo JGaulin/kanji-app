@@ -233,6 +233,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         progressLabel={`${queueRef.current.length} left`}
         onAnswer={handleAnswer}
         onAdvance={handleAdvance}
+        existingFsrs={current.fsrs}
         onSuspend={handleSuspend}
       />
     </>

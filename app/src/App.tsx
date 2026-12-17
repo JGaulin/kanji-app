@@ -21,6 +21,7 @@ import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/set
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, speakJa } from './lib/speech'
+import { speechTextForItem } from './lib/itemSpeech'
 import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
 
@@ -256,11 +257,7 @@ export default function App() {
     // Speak the first teach item synchronously in the tap handler: iOS only
     // plays speech triggered directly inside a user gesture on first use.
     if (settings.audioAutoplay && items[0]) {
-      const first = items[0]
-      const txt =
-        first.type === 'word'
-          ? content.wordById.get(first.id)?.written
-          : content.kanjiById.get(first.id)?.char
+      const txt = speechTextForItem(content, items[0])
       if (txt) speakJa(txt)
     }
     push({ name: 'lesson', items })

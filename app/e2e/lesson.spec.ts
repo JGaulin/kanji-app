@@ -86,6 +86,7 @@ test('settings: auto-advance off shows Next button; prompt stays at original siz
   }
   // correct: prompt stays the same size, manual Next button appears below the options (no overlap)
   await expect(page.locator('.detail-kanji, .detail-word')).toBeVisible()
+  await expect(page.getByTestId('next-due')).toContainText('Next in')
   const nextBox = await page.locator('.quiz-next').boundingBox()
   const lastOptionBox = await page.locator('.quiz-option').nth(3).boundingBox()
   expect(nextBox).not.toBeNull()
