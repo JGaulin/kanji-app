@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('home: New Lesson shows lessons left in current level', async ({ page }) => {
   await page.goto('/')
   // N5 is seeded as known on first launch, so the current level is N4 (613 items -> 154 lessons)
-  await expect(page.getByRole('button', { name: /New Lesson \(154 left in N4\)/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /New Lesson \(154 left in N4 · 0%\)/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Review/ })).toBeVisible()
 })
 

@@ -7,7 +7,7 @@ import { DevPanel } from './dev/DevPanel'
 import { now } from './lib/clock'
 import { currentLevel } from './content/browseLogic'
 import type { Level, SequenceItem } from './content/types'
-import { lessonsLeft } from './lessons/lessonMath'
+import { lessonsLeft, levelCompletionPct } from './lessons/lessonMath'
 import { ensureSeededKnown, seedKnownItems } from './lessons/seedKnown'
 import { effectiveConfusionWeight, selectNextLesson } from './lessons/lessonSession'
 import { BrowseScreen } from './screens/BrowseScreen'
@@ -20,7 +20,7 @@ import { StatsScreen } from './screens/StatsScreen'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settings/settings'
 import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
-import { ensureVoices, primeSpeech, speakJa } from './lib/speech'
+import { ensureVoices, primeSpeech, primeSpeechForText } from './lib/speech'
 import { speechTextForItem } from './lib/itemSpeech'
 import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
@@ -249,6 +249,8 @@ export default function App() {
   const homeLevel = content ? currentLevel(content.sequence, introducedIds, suspendedIds) : null
   const lessonsRemaining =
     content && homeLevel ? lessonsLeft(content.sequence, homeLevel, introducedIds, suspendedIds) : null
+  const levelPct =
+    content && homeLevel ? levelCompletionPct(content.sequence, homeLevel, introducedIds, suspendedIds) : null
 
   function startLesson() {
     if (!content) return
@@ -258,7 +260,7 @@ export default function App() {
     // plays speech triggered directly inside a user gesture on first use.
     if (settings.audioAutoplay && items[0]) {
       const txt = speechTextForItem(content, items[0])
-      if (txt) speakJa(txt)
+      if (txt) primeSpeechForText(txt)
     }
     push({ name: 'lesson', items })
   }
@@ -464,7 +466,7 @@ export default function App() {
               <button className="big-button" disabled={!content} onClick={startLesson}>
                 New Lesson
                 {lessonsRemaining != null && homeLevel
-                  ? ` (${lessonsRemaining} left in ${homeLevel.toUpperCase()})`
+                  ? ` (${lessonsRemaining} left in ${homeLevel.toUpperCase()}${levelPct != null ? ` · ${levelPct}%` : ''})`
                   : ''}
               </button>
               <button
