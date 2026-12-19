@@ -9,6 +9,7 @@ import { now } from '../lib/clock'
 import { formatUntil } from '../lib/interval'
 import { speechTextForItem } from '../lib/itemSpeech'
 import { speakJa } from '../lib/speech'
+
 import { scheduleCard } from '../srs/schedule'
 
 /** Pause after a correct answer before auto-advancing (when the setting is on). */
@@ -107,7 +108,7 @@ export function QuizRunner({
         <BigPrompt content={content} item={item} furigana={settings.furigana} stage />
       </div>
       <div className="quiz-listen-row">
-        <ListenButton text={speakText} onSpeak={speakJa} />
+        <ListenButton text={speakText} />
         {wrongIds.length > 0 && !revealed && (
           <button
             className="suspend-btn secondary"

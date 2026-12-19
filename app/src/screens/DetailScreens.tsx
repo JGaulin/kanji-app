@@ -5,7 +5,7 @@ import type { Content } from '../content/types'
 import type { Card } from '../db/db'
 import { speechTextForItem } from '../lib/itemSpeech'
 import { promptFontSize } from '../lib/promptSize'
-import { speakJa } from '../lib/speech'
+
 import { leechClass, statusClass, statusInfo, statusStyle } from '../lib/status'
 
 interface DetailCommon {
@@ -109,7 +109,7 @@ function ActionRow({
 }) {
   return (
     <p className="center">
-      <ListenButton text={speakText} onSpeak={speakJa} />
+      <ListenButton text={speakText} />
       {onToggleSuspend && (
         <button className="suspend-btn secondary" onClick={onToggleSuspend} style={{ marginLeft: 8 }}>
           {suspended ? 'Unsuspend' : 'Suspend'}

@@ -5,6 +5,7 @@ import type { Content, SequenceItem } from '../content/types'
 import type { AppSettings } from '../settings/settings'
 import { speechTextForItem } from '../lib/itemSpeech'
 import { speakJa } from '../lib/speech'
+
 import { QuizRunner } from './QuizRunner'
 
 export interface LessonResult {
@@ -106,7 +107,7 @@ export function LessonScreen({ content, items, preferredIds, confusions, confusa
           <BigPrompt content={content} item={teachItem} furigana={settings.furigana} stage />
         </div>
         <p className="center">
-          <ListenButton text={speakText(content, teachItem)} onSpeak={speakJa} />
+          <ListenButton text={speakText(content, teachItem)} />
         </p>
         <div className="teach-details">
           <ItemDetails content={content} item={teachItem} meaningOverrides={meaningOverrides} />

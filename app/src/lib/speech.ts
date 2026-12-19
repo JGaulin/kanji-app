@@ -101,12 +101,11 @@ export function primeSpeech(): void {
   }
 }
 
-/** Prime a specific item synchronously in a gesture handler (used by lesson start). */
+/** Prime a specific item synchronously in a gesture handler (used by lesson start and manual Listen taps). */
 export function primeSpeechForText(text: string): boolean {
   if (!('speechSynthesis' in window)) return false
   try {
-    const wasUnlocked = speechUnlocked || priming
-    if (!wasUnlocked) {
+    if (!speechUnlocked && !priming) {
       ensureVoices()
       if (speakNow('あ', { priming: true })) {
         priming = true
@@ -114,11 +113,16 @@ export function primeSpeechForText(text: string): boolean {
         scheduleKeepAlive()
       }
     }
-    if (!wasUnlocked) return false
+    if (!speechUnlocked && !priming) return false
     return speakNow(text)
   } catch {
     return false
   }
+}
+
+/** Speak from a user-gesture handler, unlocking iOS speech first when needed. */
+export function speakJaFromGesture(text: string): boolean {
+  return primeSpeechForText(text)
 }
 
 /** Effective keep-alive interval, exported for tests. */
