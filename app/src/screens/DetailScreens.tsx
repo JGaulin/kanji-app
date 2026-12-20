@@ -20,6 +20,31 @@ interface DetailCommon {
   onResetDefinitions?: (id: string) => void
   hasCard?: boolean
   onResetCard?: () => void
+  confusions?: ReadonlyMap<string, number>
+}
+
+/** The item most often confused with `itemId`, by confusion weight. */
+function mostConfusedWith(confusions: ReadonlyMap<string, number>, itemId: string): string | null {
+  let bestWeight = -1
+  let bestOther: string | null = null
+  for (const [key, weight] of confusions) {
+    const [a, b] = key.split('|')
+    if (a !== itemId && b !== itemId) continue
+    const other = a === itemId ? b : a
+    if (weight > bestWeight) {
+      bestWeight = weight
+      bestOther = other
+    }
+  }
+  return bestOther
+}
+
+function itemLabel(content: Content, id: string): { main: string; sub: string; level: string } {
+  const k = content.kanjiById.get(id)
+  if (k) return { main: k.char, sub: k.meanings.join(' · '), level: k.level.toUpperCase() }
+  const w = content.wordById.get(id)
+  if (w) return { main: w.written, sub: `${w.reading} ${w.meanings.join(' · ')}`, level: w.level.toUpperCase() }
+  return { main: id, sub: '', level: '' }
 }
 
 function EditableMeanings({
@@ -194,7 +219,7 @@ interface KanjiProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord }: KanjiProps) {
+export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord, confusions }: KanjiProps) {
   const [showPicker, setShowPicker] = useState(false)
   const k = content.kanjiByChar.get(char)
   if (!k) return <p className="muted">Kanji not found.</p>
@@ -231,6 +256,17 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
           }}
           onClose={() => setShowPicker(false)}
         />
+      )}
+
+      {confusions && (
+        <p className="center muted">
+          <span className="label">Often confused with:</span>{' '}
+          {mostConfusedWith(confusions, k.id) ? (
+            itemLabel(content, mostConfusedWith(confusions, k.id)!).main
+          ) : (
+            '—'
+          )}
+        </p>
       )}
 
       <EditableMeanings
@@ -283,7 +319,7 @@ interface WordProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji }: WordProps) {
+export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji, confusions }: WordProps) {
   const [showPicker, setShowPicker] = useState(false)
   const w = content.wordById.get(wordId)
   if (!w) return <p className="muted">Word not found.</p>
@@ -318,6 +354,17 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
           }}
           onClose={() => setShowPicker(false)}
         />
+      )}
+
+      {confusions && (
+        <p className="center muted">
+          <span className="label">Often confused with:</span>{' '}
+          {mostConfusedWith(confusions, w.id) ? (
+            itemLabel(content, mostConfusedWith(confusions, w.id)!).main
+          ) : (
+            '—'
+          )}
+        </p>
       )}
 
       <EditableMeanings

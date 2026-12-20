@@ -26,7 +26,7 @@ export function deserializeFsrsCard(raw: unknown): FsrsCard {
   } as FsrsCard
 }
 
-const scheduler = fsrs()
+const scheduler = fsrs({ enable_fuzz: true })
 
 /** Schedule a card with a Good/Again grade. Returns serialized FSRS state + due timestamp. */
 export function scheduleCard(

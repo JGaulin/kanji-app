@@ -577,6 +577,7 @@ export default function App() {
               onResetCard={() => handleResetCard(`kanji:${screen.char}`, screen.char)}
               onOpenWord={openWord}
               onOpenKanji={openKanji}
+              confusions={confusions}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
@@ -600,6 +601,7 @@ export default function App() {
                 handleResetCard(screen.id, content.wordById.get(screen.id)?.written ?? screen.id)
               }
               onOpenKanji={openKanji}
+              confusions={confusions}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
@@ -678,7 +680,8 @@ export default function App() {
               onSuspended={(id) =>
                 showSuspendToast(id.startsWith('kanji:') ? 'kanji' : 'word', id, false)
               }
-              onFinish={() => {
+              onFinish={async () => {
+                await attemptAutoBackup()
                 refresh()
                 goTab({ name: 'home' })
               }}
