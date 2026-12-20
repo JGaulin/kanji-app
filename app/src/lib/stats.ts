@@ -16,10 +16,18 @@ export const KNOWN_STABILITY_DAYS = 7
  * Placeholder cards (never introduced) are excluded.
  */
 export interface ActivityStats {
-  /** Cards due in the next 24h (excluding already-overdue). */
+  /** Cards due between now and local midnight (excluding already-overdue). */
+  dueLaterToday: number
+  /** Cards due on the next local calendar day. */
   dueTomorrow: number
   /** Good share of reviews in the last 30 days, or null if none. */
   retentionPct: number | null
+}
+
+/** Local midnight ending the day containing `ms` (start of the next day). */
+export function endOfLocalDay(ms: number): number {
+  const d = new Date(ms)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()
 }
 
 export function summarizeActivity(
@@ -27,10 +35,14 @@ export function summarizeActivity(
   logs: Iterable<{ rating: string; timestamp: number }>,
   nowMs: number,
 ): ActivityStats {
+  const midnight = endOfLocalDay(nowMs)
+  const nextMidnight = endOfLocalDay(midnight)
+  let dueLaterToday = 0
   let dueTomorrow = 0
   for (const c of cards) {
     if (c.suspended || c.fsrs == null) continue
-    if (c.due > nowMs && c.due <= nowMs + 86_400_000) dueTomorrow++
+    if (c.due > nowMs && c.due < midnight) dueLaterToday++
+    else if (c.due >= midnight && c.due < nextMidnight) dueTomorrow++
   }
   let good = 0
   let total = 0
@@ -39,7 +51,7 @@ export function summarizeActivity(
     total++
     if (l.rating === 'good') good++
   }
-  return { dueTomorrow, retentionPct: total > 0 ? Math.round((good / total) * 100) : null }
+  return { dueLaterToday, dueTomorrow, retentionPct: total > 0 ? Math.round((good / total) * 100) : null }
 }
 
 export interface StatusBreakdown {

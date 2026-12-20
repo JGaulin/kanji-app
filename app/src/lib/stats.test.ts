@@ -18,13 +18,17 @@ describe('summarizeCards', () => {
     ])
     expect(s).toEqual({ kanjiKnown: 1, kanjiLearning: 2, wordsKnown: 1, wordsLearning: 1 })
   })
-  it('summarizeActivity counts due-tomorrow and 30d retention', () => {
-    const t = 1_700_000_000_000
+  it('summarizeActivity counts due-later-today, due-tomorrow and 30d retention', () => {
+    const t = new Date(2024, 5, 10, 14, 0, 0).getTime()
+    const tomorrowNoon = new Date(2024, 5, 11, 12, 0, 0).getTime()
+    const dayAfterNoon = new Date(2024, 5, 12, 12, 0, 0).getTime()
     const s = summarizeActivity(
       [
-        card({ id: 'kanji:日', due: t + 1_000 }),
-        card({ id: 'kanji:月', itemId: '月', due: t - 1_000 }),
-        card({ id: 'kanji:火', itemId: '火', due: t + 2 * 86_400_000 }),
+        card({ id: 'kanji:日', due: t + 3_600_000 }), // later today
+        card({ id: 'kanji:水', itemId: '水', due: t + 7_200_000, suspended: true }), // suspended ignored
+        card({ id: 'kanji:月', itemId: '月', due: t - 1_000 }), // already overdue
+        card({ id: 'kanji:火', itemId: '火', due: tomorrowNoon }),
+        card({ id: 'kanji:木', itemId: '木', due: dayAfterNoon }),
       ],
       [
         { rating: 'good', timestamp: t - 1000 },
@@ -33,6 +37,7 @@ describe('summarizeCards', () => {
       ],
       t,
     )
+    expect(s.dueLaterToday).toBe(1)
     expect(s.dueTomorrow).toBe(1)
     expect(s.retentionPct).toBe(50)
   })

@@ -47,7 +47,11 @@ export default function App() {
   const [stats, setStats] = useState<ProgressStats>({
     kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0,
   })
-  const [activity, setActivity] = useState<ActivityStats>({ dueTomorrow: 0, retentionPct: null })
+  const [activity, setActivity] = useState<ActivityStats>({
+    dueLaterToday: 0,
+    dueTomorrow: 0,
+    retentionPct: null,
+  })
   const [toast, setToast] = useState<{ itemType: 'kanji' | 'word'; id: string; wasSuspended: boolean } | null>(null)
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [dueCount, setDueCount] = useState<number | null>(null)
@@ -489,7 +493,7 @@ export default function App() {
                 Words known: <b data-testid="words-known">{stats.wordsKnown}</b> ({stats.wordsLearning} learning)
               </div>
               <div className="muted">
-                Due tomorrow: {activity.dueTomorrow}
+                Due later today: {activity.dueLaterToday} · Due tomorrow: {activity.dueTomorrow}
                 {activity.retentionPct != null ? ` · Retention (30d): ${activity.retentionPct}%` : ''}
               </div>
               <div className="muted">Today: {new Date(now()).toDateString()}</div>

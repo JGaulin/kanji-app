@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Content } from '../content/types'
 import { db, type Card } from '../db/db'
 import { now } from '../lib/clock'
+import { endOfLocalDay } from '../lib/stats'
 import type { AppSettings } from '../settings/settings'
 import { leechOutcome } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
@@ -41,6 +42,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   const [occurrence, setOccurrence] = useState(0)
   const [summary, setSummary] = useState<{ good: number; again: number; remaining: number } | null>(null)
   const [error, setError] = useState('')
+  const [laterToday, setLaterToday] = useState(0)
   const [confusionsLocal, setConfusionsLocal] = useState<Map<string, number>>(new Map(confusions))
 
   const queueRef = useRef<Card[]>([])
@@ -54,6 +56,15 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
       if (cancelled) return
       queueRef.current = due
       if (due.length === 0) {
+        const t = now()
+        db.cards
+          .where('due')
+          .between(t, endOfLocalDay(t), false, false)
+          .filter((c) => !c.suspended && c.fsrs != null)
+          .count()
+          .then((n) => {
+            if (!cancelled) setLaterToday(n)
+          })
         setPhase('empty')
       } else {
         setCurrent(due[0])
@@ -195,6 +206,11 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
       <div className="lesson-screen">
         <h1 className="screen-title center">Review</h1>
         <p className="center muted">No reviews due right now.</p>
+        {laterToday > 0 && (
+          <p className="center muted" data-testid="due-later-today">
+            {laterToday} due later today.
+          </p>
+        )}
         <button className="big-button" onClick={onFinish}>
           Done
         </button>
