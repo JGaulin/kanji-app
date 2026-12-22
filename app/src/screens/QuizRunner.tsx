@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BigPrompt } from '../components/ItemPrompt'
 import { ListenButton } from '../components/ListenButton'
 import type { Content, SequenceItem } from '../content/types'
-import { buildQuestion, primaryMeaning } from '../lessons/lessonSession'
+import { buildQuestion, meaningsFor } from '../lessons/lessonSession'
+import { optionLabel } from '../lib/optionLabel'
 import type { LessonResult } from './LessonScreen'
 import type { AppSettings } from '../settings/settings'
 import { now } from '../lib/clock'
@@ -25,6 +26,24 @@ export function optionFontSize(text: string): number {
   return 18
 }
 
+/** Canvas-based text width measurer using the page's body font. */
+function makeTextMeasurer(): (text: string, fontPx: number) => number {
+  let ctx: CanvasRenderingContext2D | null = null
+  try {
+    ctx = document.createElement('canvas').getContext('2d')
+  } catch {
+    ctx = null
+  }
+  if (!ctx) return () => Number.MAX_SAFE_INTEGER
+  const cs = getComputedStyle(document.body)
+  const fontWeight = cs.fontWeight
+  const fontFamily = cs.fontFamily
+  return (text: string, fontPx: number) => {
+    ctx.font = `${fontWeight} ${fontPx}px ${fontFamily}`
+    return ctx.measureText(text).width
+  }
+}
+
 interface Props {
   content: Content
   item: SequenceItem
@@ -39,6 +58,9 @@ interface Props {
   onAdvance: () => void
   /** If provided, a Suspend button appears next to Listen after a wrong pick. */
   onSuspend?: () => void
+  /** Reviews: go back to the last answered card and reset it. */
+  canUndoLast?: boolean
+  onUndoLast?: () => void
   /** Existing FSRS state for this card (reviews), used to show the next due interval. */
   existingFsrs?: unknown
 }
@@ -61,6 +83,8 @@ export function QuizRunner({
   onAnswer,
   onAdvance,
   onSuspend,
+  canUndoLast = false,
+  onUndoLast,
   existingFsrs,
 }: Props) {
   const [wrongIds, setWrongIds] = useState<string[]>([])
@@ -74,6 +98,25 @@ export function QuizRunner({
   )
 
   const speakText = speechTextForItem(content, item)
+
+  // Option buttons stretch to the container width; measure it so labels can
+  // include as many top definitions as fit on one line at the option font size.
+  const optionsRef = useRef<HTMLDivElement>(null)
+  const [optionsWidth, setOptionsWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = optionsRef.current
+    if (!el) return
+    const update = () => setOptionsWidth(el.clientWidth)
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update)
+      return () => window.removeEventListener('resize', update)
+    }
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const measureText = useMemo(() => makeTextMeasurer(), [])
 
   const spokenRef = useRef<string | null>(null)
   useEffect(() => {
@@ -122,18 +165,29 @@ export function QuizRunner({
             Suspend
           </button>
         )}
+        {onUndoLast && canUndoLast && wrongIds.length === 0 && (
+          <button className="suspend-btn secondary" onClick={onUndoLast}>
+            Undo last
+          </button>
+        )}
       </div>
       <p className="center muted">Pick the meaning</p>
-      <div className="quiz-options">
+      <div className="quiz-options" ref={optionsRef}>
         {question.optionIds.map((oid) => {
           const isWrong = wrongIds.includes(oid)
           const isCorrect = oid === item.id
-          const label = primaryMeaning(content, oid, meaningOverrides)
+          const meanings = meaningsFor(content, oid, meaningOverrides).filter((m) => m.trim())
+          const primary = meanings[0] ?? ''
+          const fontSize = optionFontSize(primary)
+          const label =
+            optionsWidth > 0
+              ? optionLabel(meanings, fontSize, optionsWidth - 32, measureText)
+              : primary
           return (
             <button
               key={oid}
               className={`quiz-option${isWrong ? ' wrong' : ''}${revealed && isCorrect ? ' right' : ''}`}
-              style={{ fontSize: optionFontSize(label) }}
+              style={{ fontSize }}
               disabled={isWrong || revealed}
               onClick={() => {
                 if (isCorrect) {

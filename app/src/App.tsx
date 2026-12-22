@@ -22,6 +22,7 @@ import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, primeSpeechForText } from './lib/speech'
 import { speechTextForItem } from './lib/itemSpeech'
+import { confusionDetailsByItem, type ConfusionDetail } from './lib/confusions'
 import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
 
@@ -62,6 +63,7 @@ export default function App() {
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   const autoBackupAttemptedRef = useRef<string | null>(null)
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
+  const [confusionDetails, setConfusionDetails] = useState<Map<string, ConfusionDetail[]>>(new Map())
   const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
   const [definitionEdits, setDefinitionEdits] = useState<Map<string, string[]>>(new Map())
   // Once seeded, the DB pair list is authoritative (removals stick);
@@ -200,6 +202,7 @@ export default function App() {
         m.set([r.targetId, r.pickedId].sort().join('|'), effectiveConfusionWeight(r.count, r.streak ?? 0))
       }
       setConfusions(m)
+      setConfusionDetails(confusionDetailsByItem(rows))
     })
     db.definitionEdits.toArray().then((rows) =>
       setDefinitionEdits(new Map(rows.map((r) => [r.itemKey, r.meanings]))),
@@ -571,7 +574,7 @@ export default function App() {
               onResetCard={() => handleResetCard(`kanji:${screen.char}`, screen.char)}
               onOpenWord={openWord}
               onOpenKanji={openKanji}
-              confusions={confusions}
+              confusionDetails={confusionDetails.get(`kanji:${screen.char}`)}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
@@ -595,7 +598,8 @@ export default function App() {
                 handleResetCard(screen.id, content.wordById.get(screen.id)?.written ?? screen.id)
               }
               onOpenKanji={openKanji}
-              confusions={confusions}
+              onOpenWord={openWord}
+              confusionDetails={confusionDetails.get(screen.id)}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>

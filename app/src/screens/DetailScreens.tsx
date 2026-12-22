@@ -4,6 +4,12 @@ import { ListenButton } from '../components/ListenButton'
 import type { Content } from '../content/types'
 import type { Card } from '../db/db'
 import { speechTextForItem } from '../lib/itemSpeech'
+import {
+  distractorScoreBonus,
+  formatWeight,
+  visibleConfusions,
+  type ConfusionDetail,
+} from '../lib/confusions'
 import { promptFontSize } from '../lib/promptSize'
 
 import { leechClass, statusClass, statusInfo, statusStyle } from '../lib/status'
@@ -20,31 +26,94 @@ interface DetailCommon {
   onResetDefinitions?: (id: string) => void
   hasCard?: boolean
   onResetCard?: () => void
-  confusions?: ReadonlyMap<string, number>
+  confusionDetails?: readonly ConfusionDetail[]
 }
 
-/** The item most often confused with `itemId`, by confusion weight. */
-function mostConfusedWith(confusions: ReadonlyMap<string, number>, itemId: string): string | null {
-  let bestWeight = -1
-  let bestOther: string | null = null
-  for (const [key, weight] of confusions) {
-    const [a, b] = key.split('|')
-    if (a !== itemId && b !== itemId) continue
-    const other = a === itemId ? b : a
-    if (weight > bestWeight) {
-      bestWeight = weight
-      bestOther = other
+function itemLabel(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): { main: string; sub: string; level: string } {
+  const k = content.kanjiById.get(id)
+  if (k) {
+    const meanings = overrides?.get(id) ?? k.meanings
+    return { main: k.char, sub: meanings.slice(0, 2).join(' · '), level: k.level.toUpperCase() }
+  }
+  const w = content.wordById.get(id)
+  if (w) {
+    const meanings = overrides?.get(id) ?? w.meanings
+    return {
+      main: w.written,
+      sub: `${w.reading} ${meanings.slice(0, 2).join(' · ')}`,
+      level: w.level.toUpperCase(),
     }
   }
-  return bestOther
+  return { main: id, sub: '', level: '' }
 }
 
-function itemLabel(content: Content, id: string): { main: string; sub: string; level: string } {
-  const k = content.kanjiById.get(id)
-  if (k) return { main: k.char, sub: k.meanings.join(' · '), level: k.level.toUpperCase() }
-  const w = content.wordById.get(id)
-  if (w) return { main: w.written, sub: `${w.reading} ${w.meanings.join(' · ')}`, level: w.level.toUpperCase() }
-  return { main: id, sub: '', level: '' }
+function ConfusionCard({
+  content,
+  itemId,
+  details,
+  meaningOverrides,
+  excludedPairKeys,
+  onExcludePair,
+  onOpenItem,
+}: {
+  content: Content
+  itemId: string
+  details?: readonly ConfusionDetail[]
+  meaningOverrides?: ReadonlyMap<string, string[]>
+  excludedPairKeys?: ReadonlySet<string>
+  onExcludePair?: (aId: string, bId: string) => void
+  onOpenItem: (id: string) => void
+}) {
+  const visible = visibleConfusions(details)
+  if (visible.length === 0) return null
+  return (
+    <section className="card" data-testid="confusions-card">
+      <h2>Confusions</h2>
+      <ul className="plain-list">
+        {visible.map((d) => {
+          const label = itemLabel(content, d.otherId, meaningOverrides)
+          const excluded = excludedPairKeys?.has([itemId, d.otherId].sort().join('|')) ?? false
+          const halvings = Math.min(d.streak, 5)
+          return (
+            <li key={d.otherId} className="confusion-row">
+              <button className="link-row" onClick={() => onOpenItem(d.otherId)}>
+                <span className="word-written">{label.main}</span>{' '}
+                <span className="muted">{label.sub}</span>
+              </button>
+              <p className="muted small">
+                Mixed up {d.count}× ({d.asTarget ? 'when this was shown' : 'when the other was shown'}) ·
+                weight {formatWeight(d.weight)} · adds +
+                {formatWeight(distractorScoreBonus(d.weight))} wrong-option score
+                {halvings > 0
+                  ? ` · halved ${halvings}× (${d.streak} Good in a row, max 5)`
+                  : ''}
+              </p>
+              {excluded ? (
+                <span className="muted small">Excluded from each other's options ✓</span>
+              ) : onExcludePair ? (
+                <button
+                  className="secondary suspend-btn"
+                  onClick={() => onExcludePair(itemId, d.otherId)}
+                >
+                  Exclude pair
+                </button>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="muted small">
+        Weight adds to the score used to pick wrong options (capped at +3), so higher weight makes
+        it more likely to appear as a distractor. Each first-try Good answer on the shown item
+        halves the pair's weight (max 5×). Pairs with weight under 0.5 are hidden. Excluded pairs
+        never appear together.
+      </p>
+    </section>
+  )
 }
 
 function EditableMeanings({
@@ -219,7 +288,7 @@ interface KanjiProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord, confusions }: KanjiProps) {
+export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord, onOpenKanji, confusionDetails }: KanjiProps) {
   const [showPicker, setShowPicker] = useState(false)
   const k = content.kanjiByChar.get(char)
   if (!k) return <p className="muted">Kanji not found.</p>
@@ -258,16 +327,17 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
         />
       )}
 
-      {confusions && (
-        <p className="center muted">
-          <span className="label">Often confused with:</span>{' '}
-          {mostConfusedWith(confusions, k.id) ? (
-            itemLabel(content, mostConfusedWith(confusions, k.id)!).main
-          ) : (
-            '—'
-          )}
-        </p>
-      )}
+      <ConfusionCard
+        content={content}
+        itemId={k.id}
+        details={confusionDetails}
+        meaningOverrides={meaningOverrides}
+        excludedPairKeys={excludedPairKeys}
+        onExcludePair={onExcludePair}
+        onOpenItem={(id) =>
+          id.startsWith('kanji:') ? onOpenKanji(id.slice('kanji:'.length)) : onOpenWord(id)
+        }
+      />
 
       <EditableMeanings
         itemId={k.id}
@@ -317,9 +387,10 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
 interface WordProps extends DetailCommon {
   wordId: string
   onOpenKanji: (char: string) => void
+  onOpenWord: (id: string) => void
 }
 
-export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji, confusions }: WordProps) {
+export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji, onOpenWord, confusionDetails }: WordProps) {
   const [showPicker, setShowPicker] = useState(false)
   const w = content.wordById.get(wordId)
   if (!w) return <p className="muted">Word not found.</p>
@@ -356,16 +427,17 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
         />
       )}
 
-      {confusions && (
-        <p className="center muted">
-          <span className="label">Often confused with:</span>{' '}
-          {mostConfusedWith(confusions, w.id) ? (
-            itemLabel(content, mostConfusedWith(confusions, w.id)!).main
-          ) : (
-            '—'
-          )}
-        </p>
-      )}
+      <ConfusionCard
+        content={content}
+        itemId={w.id}
+        details={confusionDetails}
+        meaningOverrides={meaningOverrides}
+        excludedPairKeys={excludedPairKeys}
+        onExcludePair={onExcludePair}
+        onOpenItem={(id) =>
+          id.startsWith('kanji:') ? onOpenKanji(id.slice('kanji:'.length)) : onOpenWord(id)
+        }
+      />
 
       <EditableMeanings
         itemId={w.id}

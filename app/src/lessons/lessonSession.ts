@@ -25,12 +25,20 @@ function entryOf(content: Content, id: string): AnyEntry | undefined {
   return content.kanjiById.get(id) ?? content.wordById.get(id)
 }
 
+export function meaningsFor(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): string[] {
+  return overrides?.get(id) ?? entryOf(content, id)?.meanings ?? []
+}
+
 export function primaryMeaning(
   content: Content,
   id: string,
   overrides?: ReadonlyMap<string, string[]>,
 ): string {
-  return overrides?.get(id)?.[0] ?? entryOf(content, id)?.meanings[0] ?? ''
+  return meaningsFor(content, id, overrides)[0] ?? ''
 }
 
 function norm(s: string): string {

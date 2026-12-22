@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Content } from '../content/types'
-import { db, type Card } from '../db/db'
+import { db, type Card, type Confusion } from '../db/db'
 import { now } from '../lib/clock'
 import { endOfLocalDay } from '../lib/stats'
 import type { AppSettings } from '../settings/settings'
@@ -23,6 +23,18 @@ interface Props {
 
 type Phase = 'loading' | 'active' | 'done' | 'empty'
 
+interface UndoEntry {
+  /** Card state before the answer was recorded. */
+  card: Card
+  logId?: number
+  /** Whether the answer has already been counted in the session (advanced). */
+  counted: boolean
+  /** Confusion rows touched by the answer, with their prior values. */
+  confusionsBefore: Map<string, Confusion | undefined>
+  /** Session-local confusion weights before the answer. */
+  confusionsLocalBefore: Map<string, number>
+}
+
 async function fetchDue(): Promise<Card[]> {
   return db.cards
     .where('due')
@@ -44,11 +56,14 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   const [error, setError] = useState('')
   const [laterToday, setLaterToday] = useState(0)
   const [confusionsLocal, setConfusionsLocal] = useState<Map<string, number>>(new Map(confusions))
+  const [canUndo, setCanUndo] = useState(false)
 
   const queueRef = useRef<Card[]>([])
   const reviewedRef = useRef(0)
   const resultsRef = useRef<LessonResult[]>([])
   const limitRef = useRef(settings.reviewLimit)
+  const undoStackRef = useRef<UndoEntry[]>([])
+  const confusionsLocalRef = useRef(confusionsLocal)
 
   useEffect(() => {
     let cancelled = false
@@ -99,9 +114,21 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
           ...card, due: sched.due, fsrs: sched.fsrs,
           leech: outcome.leech, suspended: outcome.suspended,
         }
+        const confusionsLocalBefore = new Map(confusionsLocalRef.current)
+        const confusionsBefore = new Map<string, Confusion | undefined>()
+        let logId: number | undefined
         await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+          // Snapshot every confusion row this answer will touch so Undo can restore it.
+          const affected = new Set<string>()
+          for (const picked of result.wrongPicks) affected.add([card.id, picked].sort().join('|'))
+          if (result.good) {
+            const rows = await db.confusions.where('targetId').equals(card.id).toArray()
+            for (const row of rows) affected.add(row.id)
+          }
+          for (const id of affected) confusionsBefore.set(id, await db.confusions.get(id))
+
           await db.cards.put(updated)
-          await db.reviewLogs.add({
+          logId = await db.reviewLogs.add({
             cardId: card.id,
             rating: result.good ? 'good' : 'again',
             wrongPicks: result.wrongPicks,
@@ -126,25 +153,28 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
             }
           }
         })
+        undoStackRef.current.push({
+          card,
+          logId,
+          counted: false,
+          confusionsBefore,
+          confusionsLocalBefore,
+        })
+        setCanUndo(true)
         resultsRef.current.push(result)
+        const nextConfusions = new Map(confusionsLocalRef.current)
         if (result.wrongPicks.length > 0) {
-          setConfusionsLocal((prev) => {
-            const m = new Map(prev)
-            for (const picked of result.wrongPicks) {
-              const key = [card.id, picked].sort().join('|')
-              m.set(key, (m.get(key) ?? 0) + 1)
-            }
-            return m
-          })
+          for (const picked of result.wrongPicks) {
+            const key = [card.id, picked].sort().join('|')
+            nextConfusions.set(key, (nextConfusions.get(key) ?? 0) + 1)
+          }
         } else {
-          setConfusionsLocal((prev) => {
-            const m = new Map(prev)
-            for (const [k, v] of m) {
-              if (k.split('|').includes(card.id)) m.set(k, v / 2)
-            }
-            return m
-          })
+          for (const [k, v] of nextConfusions) {
+            if (k.split('|').includes(card.id)) nextConfusions.set(k, v / 2)
+          }
         }
+        confusionsLocalRef.current = nextConfusions
+        setConfusionsLocal(nextConfusions)
         onProgress?.()
       } catch (e) {
         setError(String(e))
@@ -157,6 +187,8 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     async (counted: boolean) => {
       if (counted) {
         reviewedRef.current += 1
+        const last = undoStackRef.current[undoStackRef.current.length - 1]
+        if (last && last.card.id === queueRef.current[0]?.id) last.counted = true
       }
       queueRef.current.shift()
       if (reviewedRef.current >= limitRef.current) {
@@ -178,6 +210,41 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   )
 
   const handleAdvance = useCallback(() => advanceToNext(true), [advanceToNext])
+
+  /** Go back to the last answered card and reset its progress to before that review. */
+  const handleUndoLast = useCallback(async () => {
+    const entry = undoStackRef.current[undoStackRef.current.length - 1]
+    if (!entry) return
+    try {
+      await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+        await db.cards.put(entry.card)
+        if (entry.logId != null) await db.reviewLogs.delete(entry.logId)
+        for (const [id, prev] of entry.confusionsBefore) {
+          if (prev) await db.confusions.put(prev)
+          else await db.confusions.delete(id)
+        }
+      })
+    } catch (e) {
+      setError(String(e))
+      return
+    }
+    undoStackRef.current.pop()
+    // Counted if it was already advanced past, or if another card is now on screen.
+    const alreadyCounted = entry.counted || queueRef.current[0]?.id !== entry.card.id
+    if (alreadyCounted) reviewedRef.current = Math.max(0, reviewedRef.current - 1)
+    resultsRef.current.pop()
+    const restoredConfusions = new Map(entry.confusionsLocalBefore)
+    confusionsLocalRef.current = restoredConfusions
+    setConfusionsLocal(restoredConfusions)
+    queueRef.current = queueRef.current.filter((c) => c.id !== entry.card.id)
+    queueRef.current.unshift(entry.card)
+    setSummary(null)
+    setPhase('active')
+    setCurrent(entry.card)
+    setOccurrence((o) => o + 1)
+    setCanUndo(undoStackRef.current.length > 0)
+    onProgress?.()
+  }, [onProgress])
 
   /** Suspend mid-question (after a wrong pick): no grade, no reschedule, not counted. */
   const handleSuspend = useCallback(async () => {
@@ -226,6 +293,11 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
           {summary.good + summary.again} reviewed · {summary.good} Good · {summary.again} Again
           {summary.remaining > 0 ? ` · ${summary.remaining} still due` : ''}
         </p>
+        {canUndo && (
+          <button className="secondary" onClick={handleUndoLast}>
+            Undo last review
+          </button>
+        )}
         <button className="big-button" onClick={onFinish}>
           Done
         </button>
@@ -251,6 +323,8 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         onAdvance={handleAdvance}
         existingFsrs={current.fsrs}
         onSuspend={handleSuspend}
+        canUndoLast={canUndo}
+        onUndoLast={handleUndoLast}
       />
     </>
   )

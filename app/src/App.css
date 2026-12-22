@@ -166,6 +166,12 @@ button:active, .button:active { transform: scale(0.98); }
   text-align: left; padding: 8px 4px;
 }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.confusion-row {
+  padding: 8px 0; border-top: 1px solid var(--card-border);
+}
+.confusion-row:first-child { border-top: 0; padding-top: 0; }
+.confusion-row .link-row { margin: 0; padding: 4px 0; }
+.confusion-row p { margin: 2px 0 6px; }
 .chip {
   margin: 0; font-size: 26px; padding: 8px 14px; background: var(--card); color: inherit;
   border: 1px solid var(--card-border);
