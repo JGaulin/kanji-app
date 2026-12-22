@@ -58,7 +58,7 @@ describe('confusionDetailsByItem', () => {
     expect(legacy.get('kanji:日')![0].shown).toBeUndefined()
   })
 
-  it('ranks top confused pairs by weight then count', () => {
+  it('ranks top confused pairs by weight then count and includes appearances', () => {
     const rows = [
       row('a', 'b', 1, 0), // weight 1
       row('c', 'd', 3, 1), // weight 1.5
@@ -66,10 +66,16 @@ describe('confusionDetailsByItem', () => {
       row('g', 'h', 2, 0), // weight 2
       row('i', 'j', 0, 0), // ignored
     ]
-    const top = topConfusedPairs(rows, 3)
+    const shows = [
+      { id: 'a|b', targetId: 'a', optionId: 'b', shown: 4, lastAt: 0 },
+      { id: 'c|d', targetId: 'c', optionId: 'd', shown: 5, lastAt: 0 },
+    ]
+    const top = topConfusedPairs(rows, 3, shows)
     expect(top.map((p) => `${p.targetId}|${p.pickedId}`)).toEqual(['g|h', 'c|d', 'e|f'])
     expect(top[0].weight).toBe(2)
+    expect(top[0].shown).toBeUndefined()
     expect(top[1].weight).toBe(1.5)
+    expect(top[1].shown).toBe(5)
   })
 
   it('tints rows red by weight, transparent below the trivial cutoff', () => {

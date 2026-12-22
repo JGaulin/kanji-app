@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Content, Level } from '../content/types'
 import { LEVELS } from '../content/types'
-import { db, type Card, type Confusion } from '../db/db'
+import { db, type Card, type Confusion, type OptionShow } from '../db/db'
 import { now } from '../lib/clock'
 import { confusionTint, formatWeight, topConfusedPairs } from '../lib/confusions'
 import {
@@ -42,24 +42,32 @@ export function StatsScreen({
   const [cards, setCards] = useState<Card[]>([])
   const [logs, setLogs] = useState<{ rating: string; timestamp: number }[]>([])
   const [confusions, setConfusions] = useState<Confusion[]>([])
+  const [optionShows, setOptionShows] = useState<OptionShow[]>([])
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([db.cards.toArray(), db.reviewLogs.toArray(), db.confusions.toArray()]).then(
-      ([c, l, rows]) => {
-        if (cancelled) return
-        setCards(c)
-        setLogs(l)
-        setConfusions(rows)
-        setLoaded(true)
-      },
-    )
+    Promise.all([
+      db.cards.toArray(),
+      db.reviewLogs.toArray(),
+      db.confusions.toArray(),
+      db.optionShows.toArray(),
+    ]).then(([c, l, rows, shows]) => {
+      if (cancelled) return
+      setCards(c)
+      setLogs(l)
+      setConfusions(rows)
+      setOptionShows(shows)
+      setLoaded(true)
+    })
     return () => {
       cancelled = true
     }
   }, [])
-  const mostConfused = useMemo(() => topConfusedPairs(confusions, 10), [confusions])
+  const mostConfused = useMemo(
+    () => topConfusedPairs(confusions, 10, optionShows),
+    [confusions, optionShows],
+  )
 
   const totalItems = content.kanji.length + content.words.length
   const breakdown = useMemo(() => statusBreakdown(cards, totalItems), [cards, totalItems])
@@ -313,7 +321,10 @@ export function StatsScreen({
                     <b>{itemLabel(content, p.targetId)}</b> ↔ <b>{itemLabel(content, p.pickedId)}</b>
                   </span>
                   <span className="muted small">
-                    {p.count}× · weight {formatWeight(p.weight)}
+                    {p.shown != null && p.shown >= p.count
+                      ? `${p.count}/${p.shown}`
+                      : `${p.count}×`}{' '}
+                    · weight {formatWeight(p.weight)}
                   </span>
                 </button>
               </li>

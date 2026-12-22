@@ -79,10 +79,21 @@ export interface ConfusedPair {
   count: number
   streak: number
   weight: number
+  /** Times the option appeared for the target, when tracked. */
+  shown?: number
 }
 
-/** Top confused pairs ranked by current effective weight, tie-broken by count. */
-export function topConfusedPairs(rows: Iterable<Confusion>, limit = 10): ConfusedPair[] {
+/**
+ * Top confused pairs ranked by current effective weight, tie-broken by count.
+ * Pass optionShows to include the appearance denominator (count/shown).
+ */
+export function topConfusedPairs(
+  rows: Iterable<Confusion>,
+  limit = 10,
+  optionShows?: Iterable<OptionShow>,
+): ConfusedPair[] {
+  const showsById = new Map<string, number>()
+  for (const s of optionShows ?? []) showsById.set(s.id, s.shown)
   const out: ConfusedPair[] = []
   for (const r of rows) {
     if (r.count <= 0) continue
@@ -93,6 +104,7 @@ export function topConfusedPairs(rows: Iterable<Confusion>, limit = 10): Confuse
       count: r.count,
       streak,
       weight: effectiveConfusionWeight(r.count, streak),
+      shown: showsById.get(optionShowKey(r.targetId, r.pickedId)),
     })
   }
   out.sort(

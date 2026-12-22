@@ -55,7 +55,8 @@ is generated from the same data.
   has 1,598 (1 manual: 上手 × 下手).
 - **Stats**: heatmap, status pie, known-by-level, forecast (30d/1y/All), review
   history (30d/1y/All), and at the end Most confused (top 10 pairs by weight,
-  red-tinted like the detail rows; each row opens the first item).
+  red-tinted like the detail rows; each row shows wrong picks / appearances like
+  `4/6 · weight 4` and opens the first item).
 - **Settings / backup**: audio autoplay off, auto-backup interval 72h. The fake
   date controls in the Dev panel make the interval due: tap **+7 days**, then
   finish a lesson or review to test the auto-backup download. Export / Import /

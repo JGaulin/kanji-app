@@ -104,10 +104,10 @@ test('Everything scenario: Statistics most confused list ranks by weight and ope
   expect(lastBg).toBe('rgba(220, 38, 38, 0.06)')
   await expect(rows.nth(0)).toContainText('会う')
   await expect(rows.nth(0)).toContainText('会話')
-  await expect(rows.nth(0)).toContainText('4× · weight 4')
+  await expect(rows.nth(0)).toContainText('4/6 · weight 4')
   await expect(rows.nth(1)).toContainText('日')
   await expect(rows.nth(1)).toContainText('月')
-  await expect(rows.nth(1)).toContainText('3× · weight 3')
+  await expect(rows.nth(1)).toContainText('3/5 · weight 3')
 
   await rows.nth(0).click()
   await expect(page.locator('.detail-word')).toHaveText('会う')
