@@ -18,11 +18,12 @@ interface Props {
   introducedIds: ReadonlySet<string>
   suspendedIds?: ReadonlySet<string>
   cardsById?: Map<string, Card>
+  meaningOverrides?: ReadonlyMap<string, string[]>
   onOpenKanji: (char: string) => void
   onOpenWord: (id: string) => void
 }
 
-export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(), cardsById, onOpenKanji, onOpenWord }: Props) {
+export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(), cardsById, meaningOverrides, onOpenKanji, onOpenWord }: Props) {
   const current = currentLevel(content.sequence, introducedIds, suspendedIds)
   const [selectedLevel, setSelectedLevel] = useState<Level | null>(null)
   const [tab, setTab] = useState<'kanji' | 'words'>('kanji')
@@ -32,12 +33,12 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
   const searching = query.trim().length > 0
 
   const kanjiResults = useMemo(
-    () => (searching ? groupByLevel(searchKanji(content.kanji, query)) : []),
-    [content, query, searching],
+    () => (searching ? groupByLevel(searchKanji(content.kanji, query, meaningOverrides)) : []),
+    [content, query, searching, meaningOverrides],
   )
   const wordResults = useMemo(
-    () => (searching ? groupByLevel(searchWords(content.words, query)) : []),
-    [content, query, searching],
+    () => (searching ? groupByLevel(searchWords(content.words, query, meaningOverrides)) : []),
+    [content, query, searching, meaningOverrides],
   )
   const levelKanji = useMemo(
     () => kanjiInLevel(content.kanji, level),
@@ -116,7 +117,12 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
           wordResults.map((g) => (
             <section key={g.level}>
               <h2 className="group-title">{g.level.toUpperCase()}</h2>
-              <WordList words={g.items} cardsById={cardsById} onOpenWord={onOpenWord} />
+              <WordList
+                words={g.items}
+                cardsById={cardsById}
+                meaningOverrides={meaningOverrides}
+                onOpenWord={onOpenWord}
+              />
             </section>
           ))
         )
@@ -134,7 +140,12 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
           ))}
         </div>
       ) : (
-        <WordList words={levelWords} cardsById={cardsById} onOpenWord={onOpenWord} />
+        <WordList
+          words={levelWords}
+          cardsById={cardsById}
+          meaningOverrides={meaningOverrides}
+          onOpenWord={onOpenWord}
+        />
       )}
       </div>
     </div>
@@ -144,10 +155,12 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
 function WordList({
   words,
   cardsById,
+  meaningOverrides,
   onOpenWord,
 }: {
   words: WordEntry[]
   cardsById?: Map<string, Card>
+  meaningOverrides?: ReadonlyMap<string, string[]>
   onOpenWord: (id: string) => void
 }) {
   return (
@@ -165,7 +178,9 @@ function WordList({
               </span>
               <span className="word-reading">{w.reading}</span>
             </span>
-            <span className="word-meaning">{w.meanings[0] ?? ''}</span>
+            <span className="word-meaning">
+              {meaningOverrides?.get(w.id)?.[0] ?? w.meanings[0] ?? ''}
+            </span>
           </button>
         </li>
       ))}

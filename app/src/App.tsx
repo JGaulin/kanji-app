@@ -153,19 +153,12 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.leechThreshold, settings.leechAutoSuspend, tick])
 
-  // Unlock iOS speech on the first tap anywhere (autoplay otherwise stays silent).
-  // Only prime when autoplay is on; stay armed if it's off and the user enables it later.
-  const audioAutoplayRef = useRef(settings.audioAutoplay)
-  audioAutoplayRef.current = settings.audioAutoplay
+  // Start loading voices early. No priming utterance on arbitrary taps: speech
+  // is unlocked by the actual utterance when a gesture triggers it, and the
+  // quiet primer only runs when autoplay is on (e.g. Review, whose first card
+  // is fetched asynchronously after the tap).
   useEffect(() => {
     ensureVoices()
-    const unlock = () => {
-      if (!audioAutoplayRef.current) return
-      primeSpeech()
-      window.removeEventListener('pointerdown', unlock, true)
-    }
-    window.addEventListener('pointerdown', unlock, true)
-    return () => window.removeEventListener('pointerdown', unlock, true)
   }, [])
 
   /**
@@ -477,7 +470,7 @@ export default function App() {
                 className="big-button"
                 disabled={!content}
                 onClick={() => {
-                  primeSpeech()
+                  if (settings.audioAutoplay) primeSpeech()
                   push({ name: 'review' })
                 }}
               >
@@ -553,6 +546,7 @@ export default function App() {
               introducedIds={introducedIds}
               suspendedIds={suspendedIds}
               cardsById={cardsById}
+              meaningOverrides={definitionEdits}
               onOpenKanji={openKanji}
               onOpenWord={openWord}
             />
@@ -648,21 +642,33 @@ export default function App() {
 
         {screen.name === 'suspended' &&
           (content ? (
-            <SuspendedScreen content={content} onOpenKanji={openKanji} onOpenWord={openWord} onChanged={refresh} />
+            <SuspendedScreen
+              content={content}
+              meaningOverrides={definitionEdits}
+              onOpenKanji={openKanji}
+              onOpenWord={openWord}
+              onChanged={refresh}
+            />
           ) : (
             <p className="muted">Loading dictionary…</p>
           ))}
 
         {screen.name === 'leeches' &&
           (content ? (
-            <LeechScreen content={content} onOpenKanji={openKanji} onOpenWord={openWord} onChanged={refresh} />
+            <LeechScreen
+              content={content}
+              meaningOverrides={definitionEdits}
+              onOpenKanji={openKanji}
+              onOpenWord={openWord}
+              onChanged={refresh}
+            />
           ) : (
             <p className="muted">Loading dictionary…</p>
           ))}
 
         {screen.name === 'pairs' &&
           (content ? (
-            <PairsScreen content={content} onChanged={refresh} />
+            <PairsScreen content={content} meaningOverrides={definitionEdits} onChanged={refresh} />
           ) : (
             <p className="muted">Loading dictionary…</p>
           ))}

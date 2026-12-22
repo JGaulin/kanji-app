@@ -4,11 +4,21 @@ import type { Content } from '../content/types'
 import { db, type Card, type ExcludedPair } from '../db/db'
 import { cardLapses } from '../srs/leech'
 
-function itemLabel(content: Content, id: string): { main: string; sub: string; level: string } {
+function itemLabel(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): { main: string; sub: string; level: string } {
   const k = content.kanjiById.get(id)
-  if (k) return { main: k.char, sub: k.meanings[0] ?? '', level: k.level }
+  if (k) return { main: k.char, sub: (overrides?.get(id) ?? k.meanings)[0] ?? '', level: k.level }
   const w = content.wordById.get(id)
-  if (w) return { main: w.written, sub: `${w.reading} — ${w.meanings[0] ?? ''}`, level: w.level }
+  if (w) {
+    return {
+      main: w.written,
+      sub: `${w.reading} — ${(overrides?.get(id) ?? w.meanings)[0] ?? ''}`,
+      level: w.level,
+    }
+  }
   return { main: id, sub: '', level: '' }
 }
 
@@ -23,6 +33,7 @@ function ManageShell({ title, children }: { title: string; children: React.React
 
 interface ListProps {
   content: Content
+  meaningOverrides?: ReadonlyMap<string, string[]>
   onOpenKanji: (char: string) => void
   onOpenWord: (id: string) => void
   onChanged: () => void
@@ -35,7 +46,7 @@ function openItem(content: Content, id: string, onOpenKanji: (c: string) => void
 }
 
 /** Suspended cards (including placeholders for never-introduced items). */
-export function SuspendedScreen({ content, onOpenKanji, onOpenWord, onChanged }: ListProps) {
+export function SuspendedScreen({ content, meaningOverrides, onOpenKanji, onOpenWord, onChanged }: ListProps) {
   const [cards, setCards] = useState<Card[]>([])
   const [query, setQuery] = useState('')
   const load = useCallback(async () => {
@@ -49,7 +60,7 @@ export function SuspendedScreen({ content, onOpenKanji, onOpenWord, onChanged }:
   const q = query.trim().toLowerCase()
   const visible = cards.filter((c) => {
     if (!q) return true
-    const l = itemLabel(content, c.id)
+    const l = itemLabel(content, c.id, meaningOverrides)
     return l.main.toLowerCase().includes(q) || l.sub.toLowerCase().includes(q)
   })
 
@@ -68,7 +79,7 @@ export function SuspendedScreen({ content, onOpenKanji, onOpenWord, onChanged }:
       ) : (
         <ul className="plain-list">
           {visible.map((c) => {
-            const l = itemLabel(content, c.id)
+            const l = itemLabel(content, c.id, meaningOverrides)
             return (
               <li key={c.id} className="manage-row">
                 <button className="manage-main" onClick={() => openItem(content, c.id, onOpenKanji, onOpenWord)}>
@@ -95,7 +106,7 @@ export function SuspendedScreen({ content, onOpenKanji, onOpenWord, onChanged }:
 }
 
 /** Leech cards (lapse count at/over the threshold), worst first. */
-export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: ListProps) {
+export function LeechScreen({ content, meaningOverrides, onOpenKanji, onOpenWord, onChanged }: ListProps) {
   const [cards, setCards] = useState<Card[]>([])
   const [confusedWith, setConfusedWith] = useState<Map<string, string>>(new Map())
   const load = useCallback(async () => {
@@ -128,7 +139,7 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
       ) : (
         <ul className="plain-list">
           {cards.map((c) => {
-            const l = itemLabel(content, c.id)
+            const l = itemLabel(content, c.id, meaningOverrides)
             return (
               <li key={c.id} className="manage-row status-leech">
                 <button className="manage-main" onClick={() => openItem(content, c.id, onOpenKanji, onOpenWord)}>
@@ -136,7 +147,7 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
                   <span className="muted">
                     {l.sub} · {cardLapses(c)} lapses{c.suspended ? ' · suspended' : ''}
                     {confusedWith.has(c.id)
-                      ? ` · often confused with ${itemLabel(content, confusedWith.get(c.id)!).main}`
+                      ? ` · often confused with ${itemLabel(content, confusedWith.get(c.id)!, meaningOverrides).main}`
                       : ''}
                   </span>
                 </button>
@@ -153,7 +164,7 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
                 <button
                   className="danger suspend-btn"
                   onClick={async () => {
-                    const label = itemLabel(content, c.id)
+                    const label = itemLabel(content, c.id, meaningOverrides)
                     if (!confirm(`Reset progress for ${label.main}? It becomes new again and will be re-taught in a lesson.`)) return
                     await db.cards.delete(c.id)
                     await load()
@@ -172,7 +183,15 @@ export function LeechScreen({ content, onOpenKanji, onOpenWord, onChanged }: Lis
 }
 
 /** Excluded distractor pairs (built-in hand-pass + manual), removable. */
-export function PairsScreen({ content, onChanged }: { content: Content; onChanged: () => void }) {
+export function PairsScreen({
+  content,
+  meaningOverrides,
+  onChanged,
+}: {
+  content: Content
+  meaningOverrides?: ReadonlyMap<string, string[]>
+  onChanged: () => void
+}) {
   const [pairs, setPairs] = useState<ExcludedPair[]>([])
   const [query, setQuery] = useState('')
   const load = useCallback(async () => {
@@ -187,8 +206,8 @@ export function PairsScreen({ content, onChanged }: { content: Content; onChange
   const q = query.trim().toLowerCase()
   const visible = pairs.filter((p) => {
     if (!q) return true
-    const a = itemLabel(content, p.aId)
-    const b = itemLabel(content, p.bId)
+    const a = itemLabel(content, p.aId, meaningOverrides)
+    const b = itemLabel(content, p.bId, meaningOverrides)
     return `${a.main} ${a.sub} ${b.main} ${b.sub}`.toLowerCase().includes(q)
   })
 
@@ -208,8 +227,8 @@ export function PairsScreen({ content, onChanged }: { content: Content; onChange
       ) : (
         <ul className="plain-list">
           {visible.map((p) => {
-            const a = itemLabel(content, p.aId)
-            const b = itemLabel(content, p.bId)
+            const a = itemLabel(content, p.aId, meaningOverrides)
+            const b = itemLabel(content, p.bId, meaningOverrides)
             return (
               <li key={p.id} className="manage-row">
                 <span className="manage-main-text">

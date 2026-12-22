@@ -53,4 +53,11 @@ describe('speakJa dedupe', () => {
     primeSpeech()
     expect(speak).toHaveBeenCalledTimes(1)
   })
+  it('gesture speech speaks the real text directly, with no audible primer', async () => {
+    const { speakJaFromGesture } = await import('./speech')
+    speakJaFromGesture('日本')
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak.mock.calls[0][0].text).toBe('日本')
+    expect(speak.mock.calls[0][0].volume).toBe(1)
+  })
 })

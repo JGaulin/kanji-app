@@ -24,7 +24,7 @@ function getVoice(): SpeechSynthesisVoice | undefined {
   }
 }
 
-function speakNow(text: string, options: { priming?: boolean } = {}): boolean {
+function speakNow(text: string, options: { first?: boolean; priming?: boolean } = {}): boolean {
   const u = new SpeechSynthesisUtterance(text)
   u.lang = 'ja-JP'
   u.rate = 1
@@ -35,13 +35,8 @@ function speakNow(text: string, options: { priming?: boolean } = {}): boolean {
 
   try {
     // iOS quirk: cancel() before the first speak() can make it queue silently.
-    if (speechUnlocked || options.priming) speechSynthesis.cancel()
+    if (!options.first) speechSynthesis.cancel()
     speechSynthesis.speak(u)
-    if (options.priming) {
-      priming = true
-      speechUnlocked = true
-      scheduleKeepAlive()
-    }
     return true
   } catch {
     return false
@@ -101,28 +96,29 @@ export function primeSpeech(): void {
   }
 }
 
-/** Prime a specific item synchronously in a gesture handler (used by lesson start and manual Listen taps). */
-export function primeSpeechForText(text: string): boolean {
-  if (!('speechSynthesis' in window)) return false
+/**
+ * Speak from a user-gesture handler. The utterance itself unlocks iOS speech,
+ * so no separate audible primer is played.
+ */
+export function speakJaFromGesture(text: string): boolean {
+  if (!text || !('speechSynthesis' in window)) return false
   try {
-    if (!speechUnlocked && !priming) {
-      ensureVoices()
-      if (speakNow('あ', { priming: true })) {
-        priming = true
-        speechUnlocked = true
-        scheduleKeepAlive()
-      }
-    }
-    if (!speechUnlocked && !priming) return false
-    return speakNow(text)
+    ensureVoices()
+    const first = !speechUnlocked
+    if (!speakNow(text, { first })) return false
+    speechUnlocked = true
+    priming = false
+    lastSpoken = { text, at: performance.now() }
+    scheduleKeepAlive()
+    return true
   } catch {
     return false
   }
 }
 
-/** Speak from a user-gesture handler, unlocking iOS speech first when needed. */
-export function speakJaFromGesture(text: string): boolean {
-  return primeSpeechForText(text)
+/** Speak a specific item synchronously in a gesture handler (lesson start). */
+export function primeSpeechForText(text: string): boolean {
+  return speakJaFromGesture(text)
 }
 
 /** Effective keep-alive interval, exported for tests. */

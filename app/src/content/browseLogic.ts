@@ -41,20 +41,28 @@ function normalizeQuery(q: string): string {
   return q.trim().toLowerCase()
 }
 
-export function searchKanji(kanji: KanjiEntry[], rawQuery: string): KanjiEntry[] {
+export function searchKanji(
+  kanji: KanjiEntry[],
+  rawQuery: string,
+  meaningOverrides?: ReadonlyMap<string, string[]>,
+): KanjiEntry[] {
   const q = normalizeQuery(rawQuery)
   if (!q) return []
   const qKana = toHiragana(q)
   return kanji.filter(
     (k) =>
       k.char.includes(q) ||
-      k.meanings.some((m) => m.toLowerCase().includes(q)) ||
+      (meaningOverrides?.get(k.id) ?? k.meanings).some((m) => m.toLowerCase().includes(q)) ||
       k.onyomi.some((r) => toHiragana(r).includes(qKana)) ||
       k.kunyomi.some((r) => toHiragana(r.replace(/[.\-]/g, '')).includes(qKana)),
   )
 }
 
-export function searchWords(words: WordEntry[], rawQuery: string): WordEntry[] {
+export function searchWords(
+  words: WordEntry[],
+  rawQuery: string,
+  meaningOverrides?: ReadonlyMap<string, string[]>,
+): WordEntry[] {
   const q = normalizeQuery(rawQuery)
   if (!q) return []
   const qKana = toHiragana(q)
@@ -68,7 +76,7 @@ export function searchWords(words: WordEntry[], rawQuery: string): WordEntry[] {
         (w.allReadings ?? [w.reading]).some((r) =>
           romajiVariants(r).some((v) => v.includes(q)),
         )) ||
-      w.meanings.some((m) => m.toLowerCase().includes(q)),
+      (meaningOverrides?.get(w.id) ?? w.meanings).some((m) => m.toLowerCase().includes(q)),
   )
 }
 
