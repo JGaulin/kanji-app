@@ -8,8 +8,8 @@ afterEach(async () => {
   names.length = 0
 })
 
-describe('v1 -> v2 migration', () => {
-  it('preserves existing cards and adds the excludedPairs store', async () => {
+describe('schema migrations', () => {
+  it('preserves existing cards and adds excludedPairs and optionShows stores', async () => {
     const name = 'migrate-' + Math.random()
     names.push(name)
     const old = new Dexie(name)
@@ -33,6 +33,7 @@ describe('v1 -> v2 migration', () => {
     expect(card).toMatchObject({ id: 'kanji:日', due: 123 })
     expect((await db.settings.get('furigana'))?.value).toBe(false)
     expect(await db.excludedPairs.count()).toBe(0)
+    expect(await db.optionShows.count()).toBe(0)
     await db.delete()
   })
 })

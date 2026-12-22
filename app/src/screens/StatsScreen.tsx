@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Content, Level } from '../content/types'
 import { LEVELS } from '../content/types'
-import { db, type Card } from '../db/db'
+import { db, type Card, type Confusion } from '../db/db'
 import { now } from '../lib/clock'
+import { formatWeight, topConfusedPairs } from '../lib/confusions'
 import {
   dueForecast,
   heatmapWeeks,
@@ -25,23 +26,40 @@ function levelOf(content: Content, id: string): Level | undefined {
   return content.kanjiById.get(id)?.level ?? content.wordById.get(id)?.level
 }
 
-export function StatsScreen({ content }: { content: Content }) {
+function itemLabel(content: Content, id: string): string {
+  const k = content.kanjiById.get(id)
+  if (k) return k.char
+  return content.wordById.get(id)?.written ?? id
+}
+
+export function StatsScreen({
+  content,
+  onOpenItem,
+}: {
+  content: Content
+  onOpenItem?: (id: string) => void
+}) {
   const [cards, setCards] = useState<Card[]>([])
   const [logs, setLogs] = useState<{ rating: string; timestamp: number }[]>([])
+  const [confusions, setConfusions] = useState<Confusion[]>([])
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([db.cards.toArray(), db.reviewLogs.toArray()]).then(([c, l]) => {
-      if (cancelled) return
-      setCards(c)
-      setLogs(l)
-      setLoaded(true)
-    })
+    Promise.all([db.cards.toArray(), db.reviewLogs.toArray(), db.confusions.toArray()]).then(
+      ([c, l, rows]) => {
+        if (cancelled) return
+        setCards(c)
+        setLogs(l)
+        setConfusions(rows)
+        setLoaded(true)
+      },
+    )
     return () => {
       cancelled = true
     }
   }, [])
+  const mostConfused = useMemo(() => topConfusedPairs(confusions, 10), [confusions])
 
   const totalItems = content.kanji.length + content.words.length
   const breakdown = useMemo(() => statusBreakdown(cards, totalItems), [cards, totalItems])
@@ -152,6 +170,31 @@ export function StatsScreen({ content }: { content: Content }) {
           </ul>
         </div>
         <p className="muted small">New = not yet introduced. Young = 7–21 day stability, Mature = 21+ days.</p>
+      </section>
+
+      <section className="card" data-testid="most-confused">
+        <h2>Most confused</h2>
+        {mostConfused.length === 0 ? (
+          <p className="muted small">No confused pairs yet — wrong quiz picks will appear here.</p>
+        ) : (
+          <ul className="plain-list">
+            {mostConfused.map((p) => (
+              <li key={`${p.targetId}|${p.pickedId}`}>
+                <button
+                  className="link-row confused-pair-row"
+                  onClick={() => onOpenItem?.(p.targetId)}
+                >
+                  <span className="confused-pair-names">
+                    <b>{itemLabel(content, p.targetId)}</b> ↔ <b>{itemLabel(content, p.pickedId)}</b>
+                  </span>
+                  <span className="muted small">
+                    {p.count}× · weight {formatWeight(p.weight)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="card">

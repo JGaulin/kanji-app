@@ -20,6 +20,7 @@ describe('backup', () => {
     await a.reviewLogs.add({ cardId: 'word:1', rating: 'again', wrongPicks: ['word:2'], timestamp: 9 })
     await a.definitionEdits.add({ itemKey: 'kanji:日', meanings: ['sun', 'day'], updatedAt: 3 })
     await a.settings.add({ key: 'leechThreshold', value: 8 })
+    await a.optionShows.add({ id: 'kanji:日|kanji:月', targetId: 'kanji:日', optionId: 'kanji:月', shown: 5, lastAt: 4 })
 
     const json = JSON.stringify(await exportBackup(a))
     const b = freshDB()
@@ -30,6 +31,7 @@ describe('backup', () => {
     expect(await b.reviewLogs.count()).toBe(1)
     expect((await b.definitionEdits.get('kanji:日'))?.meanings).toEqual(['sun', 'day'])
     expect((await b.settings.get('leechThreshold'))?.value).toBe(8)
+    expect((await b.optionShows.get('kanji:日|kanji:月'))?.shown).toBe(5)
   })
 
   it('latestChangeAt tracks the newest timestamped change', async () => {
@@ -48,6 +50,7 @@ describe('backup', () => {
       data: { cards: [], reviewLogs: [], confusions: [], definitionEdits: [], settings: [] },
     })
     expect(parseBackup(old).data.excludedPairs).toEqual([])
+    expect(parseBackup(old).data.optionShows).toEqual([])
   })
 
   it('rejects files that are not backups', () => {

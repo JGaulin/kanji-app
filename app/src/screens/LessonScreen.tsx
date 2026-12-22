@@ -12,6 +12,8 @@ export interface LessonResult {
   id: string
   good: boolean
   wrongPicks: string[]
+  /** Every option shown on this question (used for option-appearance tracking). */
+  shownIds: string[]
 }
 
 interface Props {

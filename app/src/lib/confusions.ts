@@ -1,5 +1,6 @@
-import type { Confusion } from '../db/db'
+import type { Confusion, OptionShow } from '../db/db'
 import { effectiveConfusionWeight } from '../lessons/lessonSession'
+import { optionShowKey } from './optionShows'
 
 export interface ConfusionDetail {
   /** The other item in the confused pair. */
@@ -12,13 +13,20 @@ export interface ConfusionDetail {
   weight: number
   /** True when this item was the target (the other was picked instead). */
   asTarget: boolean
+  /** Times this option appeared for the target, when tracked. */
+  shown?: number
 }
 
 /** Confusions weaker than this are considered trivial and hidden from details. */
 export const TRIVIAL_CONFUSION_WEIGHT = 0.5
 
 /** Build per-item confusion lists from raw rows, strongest first. */
-export function confusionDetailsByItem(rows: Iterable<Confusion>): Map<string, ConfusionDetail[]> {
+export function confusionDetailsByItem(
+  rows: Iterable<Confusion>,
+  optionShows?: Iterable<OptionShow>,
+): Map<string, ConfusionDetail[]> {
+  const showsById = new Map<string, number>()
+  for (const s of optionShows ?? []) showsById.set(s.id, s.shown)
   const byItem = new Map<string, ConfusionDetail[]>()
   const push = (itemId: string, detail: ConfusionDetail) => {
     const list = byItem.get(itemId)
@@ -28,8 +36,9 @@ export function confusionDetailsByItem(rows: Iterable<Confusion>): Map<string, C
   for (const r of rows) {
     const streak = r.streak ?? 0
     const weight = effectiveConfusionWeight(r.count, streak)
-    push(r.targetId, { otherId: r.pickedId, count: r.count, streak, weight, asTarget: true })
-    push(r.pickedId, { otherId: r.targetId, count: r.count, streak, weight, asTarget: false })
+    const shown = showsById.get(optionShowKey(r.targetId, r.pickedId))
+    push(r.targetId, { otherId: r.pickedId, count: r.count, streak, weight, asTarget: true, shown })
+    push(r.pickedId, { otherId: r.targetId, count: r.count, streak, weight, asTarget: false, shown })
   }
   for (const list of byItem.values()) {
     list.sort((a, b) => b.weight - a.weight || b.count - a.count)
@@ -51,4 +60,46 @@ export function distractorScoreBonus(weight: number): number {
 
 export function formatWeight(weight: number): string {
   return String(Math.round(weight * 100) / 100)
+}
+
+/**
+ * Red background tint for a confusion row: transparent below the trivial
+ * threshold, light pink at 0.5, stronger red up to 3+.
+ */
+export function confusionTint(weight: number): string {
+  if (weight < TRIVIAL_CONFUSION_WEIGHT) return 'transparent'
+  const t = Math.min(1, (weight - TRIVIAL_CONFUSION_WEIGHT) / 2.5)
+  const alpha = 0.06 + t * 0.34
+  return `rgba(220, 38, 38, ${alpha.toFixed(2)})`
+}
+
+export interface ConfusedPair {
+  targetId: string
+  pickedId: string
+  count: number
+  streak: number
+  weight: number
+}
+
+/** Top confused pairs ranked by current effective weight, tie-broken by count. */
+export function topConfusedPairs(rows: Iterable<Confusion>, limit = 10): ConfusedPair[] {
+  const out: ConfusedPair[] = []
+  for (const r of rows) {
+    if (r.count <= 0) continue
+    const streak = r.streak ?? 0
+    out.push({
+      targetId: r.targetId,
+      pickedId: r.pickedId,
+      count: r.count,
+      streak,
+      weight: effectiveConfusionWeight(r.count, streak),
+    })
+  }
+  out.sort(
+    (a, b) =>
+      b.weight - a.weight ||
+      b.count - a.count ||
+      `${a.targetId}|${a.pickedId}`.localeCompare(`${b.targetId}|${b.pickedId}`),
+  )
+  return out.slice(0, limit)
 }

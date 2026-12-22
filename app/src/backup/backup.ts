@@ -24,8 +24,8 @@ export function parseBackup(text: string): Backup {
     throw new Error(`Backup is from a newer app version (schema ${b.schema}).`)
   for (const t of TABLES) {
     if (!Array.isArray(b.data?.[t])) {
-      // Backups from before excludedPairs existed import with an empty table.
-      if (t === 'excludedPairs') {
+      // Older backups predate excludedPairs / optionShows; import them empty.
+      if (t === 'excludedPairs' || t === 'optionShows') {
         b.data[t] = []
         continue
       }
@@ -57,6 +57,7 @@ export async function latestChangeAt(db: KanjiDB): Promise<number | null> {
   }
   for (const log of await db.reviewLogs.toArray()) consider(log.timestamp)
   for (const c of await db.confusions.toArray()) consider(c.lastAt)
+  for (const s of await db.optionShows.toArray()) consider(s.lastAt)
   for (const e of await db.definitionEdits.toArray()) consider(e.updatedAt)
   for (const card of await db.cards.toArray()) {
     consider(card.learnedAt || null)

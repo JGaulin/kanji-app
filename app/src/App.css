@@ -172,11 +172,18 @@ button:active, .button:active { transform: scale(0.98); }
 }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .confusion-row {
-  padding: 8px 0; border-top: 1px solid var(--card-border);
+  padding: 8px 10px; margin: 6px 0; border-radius: 10px;
 }
-.confusion-row:first-child { border-top: 0; padding-top: 0; }
+.confusion-row:first-child { margin-top: 0; }
+.confusion-row:last-child { margin-bottom: 0; }
 .confusion-row .link-row { margin: 0; padding: 4px 0; }
 .confusion-row p { margin: 2px 0 6px; }
+.confused-pair-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 8px 4px; margin: 0; border-top: 1px solid var(--card-border);
+}
+.confused-pair-row:first-child { border-top: 0; }
+.confused-pair-names { font-size: 16px; }
 .chip {
   margin: 0; font-size: 26px; padding: 8px 14px; background: var(--card); color: inherit;
   border: 1px solid var(--card-border);

@@ -11,9 +11,11 @@ import {
   type Confusion,
   type DefinitionEdit,
   type ExcludedPair,
+  type OptionShow,
   type ReviewLog,
   type Setting,
 } from '../db/db'
+import { confusionDetailsByItem, topConfusedPairs } from '../lib/confusions'
 import { sweepLeeches } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
 import {
@@ -65,12 +67,14 @@ describe('Everything scenario backup', () => {
     const cards = (await db.cards.toArray()) as Card[]
     const logs = (await db.reviewLogs.toArray()) as ReviewLog[]
     const rows = (await db.confusions.toArray()) as Confusion[]
+    const shows = (await db.optionShows.toArray()) as OptionShow[]
     const edits = (await db.definitionEdits.toArray()) as DefinitionEdit[]
     const settings = (await db.settings.toArray()) as Setting[]
     const pairs = (await db.excludedPairs.toArray()) as ExcludedPair[]
 
     expect(cards).toHaveLength(471)
     expect(rows).toHaveLength(13)
+    expect(shows).toHaveLength(13)
     expect(edits).toHaveLength(3)
     expect(pairs).toHaveLength(content.confusablePairs.size + 1)
     expect(settings.length).toBe(12)
@@ -86,6 +90,17 @@ describe('Everything scenario backup', () => {
       expect(content.kanjiById.has(row.pickedId) || content.wordById.has(row.pickedId)).toBe(true)
       expect(itemTypeOf(row.targetId)).toBe(itemTypeOf(row.pickedId))
       expect(row.id).toBe([row.targetId, row.pickedId].sort().join('|'))
+    }
+    for (const show of shows) {
+      expect(content.kanjiById.has(show.targetId) || content.wordById.has(show.targetId)).toBe(true)
+      expect(content.kanjiById.has(show.optionId) || content.wordById.has(show.optionId)).toBe(true)
+      expect(show.id).toBe(`${show.targetId}|${show.optionId}`)
+      expect(show.shown).toBeGreaterThanOrEqual(1)
+      const confusion = rows.find(
+        (r) => r.targetId === show.targetId && r.pickedId === show.optionId,
+      )
+      expect(confusion).toBeDefined()
+      expect(show.shown).toBeGreaterThanOrEqual(confusion!.count)
     }
     for (const edit of edits) {
       expect(content.kanjiById.has(edit.itemKey) || content.wordById.has(edit.itemKey)).toBe(true)
@@ -137,6 +152,23 @@ describe('Everything scenario backup', () => {
     expect(guide[0]).toContain('Review (13 due)')
     expect(guide[0]).toContain('Due later today: 2 · Due tomorrow: 3')
     expect(guide.join('\n')).toContain('下げる')
+    expect(guide.join('\n')).toContain('Most confused')
+
+    // Ratios: 下げる shows 2/5 times for 下りる; top confused is 会う ↔ 会話 (weight 4).
+    const rows = backup.data.confusions as Confusion[]
+    const shows = backup.data.optionShows as OptionShow[]
+    const details = confusionDetailsByItem(rows, shows)
+    const sageru = details.get('word:92226ca7db')!
+    expect(sageru[0]).toMatchObject({ otherId: 'word:4806278f5b', count: 2, shown: 5 })
+    expect(sageru.every((d) => d.shown != null && d.shown >= d.count)).toBe(true)
+    const top = topConfusedPairs(rows, 10)
+    expect(top).toHaveLength(10)
+    expect(top[0]).toMatchObject({
+      targetId: 'word:ada066edfd',
+      pickedId: 'word:81b9c23c14',
+      count: 4,
+      weight: 4,
+    })
   })
 
   it('auto-suspends the unsuspended leech and schedules every due card', async () => {

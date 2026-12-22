@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { backupFileName, downloadBackupFile, exportBackup, importBackup, parseBackup } from './backup/backup'
 import { loadContent } from './content/content'
 import type { Content } from './content/types'
-import { db, type Card } from './db/db'
+import { db, type Card, type OptionShow } from './db/db'
 import { DevPanel } from './dev/DevPanel'
 import { now } from './lib/clock'
 import { currentLevel } from './content/browseLogic'
@@ -23,6 +23,7 @@ import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, primeSpeechForText } from './lib/speech'
 import { speechTextForItem } from './lib/itemSpeech'
 import { confusionDetailsByItem, type ConfusionDetail } from './lib/confusions'
+import { incrementOptionShows } from './lib/optionShows'
 import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
 
@@ -196,13 +197,13 @@ export default function App() {
       setSettings(s)
       setSettingsLoaded(true)
     })
-    db.confusions.toArray().then((rows) => {
+    Promise.all([db.confusions.toArray(), db.optionShows.toArray()]).then(([rows, shows]) => {
       const m = new Map<string, number>()
       for (const r of rows) {
         m.set([r.targetId, r.pickedId].sort().join('|'), effectiveConfusionWeight(r.count, r.streak ?? 0))
       }
       setConfusions(m)
-      setConfusionDetails(confusionDetailsByItem(rows))
+      setConfusionDetails(confusionDetailsByItem(rows, shows))
     })
     db.definitionEdits.toArray().then((rows) =>
       setDefinitionEdits(new Map(rows.map((r) => [r.itemKey, r.meanings]))),
@@ -282,28 +283,29 @@ export default function App() {
         learnedAt: existing?.learnedAt ?? t,
       } as Card
     })
-    const rows = await db.confusions.toArray()
-    const byKey = new Map(rows.map((r) => [r.id, r]))
-    for (const r of results) {
-      for (const picked of r.wrongPicks) {
-        const key = [r.id, picked].sort().join('|')
-        const prev = byKey.get(key)
-        byKey.set(key, {
-          id: key,
-          targetId: r.id,
-          pickedId: picked,
-          count: (prev?.count ?? 0) + 1,
-          lastAt: t,
-          streak: 0,
-        })
-      }
-      if (r.good) {
-        for (const row of byKey.values()) {
-          if (row.targetId === r.id) row.streak = (row.streak ?? 0) + 1
+    await db.transaction('rw', db.cards, db.confusions, db.reviewLogs, db.optionShows, async () => {
+      const rows = await db.confusions.toArray()
+      const prevByKey = new Map(rows.map((r) => [r.id, r]))
+      const byKey = new Map(rows.map((r) => [r.id, { ...r }]))
+      for (const r of results) {
+        for (const picked of r.wrongPicks) {
+          const key = [r.id, picked].sort().join('|')
+          const prev = byKey.get(key)
+          byKey.set(key, {
+            id: key,
+            targetId: r.id,
+            pickedId: picked,
+            count: (prev?.count ?? 0) + 1,
+            lastAt: t,
+            streak: 0,
+          })
+        }
+        if (r.good) {
+          for (const row of byKey.values()) {
+            if (row.targetId === r.id) row.streak = (row.streak ?? 0) + 1
+          }
         }
       }
-    }
-    await db.transaction('rw', db.cards, db.confusions, db.reviewLogs, async () => {
       await db.cards.bulkPut(cards)
       await db.confusions.bulkPut([...byKey.values()])
       await db.reviewLogs.bulkAdd(
@@ -314,6 +316,25 @@ export default function App() {
           timestamp: t,
         })),
       )
+      // Option appearance counters (including lesson-only items, which start
+      // with no prior confusion rows).
+      const existingShows = new Map<string, OptionShow>()
+      for (const row of await db.optionShows.toArray()) existingShows.set(row.id, row)
+      const updatedShows: OptionShow[] = []
+      for (const r of results) {
+        const updates = incrementOptionShows(
+          existingShows,
+          r.id,
+          r.shownIds ?? [],
+          t,
+          (optionId) => prevByKey.get([r.id, optionId].sort().join('|'))?.count ?? 0,
+        )
+        for (const u of updates) {
+          existingShows.set(u.id, u)
+          updatedShows.push(u)
+        }
+      }
+      if (updatedShows.length > 0) await db.optionShows.bulkPut(updatedShows)
     })
     await attemptAutoBackup()
     refresh()
@@ -624,7 +645,14 @@ export default function App() {
 
         {screen.name === 'stats' &&
           (content ? (
-            <StatsScreen content={content} />
+            <StatsScreen
+              content={content}
+              onOpenItem={(id) =>
+                id.startsWith('kanji:')
+                  ? openKanji(id.slice('kanji:'.length))
+                  : openWord(id)
+              }
+            />
           ) : (
             <p className="muted">Loading dictionary…</p>
           ))}

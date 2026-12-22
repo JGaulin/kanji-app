@@ -36,6 +36,27 @@ test('lesson: teach 4, quiz retry-until-correct, auto-advance, cards created', a
 
   await expect(page.getByTestId('lesson-done')).toBeVisible({ timeout: 5000 })
   await page.getByRole('button', { name: 'Done' }).click()
+  // Each of the 4 quiz questions records its 3 displayed distractors.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve, reject) => {
+            const req = indexedDB.open('kanji-app')
+            req.onerror = () => reject(req.error)
+            req.onsuccess = () => {
+              const db = req.result
+              const r = db.transaction('optionShows', 'readonly').objectStore('optionShows').getAll()
+              r.onsuccess = () => {
+                db.close()
+                resolve(r.result.length)
+              }
+              r.onerror = () => reject(r.error)
+            }
+          }),
+      ),
+    )
+    .toBe(12)
   // 390 seeded + 4 lesson items now counted across known/learning stats
   await expect.poll(() =>
     page.evaluate(() => {

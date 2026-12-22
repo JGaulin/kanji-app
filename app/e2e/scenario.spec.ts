@@ -60,6 +60,7 @@ test('Everything scenario: home, next lesson, review queue, confusion card', asy
   const rows = card.locator('.confusion-row')
   await expect(rows).toHaveCount(4)
   await expect(rows.nth(0)).toContainText('下りる')
+  await expect(rows.nth(0)).toContainText('Mixed up 2/5 times when this was shown')
   await expect(rows.nth(0)).toContainText('weight 2')
   await expect(rows.nth(1)).toContainText('上がる')
   await expect(rows.nth(1)).toContainText('weight 1.5')
@@ -69,4 +70,33 @@ test('Everything scenario: home, next lesson, review queue, confusion card', asy
   await expect(rows.nth(3)).toContainText('weight 0.5')
   await expect(card).not.toContainText('中々')
   await expect(card).not.toContainText('聞こえる')
+})
+
+test('Everything scenario: Statistics most confused list ranks by weight and opens items', async ({
+  page,
+}) => {
+  const backup = buildEverythingScenario(loadContent(), Date.now())
+  await page.goto('/')
+  page.on('dialog', (d) => d.accept())
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'everything.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+
+  await page.getByRole('button', { name: 'Statistics' }).click()
+  const list = page.getByTestId('most-confused')
+  await expect(list).toContainText('Most confused')
+  const rows = list.locator('.confused-pair-row')
+  await expect(rows).toHaveCount(10)
+  await expect(rows.nth(0)).toContainText('会う')
+  await expect(rows.nth(0)).toContainText('会話')
+  await expect(rows.nth(0)).toContainText('4× · weight 4')
+  await expect(rows.nth(1)).toContainText('日')
+  await expect(rows.nth(1)).toContainText('月')
+  await expect(rows.nth(1)).toContainText('3× · weight 3')
+
+  await rows.nth(0).click()
+  await expect(page.locator('.detail-word')).toHaveText('会う')
 })

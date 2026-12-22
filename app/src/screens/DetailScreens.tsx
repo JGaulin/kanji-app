@@ -5,6 +5,7 @@ import type { Content } from '../content/types'
 import type { Card } from '../db/db'
 import { speechTextForItem } from '../lib/itemSpeech'
 import {
+  confusionTint,
   distractorScoreBonus,
   formatWeight,
   visibleConfusions,
@@ -78,15 +79,22 @@ function ConfusionCard({
           const label = itemLabel(content, d.otherId, meaningOverrides)
           const excluded = excludedPairKeys?.has([itemId, d.otherId].sort().join('|')) ?? false
           const halvings = Math.min(d.streak, 5)
+          const tracked = d.shown != null && d.shown >= d.count
           return (
-            <li key={d.otherId} className="confusion-row">
+            <li
+              key={d.otherId}
+              className="confusion-row"
+              data-weight={formatWeight(d.weight)}
+              style={{ backgroundColor: confusionTint(d.weight) }}
+            >
               <button className="link-row" onClick={() => onOpenItem(d.otherId)}>
                 <span className="word-written">{label.main}</span>{' '}
                 <span className="muted">{label.sub}</span>
               </button>
               <p className="muted small">
-                Mixed up {d.count}× ({d.asTarget ? 'when this was shown' : 'when the other was shown'}) ·
-                weight {formatWeight(d.weight)} · adds +
+                {tracked ? `Mixed up ${d.count}/${d.shown} times` : `Mixed up ${d.count}×`}{' '}
+                {d.asTarget ? 'when this was shown' : 'when the other was shown'} · weight{' '}
+                {formatWeight(d.weight)} · adds +
                 {formatWeight(distractorScoreBonus(d.weight))} wrong-option score
                 {halvings > 0
                   ? ` · halved ${halvings}× (${d.streak} Good in a row, max 5)`
@@ -108,9 +116,10 @@ function ConfusionCard({
       </ul>
       <p className="muted small">
         Weight adds to the score used to pick wrong options (capped at +3), so higher weight makes
-        it more likely to appear as a distractor. Each first-try Good answer on the shown item
-        halves the pair's weight (max 5×). Pairs with weight under 0.5 are hidden. Excluded pairs
-        never appear together.
+        it more likely to appear as a distractor, and the red tint grows with it. Each first-try
+        Good answer on the shown item halves the pair's weight (max 5×). Pairs with weight under
+        0.5 are hidden. Excluded pairs never appear together. Ratios count every answered quiz
+        where the option appeared (older rows without appearance history show the raw count).
       </p>
     </section>
   )

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   confusionDetailsByItem,
+  confusionTint,
   distractorScoreBonus,
+  topConfusedPairs,
   TRIVIAL_CONFUSION_WEIGHT,
   visibleConfusions,
 } from './confusions'
@@ -42,5 +44,38 @@ describe('confusionDetailsByItem', () => {
     expect(visible.every((d) => d.weight >= TRIVIAL_CONFUSION_WEIGHT)).toBe(true)
     expect(distractorScoreBonus(9)).toBe(3)
     expect(distractorScoreBonus(1.5)).toBe(1.5)
+  })
+
+  it('attaches tracked option-appearance counts to both sides of a pair', () => {
+    const map = confusionDetailsByItem(
+      [row('kanji:日', 'kanji:月', 2, 0)],
+      [{ id: 'kanji:日|kanji:月', targetId: 'kanji:日', optionId: 'kanji:月', shown: 5, lastAt: 0 }],
+    )
+    expect(map.get('kanji:日')![0]).toMatchObject({ count: 2, shown: 5, asTarget: true })
+    expect(map.get('kanji:月')![0]).toMatchObject({ count: 2, shown: 5, asTarget: false })
+    // Untracked legacy rows have no denominator.
+    const legacy = confusionDetailsByItem([row('kanji:日', 'kanji:火', 1, 0)])
+    expect(legacy.get('kanji:日')![0].shown).toBeUndefined()
+  })
+
+  it('ranks top confused pairs by weight then count', () => {
+    const rows = [
+      row('a', 'b', 1, 0), // weight 1
+      row('c', 'd', 3, 1), // weight 1.5
+      row('e', 'f', 4, 2), // weight 1
+      row('g', 'h', 2, 0), // weight 2
+      row('i', 'j', 0, 0), // ignored
+    ]
+    const top = topConfusedPairs(rows, 3)
+    expect(top.map((p) => `${p.targetId}|${p.pickedId}`)).toEqual(['g|h', 'c|d', 'e|f'])
+    expect(top[0].weight).toBe(2)
+    expect(top[1].weight).toBe(1.5)
+  })
+
+  it('tints rows red by weight, transparent below the trivial cutoff', () => {
+    expect(confusionTint(0.25)).toBe('transparent')
+    expect(confusionTint(0.5)).toBe('rgba(220, 38, 38, 0.06)')
+    expect(confusionTint(3)).toBe('rgba(220, 38, 38, 0.40)')
+    expect(confusionTint(9)).toBe('rgba(220, 38, 38, 0.40)')
   })
 })

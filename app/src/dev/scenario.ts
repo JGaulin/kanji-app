@@ -6,6 +6,7 @@ import type {
   Confusion,
   DefinitionEdit,
   ExcludedPair,
+  OptionShow,
   ReviewLog,
   Setting,
 } from '../db/db'
@@ -50,6 +51,8 @@ interface ConfusionSpec {
   pickedId: string
   count: number
   streak: number
+  /** Times this option appeared for the target (for "Mixed up N/M times"). */
+  shown: number
 }
 
 /** 13 due-now cards, most overdue first. Mix of N5/N4, kanji/words, states 1/2/3. */
@@ -101,19 +104,19 @@ const MANUAL_PAIR = ['word:1763fc412a', 'word:619dae70e9'] // 上手 × 下手
  * pairs that are also built-in excluded pairs.
  */
 const CONFUSION_SPECS: ConfusionSpec[] = [
-  { targetId: 'kanji:日', pickedId: 'kanji:月', count: 3, streak: 0 }, // 3
-  { targetId: 'word:92226ca7db', pickedId: 'word:4806278f5b', count: 2, streak: 0 }, // 2 (下げる/下りる)
-  { targetId: 'word:92226ca7db', pickedId: 'word:4a3152836b', count: 3, streak: 1 }, // 1.5 (下げる/上がる)
-  { targetId: 'word:92226ca7db', pickedId: 'word:608037bdca', count: 2, streak: 1 }, // 1 (下げる/下がる)
-  { targetId: 'word:92226ca7db', pickedId: 'word:ab6fd5bdbb', count: 2, streak: 2 }, // 0.5 (下げる/十分)
-  { targetId: 'word:92226ca7db', pickedId: 'word:d3b3911a79', count: 1, streak: 2 }, // 0.25 hidden
-  { targetId: 'word:92226ca7db', pickedId: 'word:7225b79db5', count: 1, streak: 3 }, // 0.125 hidden
-  { targetId: 'word:b64af0c4f7', pickedId: 'word:f9f80b1a36', count: 1, streak: 0 }, // 1 (火事/火, built-in excluded)
-  { targetId: 'word:b442490fff', pickedId: 'word:d3b3911a79', count: 2, streak: 0 }, // 2 (大分/中々)
-  { targetId: 'word:b442490fff', pickedId: 'word:ab6fd5bdbb', count: 1, streak: 2 }, // 0.25 hidden (大分/十分)
-  { targetId: 'word:ada066edfd', pickedId: 'word:81b9c23c14', count: 4, streak: 0 }, // 4 (会う/会話, bonus capped at +3)
-  { targetId: 'word:9d8f862791', pickedId: 'word:537f8af3d6', count: 2, streak: 1 }, // 1 (一/一つ, built-in excluded)
-  { targetId: 'word:fc3bc1e6f1', pickedId: 'word:321963ed35', count: 2, streak: 2 }, // 0.5 (開く/開ける)
+  { targetId: 'kanji:日', pickedId: 'kanji:月', count: 3, streak: 0, shown: 5 }, // 3 (3/5)
+  { targetId: 'word:92226ca7db', pickedId: 'word:4806278f5b', count: 2, streak: 0, shown: 5 }, // 2 (2/5, 下げる/下りる)
+  { targetId: 'word:92226ca7db', pickedId: 'word:4a3152836b', count: 3, streak: 1, shown: 7 }, // 1.5 (3/7, 下げる/上がる)
+  { targetId: 'word:92226ca7db', pickedId: 'word:608037bdca', count: 2, streak: 1, shown: 4 }, // 1 (2/4, 下げる/下がる)
+  { targetId: 'word:92226ca7db', pickedId: 'word:ab6fd5bdbb', count: 2, streak: 2, shown: 6 }, // 0.5 (2/6, 下げる/十分)
+  { targetId: 'word:92226ca7db', pickedId: 'word:d3b3911a79', count: 1, streak: 2, shown: 4 }, // 0.25 hidden
+  { targetId: 'word:92226ca7db', pickedId: 'word:7225b79db5', count: 1, streak: 3, shown: 3 }, // 0.125 hidden
+  { targetId: 'word:b64af0c4f7', pickedId: 'word:f9f80b1a36', count: 1, streak: 0, shown: 2 }, // 1 (火事/火, built-in excluded)
+  { targetId: 'word:b442490fff', pickedId: 'word:d3b3911a79', count: 2, streak: 0, shown: 5 }, // 2 (大分/中々)
+  { targetId: 'word:b442490fff', pickedId: 'word:ab6fd5bdbb', count: 1, streak: 2, shown: 4 }, // 0.25 hidden (大分/十分)
+  { targetId: 'word:ada066edfd', pickedId: 'word:81b9c23c14', count: 4, streak: 0, shown: 6 }, // 4 (会う/会話, bonus capped at +3)
+  { targetId: 'word:9d8f862791', pickedId: 'word:537f8af3d6', count: 2, streak: 1, shown: 3 }, // 1 (一/一つ, built-in excluded)
+  { targetId: 'word:fc3bc1e6f1', pickedId: 'word:321963ed35', count: 2, streak: 2, shown: 5 }, // 0.5 (開く/開ける)
 ]
 
 const DEFINITION_EDITS: { itemKey: string; meanings: string[] }[] = [
@@ -258,6 +261,14 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
     }
   })
 
+  const optionShows: OptionShow[] = CONFUSION_SPECS.map((spec, i) => ({
+    id: `${spec.targetId}|${spec.pickedId}`,
+    targetId: spec.targetId,
+    optionId: spec.pickedId,
+    shown: spec.shown,
+    lastAt: nowMs - (i + 1) * 8 * HOUR_MS,
+  }))
+
   const definitionEdits: DefinitionEdit[] = DEFINITION_EDITS.map((e, i) => {
     requireItem(content, e.itemKey)
     return { ...e, updatedAt: nowMs - (i + 2) * DAY_MS }
@@ -363,6 +374,7 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
       cards,
       reviewLogs: logs,
       confusions,
+      optionShows,
       definitionEdits,
       settings,
       excludedPairs,
@@ -460,11 +472,11 @@ export function describeEverythingScenario(s: EverythingSummary): string[] {
     `Next lesson: ${s.nextLesson.join(' · ')} (${s.level.toUpperCase()} items in sequence order).`,
     `Cards: ${s.cards} (${s.introduced} introduced, ${s.suspended} suspended, ${s.leeches} leeches). ${s.progress.kanjiKnown} kanji known / ${s.progress.kanjiLearning} learning; ${s.progress.wordsKnown} words known / ${s.progress.wordsLearning} learning.`,
     `Definitions: ${s.edits} edits win in Browse, search, details, lessons and reviews — search "edited".`,
-    `Confusions: ${s.visibleConfusions} visible (weight ≥ 0.5), ${s.hiddenConfusions} trivial hidden. Open 下げる for a sorted 4-row card; 日 and 会う show the +3 bonus cap; 火事 and 一 show an already-excluded pair.`,
+    `Confusions: ${s.visibleConfusions} visible (weight ≥ 0.5), ${s.hiddenConfusions} trivial hidden, tinted red by weight. Open 下げる for a sorted 4-row card (2/5, 3/7, 2/4, 2/6 times); 日 and 会う show the +3 bonus cap; 火事 and 一 show an already-excluded pair.`,
     'Leeches: 会う (8 lapses) is auto-suspended on load; 一 (6 lapses) is pre-suspended; 開ける has 4 lapses (below threshold 5).',
     `Suspended: ${s.suspended} items — 下 is suspended while its words stay in play; 文 is an unintroduced placeholder.`,
     `Excluded pairs: ${s.excludedPairs} (${s.manualPairs} manual: 上手 × 下手). Tap "Exclude pair" on a confusion row to add one.`,
-    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts.`,
+    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; "Most confused" lists the top 10 pairs by weight and each opens the first item.`,
     `Review: ${s.dueNow} due, most overdue first; 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
   ]
 }

@@ -191,7 +191,12 @@ export function QuizRunner({
               disabled={isWrong || revealed}
               onClick={() => {
                 if (isCorrect) {
-                  onAnswer({ id: item.id, good: wrongIds.length === 0, wrongPicks: [...wrongIds] })
+                  onAnswer({
+                    id: item.id,
+                    good: wrongIds.length === 0,
+                    wrongPicks: [...wrongIds],
+                    shownIds: [...question.optionIds],
+                  })
                   setRevealed(true)
                 } else {
                   setWrongIds([...wrongIds, oid])

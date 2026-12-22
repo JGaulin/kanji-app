@@ -98,6 +98,7 @@ test('review undo: restores card, log, and confusions; works from the done scree
 
   expect(await readStore(page, 'reviewLogs')).toHaveLength(1)
   expect(await readStore(page, 'confusions')).not.toEqual([seededConfusion])
+  expect(await readStore(page, 'optionShows')).toHaveLength(3)
   const reviewedDay = (await readStore<{ id: string; due: number }>(page, 'cards')).find(
     (c) => c.id === 'kanji:日',
   )
@@ -109,6 +110,7 @@ test('review undo: restores card, log, and confusions; works from the done scree
   await expect(page.locator('[data-testid="lesson-quiz"] > p').first()).toContainText('2 left')
   expect(await readStore(page, 'reviewLogs')).toHaveLength(0)
   expect(await readStore(page, 'confusions')).toEqual([seededConfusion])
+  expect(await readStore(page, 'optionShows')).toHaveLength(0)
   expect((await readStore(page, 'cards')).find((c) => c.id === 'kanji:日')).toEqual(dayCard)
 
   // Answer both correctly, then undo from the Review complete screen.
@@ -191,6 +193,9 @@ test('detail confusions: lists weighted rows, links to items, excludes pairs', a
       confusion(nippon, 'kanji:日', 2, 0), // weight 2
       confusion(nippon, kyoo, 1, 0), // weight 1
     ],
+    optionShows: [
+      { id: 'kanji:日|kanji:月', targetId: 'kanji:日', optionId: 'kanji:月', shown: 10, lastAt: 1000 },
+    ],
   })
 
   await page.getByRole('button', { name: 'Browse' }).click()
@@ -203,13 +208,21 @@ test('detail confusions: lists weighted rows, links to items, excludes pairs', a
   await expect(rows).toHaveCount(3)
   const first = rows.nth(0)
   await expect(first).toContainText('月')
-  await expect(first).toContainText('Mixed up 4× (when this was shown)')
+  await expect(first).toContainText('Mixed up 4/10 times when this was shown')
   await expect(first).toContainText('weight 4')
   await expect(first).toContainText('adds +3 wrong-option score')
   await expect(cardEl).not.toContainText('火')
   const water = rows.filter({ hasText: '水' })
+  await expect(water).toContainText('Mixed up 1× when this was shown') // legacy row: no denominator
   await expect(water).toContainText('halved 1× (1 Good in a row, max 5)')
   await expect(water).toContainText('adds +0.5 wrong-option score')
+  // Red tint grows with weight.
+  const tint = async (loc: typeof first) =>
+    loc.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const firstTint = await tint(first)
+  const waterTint = await tint(water)
+  expect(firstTint).not.toBe(waterTint)
+  expect(firstTint).not.toBe('rgba(0, 0, 0, 0)')
 
   // Row links to the other item's detail.
   await rows.filter({ hasText: '月' }).locator('button.link-row').click()
@@ -234,7 +247,7 @@ test('detail confusions: lists weighted rows, links to items, excludes pairs', a
   await expect(page.locator('.detail-word')).toHaveText('日本')
   const wordCard = page.getByTestId('confusions-card')
   await expect(wordCard.locator('.confusion-row')).toHaveCount(2)
-  await expect(wordCard).toContainText('Mixed up 2× (when this was shown)')
+  await expect(wordCard).toContainText('Mixed up 2× when this was shown')
   await wordCard.locator('button.link-row').filter({ hasText: '今日' }).click()
   await expect(page.locator('.detail-word')).toHaveText('今日')
 })
@@ -269,4 +282,39 @@ test('definition edits win in browse rows and search', async ({ page }) => {
   await expect(
     page.locator('.kanji-grid').getByRole('button', { name: '日', exact: true }),
   ).toBeVisible()
+})
+
+test('option appearances: answered quiz increments denominator for shown options', async ({
+  page,
+}) => {
+  await importBackup(page, {
+    cards: [card('kanji:日', 'kanji', '日', 1000)],
+  })
+  await page.getByRole('button', { name: /Review \(1 due\)/ }).click()
+  await expect(page.locator('.prompt-stage')).toContainText('日')
+  const dayRight = page.locator('.quiz-option:enabled').filter({ hasText: /^day · sun/ })
+  const enabled = page.locator('.quiz-option:enabled')
+  const texts = await enabled.allTextContents()
+  const wrongIndex = texts.findIndex((t) => !t.trim().startsWith('day · sun'))
+  await enabled.nth(wrongIndex).click()
+  await dayRight.click()
+  await expect(page.getByTestId('review-done')).toBeVisible({ timeout: 5000 })
+
+  const shows = await readStore<{ id: string; targetId: string; optionId: string; shown: number }>(
+    page,
+    'optionShows',
+  )
+  expect(shows).toHaveLength(3)
+  expect(shows.every((s) => s.targetId === 'kanji:日' && s.shown === 1)).toBe(true)
+  const confusion = (await readStore<{ pickedId: string; count: number }>(page, 'confusions'))[0]
+  expect(confusion.count).toBe(1)
+  expect(shows.some((s) => s.optionId === confusion.pickedId)).toBe(true)
+
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Browse' }).click()
+  await page.getByTestId('level-n5').click()
+  await page.getByTestId('kanji-grid').getByRole('button', { name: '日' }).click()
+  await expect(page.getByTestId('confusions-card')).toContainText(
+    'Mixed up 1/1 times when this was shown',
+  )
 })

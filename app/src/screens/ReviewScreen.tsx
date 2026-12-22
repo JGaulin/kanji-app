@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Content } from '../content/types'
-import { db, type Card, type Confusion } from '../db/db'
+import { db, type Card, type Confusion, type OptionShow } from '../db/db'
 import { now } from '../lib/clock'
 import { endOfLocalDay } from '../lib/stats'
+import { incrementOptionShows, optionShowKey } from '../lib/optionShows'
 import type { AppSettings } from '../settings/settings'
 import { leechOutcome } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
@@ -31,6 +32,8 @@ interface UndoEntry {
   counted: boolean
   /** Confusion rows touched by the answer, with their prior values. */
   confusionsBefore: Map<string, Confusion | undefined>
+  /** Option appearance rows touched by the answer, with their prior values. */
+  optionShowsBefore: Map<string, OptionShow | undefined>
   /** Session-local confusion weights before the answer. */
   confusionsLocalBefore: Map<string, number>
 }
@@ -116,8 +119,9 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         }
         const confusionsLocalBefore = new Map(confusionsLocalRef.current)
         const confusionsBefore = new Map<string, Confusion | undefined>()
+        const optionShowsBefore = new Map<string, OptionShow | undefined>()
         let logId: number | undefined
-        await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+        await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, db.optionShows, async () => {
           // Snapshot every confusion row this answer will touch so Undo can restore it.
           const affected = new Set<string>()
           for (const picked of result.wrongPicks) affected.add([card.id, picked].sort().join('|'))
@@ -126,6 +130,18 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
             for (const row of rows) affected.add(row.id)
           }
           for (const id of affected) confusionsBefore.set(id, await db.confusions.get(id))
+
+          // Option appearance tracking (directed target -> shown option).
+          const shownOptions = (result.shownIds ?? []).filter((id) => id !== card.id)
+          for (const optionId of shownOptions) {
+            const key = optionShowKey(card.id, optionId)
+            optionShowsBefore.set(key, await db.optionShows.get(key))
+          }
+          const legacyCounts = new Map<string, number>()
+          for (const optionId of shownOptions) {
+            const row = await db.confusions.get([card.id, optionId].sort().join('|'))
+            legacyCounts.set(optionId, row?.count ?? 0)
+          }
 
           await db.cards.put(updated)
           logId = await db.reviewLogs.add({
@@ -152,12 +168,25 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
               await db.confusions.put({ ...row, streak: (row.streak ?? 0) + 1 })
             }
           }
+          if (shownOptions.length > 0) {
+            const existingShows = new Map<string, OptionShow>()
+            for (const [key, prev] of optionShowsBefore) if (prev) existingShows.set(key, prev)
+            const updates = incrementOptionShows(
+              existingShows,
+              card.id,
+              shownOptions,
+              t,
+              (optionId) => legacyCounts.get(optionId) ?? 0,
+            )
+            await db.optionShows.bulkPut(updates)
+          }
         })
         undoStackRef.current.push({
           card,
           logId,
           counted: false,
           confusionsBefore,
+          optionShowsBefore,
           confusionsLocalBefore,
         })
         setCanUndo(true)
@@ -216,12 +245,16 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     const entry = undoStackRef.current[undoStackRef.current.length - 1]
     if (!entry) return
     try {
-      await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+      await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, db.optionShows, async () => {
         await db.cards.put(entry.card)
         if (entry.logId != null) await db.reviewLogs.delete(entry.logId)
         for (const [id, prev] of entry.confusionsBefore) {
           if (prev) await db.confusions.put(prev)
           else await db.confusions.delete(id)
+        }
+        for (const [id, prev] of entry.optionShowsBefore) {
+          if (prev) await db.optionShows.put(prev)
+          else await db.optionShows.delete(id)
         }
       })
     } catch (e) {

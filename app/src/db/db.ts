@@ -33,6 +33,19 @@ export interface Confusion {
   streak?: number
 }
 
+/**
+ * How many times an option was displayed for a target (directed: targetId
+ * shown, optionId offered as a distractor). Used for the "Mixed up 2/5 times"
+ * ratio; only counts answers recorded since this table was added.
+ */
+export interface OptionShow {
+  id: string // `${targetId}|${optionId}`
+  targetId: string
+  optionId: string
+  shown: number
+  lastAt: number
+}
+
 export interface DefinitionEdit {
   itemKey: string // "word:1234" | "kanji:日"
   meanings: string[]
@@ -56,6 +69,7 @@ export class KanjiDB extends Dexie {
   cards!: EntityTable<Card, 'id'>
   reviewLogs!: EntityTable<ReviewLog, 'id'>
   confusions!: EntityTable<Confusion, 'id'>
+  optionShows!: EntityTable<OptionShow, 'id'>
   definitionEdits!: EntityTable<DefinitionEdit, 'itemKey'>
   settings!: EntityTable<Setting, 'key'>
   excludedPairs!: EntityTable<ExcludedPair, 'id'>
@@ -72,6 +86,9 @@ export class KanjiDB extends Dexie {
     this.version(2).stores({
       excludedPairs: 'id',
     })
+    this.version(3).stores({
+      optionShows: 'id, targetId',
+    })
   }
 }
 
@@ -81,6 +98,7 @@ export const TABLES = [
   'cards',
   'reviewLogs',
   'confusions',
+  'optionShows',
   'definitionEdits',
   'settings',
   'excludedPairs',
