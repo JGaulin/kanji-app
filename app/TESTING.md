@@ -11,11 +11,51 @@ All commands run from the `app/` folder.
 | `npm run test:e2e` | Taps through the real built app in WebKit (Safari engine) at iPhone size |
 | `npm run test:all` | Both. Should pass before testing on the phone. |
 
-## 2. Mac browser
+## 2. Local test lab (Mac browser, no deploy)
 
-`npm run dev` → open http://localhost:5173. Use Safari → Develop → Enter Responsive Design Mode
-for iPhone size. The yellow **Dev panel** lets you fake the date, seed cards, make all due,
-inspect, and wipe data.
+```bash
+npm run lab          # starts the dev server and opens http://localhost:5173
+# or: npm run dev    # then open http://localhost:5173 yourself
+```
+
+The local tab is a dev build: Home shows the yellow **Dev panel**. Its data lives
+in this browser on `localhost` only — a different origin from the deployed app —
+so loading samples or wiping data here never touches your real progress/backups.
+Code changes hot-reload in the tab; no `npm run build` or Netlify upload is needed
+while testing.
+
+### Synthetic "Everything" scenario
+
+Home → Dev panel → **Load "Everything" scenario** (confirm; the tab reloads). It
+replaces localhost data with a deterministic synthetic sample that covers every
+feature. The Dev panel's **What to check** list is generated from the same data.
+
+- **Home**: `New Lesson (133 left in N4 · 13%)` — all of N5 plus the first 80 N4
+  items introduced; `Review (13 due)`, `Due later today: 2 · Due tomorrow: 3`,
+  30-day retention populated.
+- **Lesson**: the next 4 items are `京`, `目`, `目 (め)`, `通` (N4). Finish it to
+  test teach → quiz, retry-until-correct, suspend-after-wrong, undo, auto-advance.
+- **Review**: 13 due, most overdue first (日, 下げる, 今日, 月, …). 今日 has edited
+  multi-definition options; Undo last works in the quiz and on the complete
+  screen; the leech 会う is auto-suspended on load.
+- **Browse / details**: 月, 今日 and 文 have edited definitions (search "edited").
+  Open 下げる → Confusions shows 4 rows sorted by weight (2, 1.5, 1, 0.5) and
+  hides 2 trivial rows; 日 (3.0) and 会う (4.0) show the +3 score-bonus cap;
+  火事 and 一 show an already-excluded pair; "Exclude pair" adds to Settings →
+  Excluded pairs.
+- **Manage**: Suspended has 5 items (下 is suspended while its words stay in
+  play; 文 is an unintroduced placeholder); Leeches has 会う (8 lapses) and 一
+  (6 lapses), while 開ける has 4 lapses (below the threshold 5); Excluded pairs
+  has 1,598 (1 manual: 上手 × 下手).
+- **Stats**: heatmap, status pie, known-by-level, forecast (30d/1y/All) and
+  review history (30d/1y/All) all have data.
+- **Settings / backup**: audio autoplay off, auto-backup interval 72h. The fake
+  date controls in the Dev panel make the interval due: tap **+7 days**, then
+  finish a lesson or review to test the auto-backup download. Export / Import /
+  Verify work as usual.
+
+Load the scenario again to reset it; **Wipe data** clears localhost. To check a
+real backup, use Home → **Import backup** (or **Verify a backup file…**).
 
 ## 3. Real iPhone (home Wi-Fi, no internet hosting)
 

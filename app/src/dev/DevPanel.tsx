@@ -1,10 +1,16 @@
-import { useState } from 'react'
-import { downloadBackupFile, latestChangeAt } from '../backup/backup'
+import { useEffect, useState } from 'react'
+import { downloadBackupFile, importBackup, latestChangeAt } from '../backup/backup'
 import { loadSettings } from '../settings/settings'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
 import { buildGradientDemoCards } from './demoCards'
+import {
+  buildEverythingScenario,
+  describeEverythingScenario,
+  EVERYTHING_SCENARIO_TITLE,
+  summarizeEverythingScenario,
+} from './scenario'
 
 // Development-only tools. Never shown in the production build.
 export function DevPanel({
@@ -16,9 +22,41 @@ export function DevPanel({
 }) {
   const [, force] = useState(0)
   const [dump, setDump] = useState('')
+  const [guide, setGuide] = useState<string[] | null>(null)
   const update = () => {
     force((n) => n + 1)
     onChange()
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    loadContent()
+      .then((content) => {
+        if (cancelled) return
+        const t = now()
+        const summary = summarizeEverythingScenario(buildEverythingScenario(content, t), content, t)
+        setGuide(describeEverythingScenario(summary))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  /** Replace localhost data with the synthetic Everything sample, then reload. */
+  async function loadEverythingScenario() {
+    if (
+      !confirm(
+        `Replace all local data in this browser with the synthetic "${EVERYTHING_SCENARIO_TITLE}" test scenario?`,
+      )
+    ) {
+      return
+    }
+    const content = await loadContent()
+    resetClock()
+    const backup = buildEverythingScenario(content, now())
+    await importBackup(db, backup)
+    location.reload()
   }
 
   async function seed() {
@@ -105,6 +143,27 @@ export function DevPanel({
   return (
     <section className="card dev-panel">
       <h2>🛠 Dev panel</h2>
+      <div className="scenario-section">
+        <h3>Test scenario</h3>
+        <button data-testid="load-scenario" onClick={loadEverythingScenario}>
+          Load "{EVERYTHING_SCENARIO_TITLE}" scenario
+        </button>
+        <p className="muted small">
+          Synthetic sample (N5 + N4, confusions, leeches, edits, history). Replaces data in this
+          browser only.
+        </p>
+        {guide && (
+          <details className="scenario-guide">
+            <summary>What to check</summary>
+            <ul>
+              {guide.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+      <hr />
       <div className="muted">
         Fake date: {new Date(now()).toDateString()} {offsetDays !== 0 && `(${offsetDays > 0 ? '+' : ''}${offsetDays} days)`}
       </div>

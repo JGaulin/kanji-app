@@ -38,16 +38,18 @@ Dexie (IndexedDB), `ts-fsrs`. No backend, no accounts, no tracking.
 ```bash
 cd app
 npm install
-npm run dev          # http://localhost:5173
+npm run lab          # local test lab: opens http://localhost:5173 (Dev panel + scenarios)
+npm run dev          # same dev server without opening a browser
 npm test             # unit tests
 npm run test:e2e     # WebKit end-to-end at iPhone size
 npm run test:all     # typecheck + unit + e2e
 npm run data         # regenerate dictionary content (app/data-pipeline)
 ```
 
-Phone testing over home Wi-Fi with a local mkcert HTTPS setup is documented
-in [`app/TESTING.md`](app/TESTING.md). The full project plan, design
-decisions and roadmap live in [`PLAN.md`](PLAN.md).
+Local Mac browser testing with the synthetic "Everything" sample, and phone
+testing over home Wi-Fi with a local mkcert HTTPS setup, are documented in
+[`app/TESTING.md`](app/TESTING.md). The full project plan, design decisions and
+roadmap live in [`PLAN.md`](PLAN.md).
 
 ## Deploy
 

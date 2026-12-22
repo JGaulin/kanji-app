@@ -9,14 +9,16 @@ with JSON export/import backups.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run lab          # local test lab: opens http://localhost:5173 (Dev panel + scenarios)
+npm run dev          # same dev server without opening a browser
 npm test             # unit tests
 npm run test:e2e     # WebKit e2e at iPhone size
 npm run test:all     # typecheck + unit + e2e
 ```
 
-Phone testing over home Wi-Fi (mkcert HTTPS, "Kanji DEV" copy):
-see `TESTING.md`.
+Local Mac browser testing and the synthetic "Everything" scenario are described
+in `TESTING.md`. Phone testing over home Wi-Fi (mkcert HTTPS, "Kanji DEV" copy)
+is also in `TESTING.md`.
 
 ## Content data
 

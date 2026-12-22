@@ -95,6 +95,11 @@ button:active, .button:active { transform: scale(0.98); }
 .secondary { background: var(--card); color: inherit; border: 1px solid var(--card-border); box-shadow: none; }
 .danger { background: #d23c3c; }
 .dev-panel { border: 2px dashed #f0be28; }
+.scenario-section h3 { margin: 10px 0 4px; font-size: 15px; }
+.scenario-guide { font-size: 12px; margin-top: 6px; }
+.scenario-guide summary { cursor: pointer; }
+.scenario-guide ul { margin: 4px 0 0 16px; padding: 0; }
+.scenario-guide li { margin: 3px 0; }
 .dump { font-size: 11px; overflow: auto; max-height: 300px; white-space: pre-wrap; }
 .back { margin-bottom: 6px; }
 .toast {
