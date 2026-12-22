@@ -311,7 +311,9 @@ test('option appearances: answered quiz increments denominator for shown options
   expect(shows.some((s) => s.optionId === confusion.pickedId)).toBe(true)
 
   await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('button', { name: /New Lesson/ })).toBeVisible()
   await page.getByRole('button', { name: 'Browse' }).click()
+  await expect(page.getByTestId('browse-search')).toBeVisible()
   await page.getByTestId('level-n5').click()
   await page.getByTestId('kanji-grid').getByRole('button', { name: '日' }).click()
   await expect(page.getByTestId('confusions-card')).toContainText(

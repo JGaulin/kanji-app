@@ -476,7 +476,7 @@ export function describeEverythingScenario(s: EverythingSummary): string[] {
     'Leeches: 会う (8 lapses) is auto-suspended on load; 一 (6 lapses) is pre-suspended; 開ける has 4 lapses (below threshold 5).',
     `Suspended: ${s.suspended} items — 下 is suspended while its words stay in play; 文 is an unintroduced placeholder.`,
     `Excluded pairs: ${s.excludedPairs} (${s.manualPairs} manual: 上手 × 下手). Tap "Exclude pair" on a confusion row to add one.`,
-    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; "Most confused" lists the top 10 pairs by weight (e.g. `4/6 · weight 4`), red-tinted, and each opens the first item.`,
+    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; "Most confused" lists the top 10 pairs by weight (e.g. 4/6 · weight 4), red-tinted, and each opens the first item.`,
     `Review: ${s.dueNow} due, most overdue first; 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
   ]
 }
