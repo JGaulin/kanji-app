@@ -3,7 +3,7 @@ import type { Content, Level } from '../content/types'
 import { LEVELS } from '../content/types'
 import { db, type Card, type Confusion } from '../db/db'
 import { now } from '../lib/clock'
-import { formatWeight, topConfusedPairs } from '../lib/confusions'
+import { confusionTint, formatWeight, topConfusedPairs } from '../lib/confusions'
 import {
   dueForecast,
   heatmapWeeks,
@@ -172,31 +172,6 @@ export function StatsScreen({
         <p className="muted small">New = not yet introduced. Young = 7–21 day stability, Mature = 21+ days.</p>
       </section>
 
-      <section className="card" data-testid="most-confused">
-        <h2>Most confused</h2>
-        {mostConfused.length === 0 ? (
-          <p className="muted small">No confused pairs yet — wrong quiz picks will appear here.</p>
-        ) : (
-          <ul className="plain-list">
-            {mostConfused.map((p) => (
-              <li key={`${p.targetId}|${p.pickedId}`}>
-                <button
-                  className="link-row confused-pair-row"
-                  onClick={() => onOpenItem?.(p.targetId)}
-                >
-                  <span className="confused-pair-names">
-                    <b>{itemLabel(content, p.targetId)}</b> ↔ <b>{itemLabel(content, p.pickedId)}</b>
-                  </span>
-                  <span className="muted small">
-                    {p.count}× · weight {formatWeight(p.weight)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section className="card">
         <h2>Known by level</h2>
         {perLevel.map((r) => (
@@ -315,6 +290,36 @@ export function StatsScreen({
           {' · '}
           {forecast.reduce((a, b) => a + b, 0)} in this range — tap a bar for its day
         </p>
+      </section>
+
+      <section className="card" data-testid="most-confused">
+        <h2>Most confused</h2>
+        {mostConfused.length === 0 ? (
+          <p className="muted small">No confused pairs yet — wrong quiz picks will appear here.</p>
+        ) : (
+          <ul className="plain-list">
+            {mostConfused.map((p) => (
+              <li
+                key={`${p.targetId}|${p.pickedId}`}
+                className="most-confused-row"
+                data-weight={formatWeight(p.weight)}
+                style={{ backgroundColor: confusionTint(p.weight) }}
+              >
+                <button
+                  className="link-row confused-pair-row"
+                  onClick={() => onOpenItem?.(p.targetId)}
+                >
+                  <span className="confused-pair-names">
+                    <b>{itemLabel(content, p.targetId)}</b> ↔ <b>{itemLabel(content, p.pickedId)}</b>
+                  </span>
+                  <span className="muted small">
+                    {p.count}× · weight {formatWeight(p.weight)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

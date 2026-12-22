@@ -60,7 +60,7 @@ test('Everything scenario: home, next lesson, review queue, confusion card', asy
   const rows = card.locator('.confusion-row')
   await expect(rows).toHaveCount(4)
   await expect(rows.nth(0)).toContainText('下りる')
-  await expect(rows.nth(0)).toContainText('Mixed up 2/5 times when this was shown')
+  await expect(rows.nth(0)).toContainText('Mixed up 2/5 times')
   await expect(rows.nth(0)).toContainText('weight 2')
   await expect(rows.nth(1)).toContainText('上がる')
   await expect(rows.nth(1)).toContainText('weight 1.5')
@@ -88,8 +88,20 @@ test('Everything scenario: Statistics most confused list ranks by weight and ope
   await page.getByRole('button', { name: 'Statistics' }).click()
   const list = page.getByTestId('most-confused')
   await expect(list).toContainText('Most confused')
+  // Most confused is the last card on the Statistics page.
+  await expect(page.locator('.detail-screen > .card').last()).toHaveAttribute(
+    'data-testid',
+    'most-confused',
+  )
   const rows = list.locator('.confused-pair-row')
   await expect(rows).toHaveCount(10)
+  // Same red tint as the detail-page confusion rows: strong for weight 4, light for weight 0.5.
+  const rowBg = (i: number) =>
+    list.locator('.most-confused-row').nth(i).evaluate((el) => getComputedStyle(el).backgroundColor)
+  const topBg = await rowBg(0)
+  const lastBg = await rowBg(9)
+  expect(topBg).toBe('rgba(220, 38, 38, 0.4)')
+  expect(lastBg).toBe('rgba(220, 38, 38, 0.06)')
   await expect(rows.nth(0)).toContainText('会う')
   await expect(rows.nth(0)).toContainText('会話')
   await expect(rows.nth(0)).toContainText('4× · weight 4')

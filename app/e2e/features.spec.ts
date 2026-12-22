@@ -208,12 +208,12 @@ test('detail confusions: lists weighted rows, links to items, excludes pairs', a
   await expect(rows).toHaveCount(3)
   const first = rows.nth(0)
   await expect(first).toContainText('月')
-  await expect(first).toContainText('Mixed up 4/10 times when this was shown')
+  await expect(first).toContainText('Mixed up 4/10 times')
   await expect(first).toContainText('weight 4')
   await expect(first).toContainText('adds +3 wrong-option score')
   await expect(cardEl).not.toContainText('火')
   const water = rows.filter({ hasText: '水' })
-  await expect(water).toContainText('Mixed up 1× when this was shown') // legacy row: no denominator
+  await expect(water).toContainText('Mixed up 1×') // legacy row: no denominator
   await expect(water).toContainText('halved 1× (1 Good in a row, max 5)')
   await expect(water).toContainText('adds +0.5 wrong-option score')
   // Red tint grows with weight.
@@ -247,7 +247,7 @@ test('detail confusions: lists weighted rows, links to items, excludes pairs', a
   await expect(page.locator('.detail-word')).toHaveText('日本')
   const wordCard = page.getByTestId('confusions-card')
   await expect(wordCard.locator('.confusion-row')).toHaveCount(2)
-  await expect(wordCard).toContainText('Mixed up 2× when this was shown')
+  await expect(wordCard).toContainText('Mixed up 2×')
   await wordCard.locator('button.link-row').filter({ hasText: '今日' }).click()
   await expect(page.locator('.detail-word')).toHaveText('今日')
 })
@@ -315,6 +315,6 @@ test('option appearances: answered quiz increments denominator for shown options
   await page.getByTestId('level-n5').click()
   await page.getByTestId('kanji-grid').getByRole('button', { name: '日' }).click()
   await expect(page.getByTestId('confusions-card')).toContainText(
-    'Mixed up 1/1 times when this was shown',
+    'Mixed up 1/1 times',
   )
 })

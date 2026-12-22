@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { downloadBackupFile, importBackup, latestChangeAt } from '../backup/backup'
+import { downloadBackupFile, latestChangeAt } from '../backup/backup'
 import { loadSettings } from '../settings/settings'
 import { loadContent } from '../content/content'
 import { db } from '../db/db'
 import { advanceDays, getClockOffset, now, resetClock } from '../lib/clock'
 import { buildGradientDemoCards } from './demoCards'
+import { installEverythingScenario } from './lab'
 import {
   buildEverythingScenario,
   describeEverythingScenario,
@@ -53,9 +54,7 @@ export function DevPanel({
       return
     }
     const content = await loadContent()
-    resetClock()
-    const backup = buildEverythingScenario(content, now())
-    await importBackup(db, backup)
+    await installEverythingScenario(content)
     location.reload()
   }
 

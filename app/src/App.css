@@ -171,19 +171,34 @@ button:active, .button:active { transform: scale(0.98); }
   text-align: left; padding: 8px 4px;
 }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.confusion-row {
+.confusion-row, .most-confused-row {
   padding: 8px 10px; margin: 6px 0; border-radius: 10px;
 }
-.confusion-row:first-child { margin-top: 0; }
-.confusion-row:last-child { margin-bottom: 0; }
+.confusion-row:first-child, .most-confused-row:first-child { margin-top: 0; }
+.confusion-row:last-child, .most-confused-row:last-child { margin-bottom: 0; }
 .confusion-row .link-row { margin: 0; padding: 4px 0; }
 .confusion-row p { margin: 2px 0 6px; }
+.most-confused-row .confused-pair-row { margin: 0; padding: 2px 0; border-top: 0; }
 .confused-pair-row {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  padding: 8px 4px; margin: 0; border-top: 1px solid var(--card-border);
+  padding: 8px 4px; margin: 0;
 }
-.confused-pair-row:first-child { border-top: 0; }
 .confused-pair-names { font-size: 16px; }
+.dev-lab-bar {
+  position: fixed; top: 12px; right: 12px; z-index: 100;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.dev-lab-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+  background: #f0be28; color: #111; padding: 2px 8px; border-radius: 99px;
+}
+.dev-lab-bar button {
+  margin: 0; background: #f0be28; color: #111; font-weight: 700;
+  border: 2px solid #8a6d0b; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+@media (max-width: 720px) {
+  .dev-lab-bar { top: auto; bottom: 72px; right: 8px; }
+}
 .chip {
   margin: 0; font-size: 26px; padding: 8px 14px; background: var(--card); color: inherit;
   border: 1px solid var(--card-border);

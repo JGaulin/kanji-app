@@ -46,9 +46,9 @@ npm run test:all     # typecheck + unit + e2e
 npm run data         # regenerate dictionary content (app/data-pipeline)
 ```
 
-Local Mac browser testing with the synthetic "Everything" sample, and phone
-testing over home Wi-Fi with a local mkcert HTTPS setup, are documented in
-[`app/TESTING.md`](app/TESTING.md). The full project plan, design decisions and
+Local Mac browser testing with the auto-preloaded synthetic "Everything" sample
+(plus an outside-the-app reset button), and phone testing over home Wi-Fi with a
+local mkcert HTTPS setup, are documented in [`app/TESTING.md`](app/TESTING.md). The full project plan, design decisions and
 roadmap live in [`PLAN.md`](PLAN.md).
 
 ## Deploy

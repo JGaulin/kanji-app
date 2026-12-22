@@ -26,9 +26,14 @@ while testing.
 
 ### Synthetic "Everything" scenario
 
-Home → Dev panel → **Load "Everything" scenario** (confirm; the tab reloads). It
-replaces localhost data with a deterministic synthetic sample that covers every
-feature. The Dev panel's **What to check** list is generated from the same data.
+The lab **preloads the "Everything" scenario automatically** on startup (when the
+localhost DB doesn't already hold it), so the tab opens straight into the sample
+with every feature populated. Refreshing keeps your progress on top of it. A big
+yellow **↻ Reset "Everything" scenario** button floats outside the app (top-right
+of the browser tab on a wide window) to rebuild the sample at any time; the Dev
+panel's **Load "Everything" scenario** button does the same from inside the app.
+The sample is deterministic and synthetic. The Dev panel's **What to check** list
+is generated from the same data.
 
 - **Home**: `New Lesson (133 left in N4 · 13%)` — all of N5 plus the first 80 N4
   items introduced; `Review (13 due)`, `Due later today: 2 · Due tomorrow: 3`,
@@ -41,17 +46,16 @@ feature. The Dev panel's **What to check** list is generated from the same data.
 - **Browse / details**: 月, 今日 and 文 have edited definitions (search "edited").
   Open 下げる → Confusions shows 4 rows sorted by weight (2, 1.5, 1, 0.5) and
   hides 2 trivial rows; each row is tinted red more strongly as weight grows and
-  shows "Mixed up 2/5 times when this was shown" (wrong picks / times that
-  option appeared). 日 (3.0) and 会う (4.0) show the +3 score-bonus cap; 火事
-  and 一 show an already-excluded pair; "Exclude pair" adds to Settings →
-  Excluded pairs.
+  shows "Mixed up 2/5 times" (wrong picks / times that option appeared). 日
+  (3.0) and 会う (4.0) show the +3 score-bonus cap; 火事 and 一 show an
+  already-excluded pair; "Exclude pair" adds to Settings → Excluded pairs.
 - **Manage**: Suspended has 5 items (下 is suspended while its words stay in
   play; 文 is an unintroduced placeholder); Leeches has 会う (8 lapses) and 一
   (6 lapses), while 開ける has 4 lapses (below the threshold 5); Excluded pairs
   has 1,598 (1 manual: 上手 × 下手).
-- **Stats**: heatmap, status pie, Most confused (top 10 pairs by weight, each
-  row opens the first item), known-by-level, forecast (30d/1y/All) and review
-  history (30d/1y/All) all have data.
+- **Stats**: heatmap, status pie, known-by-level, forecast (30d/1y/All), review
+  history (30d/1y/All), and at the end Most confused (top 10 pairs by weight,
+  red-tinted like the detail rows; each row opens the first item).
 - **Settings / backup**: audio autoplay off, auto-backup interval 72h. The fake
   date controls in the Dev panel make the interval due: tap **+7 days**, then
   finish a lesson or review to test the auto-backup download. Export / Import /

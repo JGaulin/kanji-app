@@ -92,8 +92,7 @@ function ConfusionCard({
                 <span className="muted">{label.sub}</span>
               </button>
               <p className="muted small">
-                {tracked ? `Mixed up ${d.count}/${d.shown} times` : `Mixed up ${d.count}×`}{' '}
-                {d.asTarget ? 'when this was shown' : 'when the other was shown'} · weight{' '}
+                {tracked ? `Mixed up ${d.count}/${d.shown} times` : `Mixed up ${d.count}×`} · weight{' '}
                 {formatWeight(d.weight)} · adds +
                 {formatWeight(distractorScoreBonus(d.weight))} wrong-option score
                 {halvings > 0
