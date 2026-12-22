@@ -1,4 +1,5 @@
 import type { Card } from '../db/db'
+import { cardDirection, isReviewableCard } from './cards'
 
 export interface ProgressStats {
   kanjiKnown: number
@@ -40,7 +41,7 @@ export function summarizeActivity(
   let dueLaterToday = 0
   let dueTomorrow = 0
   for (const c of cards) {
-    if (c.suspended || c.fsrs == null) continue
+    if (!isReviewableCard(c)) continue
     if (c.due > nowMs && c.due < midnight) dueLaterToday++
     else if (c.due >= midnight && c.due < nextMidnight) dueTomorrow++
   }
@@ -78,6 +79,9 @@ export function statusBreakdown(cards: Iterable<Card>, totalItems: number): Stat
   const out: StatusBreakdown = { newItems: 0, learning: 0, young: 0, mature: 0, suspended: 0 }
   let accounted = 0
   for (const c of cards) {
+    // Item-level status is tracked from the forward card only, so reverse cards
+    // never double-count an item.
+    if (cardDirection(c.id) === 'reverse') continue
     if (c.suspended) {
       out.suspended++
       accounted++
@@ -150,7 +154,7 @@ export function historyDays(logs: Iterable<{ timestamp: number }>, nowMs: number
 export function dueForecast(cards: Iterable<Card>, nowMs: number, days = 8): number[] {
   const buckets = new Array<number>(Math.max(1, days)).fill(0)
   for (const c of cards) {
-    if (c.suspended || c.fsrs == null) continue
+    if (!isReviewableCard(c)) continue
     const day = Math.floor((c.due - nowMs) / DAY_MS)
     if (day <= 0) buckets[0]++
     else if (day < buckets.length) buckets[day]++
@@ -162,7 +166,7 @@ export function dueForecast(cards: Iterable<Card>, nowMs: number, days = 8): num
 export function maxDueDays(cards: Iterable<Card>, nowMs: number): number {
   let max = 30
   for (const c of cards) {
-    if (c.suspended || c.fsrs == null) continue
+    if (!isReviewableCard(c)) continue
     const day = Math.floor((c.due - nowMs) / DAY_MS) + 1
     if (day > max) max = day
   }
@@ -193,6 +197,9 @@ export function reviewHistory(
 export function summarizeCards(cards: Iterable<Card>): ProgressStats {
   const s: ProgressStats = { kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0 }
   for (const c of cards) {
+    // Item-level progress counts the forward card only (reverse cards have
+    // their own FSRS schedule and must not double-count the item).
+    if (cardDirection(c.id) === 'reverse') continue
     if (c.fsrs == null && c.learnedAt <= 0) continue
     const stability = (c.fsrs as { stability?: number } | null)?.stability ?? 0
     const known = stability > KNOWN_STABILITY_DAYS

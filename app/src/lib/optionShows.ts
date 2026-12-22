@@ -1,8 +1,13 @@
-import type { OptionShow } from '../db/db'
+import type { CardDirection, OptionShow } from '../db/db'
 
 /** Directed key: target item shown, option offered as a distractor. */
-export function optionShowKey(targetId: string, optionId: string): string {
-  return `${targetId}|${optionId}`
+export function optionShowKey(
+  targetId: string,
+  optionId: string,
+  direction: CardDirection = 'forward',
+): string {
+  const key = `${targetId}|${optionId}`
+  return direction === 'reverse' ? `reverse:${key}` : key
 }
 
 /**
@@ -18,16 +23,24 @@ export function incrementOptionShows(
   shownOptionIds: Iterable<string>,
   t: number,
   legacyCount: (optionId: string) => number,
+  direction: CardDirection = 'forward',
 ): OptionShow[] {
   const out: OptionShow[] = []
   const seen = new Set<string>()
   for (const optionId of shownOptionIds) {
     if (optionId === targetId || seen.has(optionId)) continue
     seen.add(optionId)
-    const id = optionShowKey(targetId, optionId)
+    const id = optionShowKey(targetId, optionId, direction)
     const prev = existing.get(id)
     const shown = prev ? prev.shown + 1 : Math.max(1, legacyCount(optionId) + 1)
-    out.push({ id, targetId, optionId, shown, lastAt: t })
+    out.push({
+      id,
+      targetId,
+      optionId,
+      ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
+      shown,
+      lastAt: t,
+    })
   }
   return out
 }

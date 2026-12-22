@@ -14,20 +14,20 @@ import {
 import { promptFontSize } from '../lib/promptSize'
 
 import { leechClass, statusClass, statusInfo, statusStyle } from '../lib/status'
+import { reverseCardId } from '../lib/cards'
 
 interface DetailCommon {
   content: Content
   cardsById?: Map<string, Card>
-  suspended?: boolean
-  onToggleSuspend?: () => void
+  onToggleCardSuspend?: (cardId: string) => void
   excludedPairKeys?: ReadonlySet<string>
   onExcludePair?: (aId: string, bId: string) => void
   meaningOverrides?: ReadonlyMap<string, string[]>
   onSaveDefinitions?: (id: string, meanings: string[]) => void
   onResetDefinitions?: (id: string) => void
-  hasCard?: boolean
-  onResetCard?: () => void
-  confusionDetails?: readonly ConfusionDetail[]
+  onResetCard?: (cardId: string, label: string) => void
+  confusionDetailsForward?: readonly ConfusionDetail[]
+  confusionDetailsReverse?: readonly ConfusionDetail[]
 }
 
 function itemLabel(
@@ -52,10 +52,92 @@ function itemLabel(
   return { main: id, sub: '', level: '' }
 }
 
+function cardStatusText(card: Card | undefined, isReverse: boolean): string {
+  if (!card) {
+    return isReverse
+      ? 'Not created yet — appears after a Good forward review schedules ≥28 days'
+      : 'Not learned yet'
+  }
+  if (card.fsrs == null && card.learnedAt <= 0) {
+    return card.suspended ? 'Suspended · not introduced' : 'Not learned yet'
+  }
+  if (card.suspended) return card.leech ? 'Suspended · leech' : 'Suspended'
+  const fsrs = card.fsrs as { stability?: number } | null
+  if (!fsrs) return card.leech ? 'Leech · new, due now' : 'New · due now'
+  const stability = fsrs.stability ?? 0
+  const base =
+    stability > 7
+      ? `Known · stability ${Math.round(stability * 10) / 10}d`
+      : `Learning · stability ${Math.round(stability * 10) / 10}d`
+  return card.leech ? `${base} · leech` : base
+}
+
+function CardsSection({
+  itemId,
+  label,
+  cardsById,
+  onToggleCardSuspend,
+  onResetCard,
+}: {
+  itemId: string
+  label: string
+  cardsById?: Map<string, Card>
+  onToggleCardSuspend?: (cardId: string) => void
+  onResetCard?: (cardId: string, label: string) => void
+}) {
+  const reverseId = reverseCardId(itemId)
+  const row = (isReverse: boolean) => {
+    const cardId = isReverse ? reverseId : itemId
+    const card = cardsById?.get(cardId)
+    const title = isReverse ? 'Recall (meaning → Japanese)' : 'Recognize (Japanese → meaning)'
+    return (
+      <div
+        key={cardId}
+        className="card-direction-row"
+        data-testid={isReverse ? 'reverse-card-row' : 'forward-card-row'}
+      >
+        <div className="card-direction-info">
+          <b>{title}</b>
+          <div className="muted small">{cardStatusText(card, isReverse)}</div>
+        </div>
+        {card && (
+          <div className="card-direction-actions">
+            {onToggleCardSuspend && (
+              <button className="secondary" onClick={() => onToggleCardSuspend(cardId)}>
+                {card.suspended ? 'Unsuspend' : 'Suspend'}
+              </button>
+            )}
+            {onResetCard && (
+              <button
+                className="danger"
+                onClick={() => onResetCard(cardId, label)}
+              >
+                Reset progress
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
+  return (
+    <section className="card" data-testid="cards-card">
+      <h2>Cards</h2>
+      {row(false)}
+      {row(true)}
+      <p className="muted small">
+        Two-way cards: Recall is created as its own card once a Good answer on Recognize schedules
+        an interval of 28+ days. Suspend and reset act on each card separately.
+      </p>
+    </section>
+  )
+}
+
 function ConfusionCard({
   content,
   itemId,
-  details,
+  forwardDetails,
+  reverseDetails,
   meaningOverrides,
   excludedPairKeys,
   onExcludePair,
@@ -63,62 +145,80 @@ function ConfusionCard({
 }: {
   content: Content
   itemId: string
-  details?: readonly ConfusionDetail[]
+  forwardDetails?: readonly ConfusionDetail[]
+  reverseDetails?: readonly ConfusionDetail[]
   meaningOverrides?: ReadonlyMap<string, string[]>
   excludedPairKeys?: ReadonlySet<string>
   onExcludePair?: (aId: string, bId: string) => void
   onOpenItem: (id: string) => void
 }) {
-  const visible = visibleConfusions(details)
-  if (visible.length === 0) return null
+  const forward = visibleConfusions(forwardDetails)
+  const reverse = visibleConfusions(reverseDetails)
+  if (forward.length === 0 && reverse.length === 0) return null
+  const renderList = (direction: 'forward' | 'reverse', details: ConfusionDetail[]) => (
+    <div data-testid={`confusions-${direction}`} data-direction={direction}>
+      <h3 className="confusion-direction-head">
+        {direction === 'forward' ? 'Picking the meaning' : 'Recalling the kanji/word'}
+      </h3>
+      {details.length === 0 ? (
+        <p className="muted small">No confusions in this direction yet.</p>
+      ) : (
+        <ul className="plain-list">
+          {details.map((d) => {
+            const label = itemLabel(content, d.otherId, meaningOverrides)
+            const excluded = excludedPairKeys?.has([itemId, d.otherId].sort().join('|')) ?? false
+            const halvings = Math.min(d.streak, 5)
+            const tracked = d.shown != null && d.shown >= d.count
+            return (
+              <li
+                key={d.otherId}
+                className="confusion-row"
+                data-direction={direction}
+                data-weight={formatWeight(d.weight)}
+                style={{ backgroundColor: confusionTint(d.weight) }}
+              >
+                <button className="link-row" onClick={() => onOpenItem(d.otherId)}>
+                  <span className="word-written">{label.main}</span>{' '}
+                  <span className="muted">{label.sub}</span>
+                </button>
+                <p className="muted small">
+                  {tracked ? `Mixed up ${d.count}/${d.shown} times` : `Mixed up ${d.count}×`} · weight{' '}
+                  {formatWeight(d.weight)} · adds +
+                  {formatWeight(distractorScoreBonus(d.weight))} wrong-option score
+                  {halvings > 0
+                    ? ` · halved ${halvings}× (${d.streak} Good in a row, max 5)`
+                    : ''}
+                </p>
+                {excluded ? (
+                  <span className="muted small">Excluded from each other's options ✓</span>
+                ) : onExcludePair ? (
+                  <button
+                    className="secondary suspend-btn"
+                    onClick={() => onExcludePair(itemId, d.otherId)}
+                  >
+                    Exclude pair
+                  </button>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
   return (
     <section className="card" data-testid="confusions-card">
       <h2>Confusions</h2>
-      <ul className="plain-list">
-        {visible.map((d) => {
-          const label = itemLabel(content, d.otherId, meaningOverrides)
-          const excluded = excludedPairKeys?.has([itemId, d.otherId].sort().join('|')) ?? false
-          const halvings = Math.min(d.streak, 5)
-          const tracked = d.shown != null && d.shown >= d.count
-          return (
-            <li
-              key={d.otherId}
-              className="confusion-row"
-              data-weight={formatWeight(d.weight)}
-              style={{ backgroundColor: confusionTint(d.weight) }}
-            >
-              <button className="link-row" onClick={() => onOpenItem(d.otherId)}>
-                <span className="word-written">{label.main}</span>{' '}
-                <span className="muted">{label.sub}</span>
-              </button>
-              <p className="muted small">
-                {tracked ? `Mixed up ${d.count}/${d.shown} times` : `Mixed up ${d.count}×`} · weight{' '}
-                {formatWeight(d.weight)} · adds +
-                {formatWeight(distractorScoreBonus(d.weight))} wrong-option score
-                {halvings > 0
-                  ? ` · halved ${halvings}× (${d.streak} Good in a row, max 5)`
-                  : ''}
-              </p>
-              {excluded ? (
-                <span className="muted small">Excluded from each other's options ✓</span>
-              ) : onExcludePair ? (
-                <button
-                  className="secondary suspend-btn"
-                  onClick={() => onExcludePair(itemId, d.otherId)}
-                >
-                  Exclude pair
-                </button>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
+      {renderList('forward', forward)}
+      {renderList('reverse', reverse)}
       <p className="muted small">
         Weight adds to the score used to pick wrong options (capped at +3), so higher weight makes
         it more likely to appear as a distractor, and the red tint grows with it. Each first-try
         Good answer on the shown item halves the pair's weight (max 5×). Pairs with weight under
         0.5 are hidden. Excluded pairs never appear together. Ratios count every answered quiz
         where the option appeared (older rows without appearance history show the raw count).
+        Forward (picking meaning) and reverse (recalling Japanese) histories are tracked
+        separately.
       </p>
     </section>
   )
@@ -196,35 +296,17 @@ function EditableMeanings({
 
 function ActionRow({
   speakText,
-  suspended,
-  onToggleSuspend,
   onExcludePair,
-  hasCard,
-  onResetCard,
 }: {
   speakText: string
-  suspended?: boolean
-  onToggleSuspend?: () => void
   onExcludePair?: () => void
-  hasCard?: boolean
-  onResetCard?: () => void
 }) {
   return (
     <p className="center">
       <ListenButton text={speakText} />
-      {onToggleSuspend && (
-        <button className="suspend-btn secondary" onClick={onToggleSuspend} style={{ marginLeft: 8 }}>
-          {suspended ? 'Unsuspend' : 'Suspend'}
-        </button>
-      )}
       {onExcludePair && (
         <button className="suspend-btn secondary" onClick={onExcludePair} style={{ marginLeft: 8 }}>
           Exclude pair…
-        </button>
-      )}
-      {hasCard && onResetCard && (
-        <button className="suspend-btn danger" onClick={onResetCard} style={{ marginLeft: 8 }}>
-          Reset progress
         </button>
       )}
     </p>
@@ -296,7 +378,7 @@ interface KanjiProps extends DetailCommon {
   onOpenKanji: (char: string) => void
 }
 
-export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenWord, onOpenKanji, confusionDetails }: KanjiProps) {
+export function KanjiDetail({ content, char, cardsById, onToggleCardSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onResetCard, onOpenWord, onOpenKanji, confusionDetailsForward, confusionDetailsReverse }: KanjiProps) {
   const [showPicker, setShowPicker] = useState(false)
   const k = content.kanjiByChar.get(char)
   if (!k) return <p className="muted">Kanji not found.</p>
@@ -315,10 +397,13 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
       </p>
       <ActionRow
         speakText={speechTextForItem(content, { type: 'kanji', id: k.id })}
-        suspended={suspended}
-        onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}
-        hasCard={hasCard}
+      />
+      <CardsSection
+        itemId={k.id}
+        label={k.char}
+        cardsById={cardsById}
+        onToggleCardSuspend={onToggleCardSuspend}
         onResetCard={onResetCard}
       />
       {showPicker && onExcludePair && (
@@ -338,7 +423,8 @@ export function KanjiDetail({ content, char, cardsById, suspended, onToggleSuspe
       <ConfusionCard
         content={content}
         itemId={k.id}
-        details={confusionDetails}
+        forwardDetails={confusionDetailsForward}
+        reverseDetails={confusionDetailsReverse}
         meaningOverrides={meaningOverrides}
         excludedPairKeys={excludedPairKeys}
         onExcludePair={onExcludePair}
@@ -398,7 +484,7 @@ interface WordProps extends DetailCommon {
   onOpenWord: (id: string) => void
 }
 
-export function WordDetail({ content, wordId, cardsById, suspended, onToggleSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, hasCard, onResetCard, onOpenKanji, onOpenWord, confusionDetails }: WordProps) {
+export function WordDetail({ content, wordId, cardsById, onToggleCardSuspend, excludedPairKeys, onExcludePair, meaningOverrides, onSaveDefinitions, onResetDefinitions, onResetCard, onOpenKanji, onOpenWord, confusionDetailsForward, confusionDetailsReverse }: WordProps) {
   const [showPicker, setShowPicker] = useState(false)
   const w = content.wordById.get(wordId)
   if (!w) return <p className="muted">Word not found.</p>
@@ -415,10 +501,13 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
       </p>
       <ActionRow
         speakText={speechTextForItem(content, { type: 'word', id: w.id })}
-        suspended={suspended}
-        onToggleSuspend={onToggleSuspend}
         onExcludePair={onExcludePair ? () => setShowPicker((v) => !v) : undefined}
-        hasCard={hasCard}
+      />
+      <CardsSection
+        itemId={w.id}
+        label={w.written}
+        cardsById={cardsById}
+        onToggleCardSuspend={onToggleCardSuspend}
         onResetCard={onResetCard}
       />
       {showPicker && onExcludePair && (
@@ -438,7 +527,8 @@ export function WordDetail({ content, wordId, cardsById, suspended, onToggleSusp
       <ConfusionCard
         content={content}
         itemId={w.id}
-        details={confusionDetails}
+        forwardDetails={confusionDetailsForward}
+        reverseDetails={confusionDetailsReverse}
         meaningOverrides={meaningOverrides}
         excludedPairKeys={excludedPairKeys}
         onExcludePair={onExcludePair}

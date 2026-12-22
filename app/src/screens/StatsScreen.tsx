@@ -4,6 +4,7 @@ import { LEVELS } from '../content/types'
 import { db, type Card, type Confusion, type OptionShow } from '../db/db'
 import { now } from '../lib/clock'
 import { confusionTint, formatWeight, topConfusedPairs } from '../lib/confusions'
+import { cardDirection } from '../lib/cards'
 import {
   dueForecast,
   heatmapWeeks,
@@ -97,6 +98,7 @@ export function StatsScreen({
       const total = content.sequence[lv].length
       let known = 0
       for (const c of cards) {
+        if (cardDirection(c.id) === 'reverse') continue
         if (levelOf(content, c.id) !== lv) continue
         const stability = (c.fsrs as { stability?: number } | null)?.stability ?? 0
         if ((c.fsrs != null || c.learnedAt > 0) && stability > 7) known++
@@ -308,8 +310,9 @@ export function StatsScreen({
           <ul className="plain-list">
             {mostConfused.map((p) => (
               <li
-                key={`${p.targetId}|${p.pickedId}`}
+                key={`${p.direction}:${p.targetId}|${p.pickedId}`}
                 className="most-confused-row"
+                data-direction={p.direction}
                 data-weight={formatWeight(p.weight)}
                 style={{ backgroundColor: confusionTint(p.weight) }}
               >
@@ -318,6 +321,9 @@ export function StatsScreen({
                   onClick={() => onOpenItem?.(p.targetId)}
                 >
                   <span className="confused-pair-names">
+                    <span className="direction-tag">
+                      {p.direction === 'reverse' ? 'Recall' : 'Recognize'}
+                    </span>
                     <b>{itemLabel(content, p.targetId)}</b> ↔ <b>{itemLabel(content, p.pickedId)}</b>
                   </span>
                   <span className="muted small">

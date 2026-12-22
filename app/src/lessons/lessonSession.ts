@@ -1,6 +1,7 @@
 import type { Content, KanjiEntry, SequenceItem, WordEntry } from '../content/types'
 import { LEVELS } from '../content/types'
 import { LESSON_SIZE } from './lessonMath'
+import type { CardDirection } from '../db/db'
 
 /** Next lesson = first LESSON_SIZE items in the level sequence not yet
  * introduced and not suspended. */
@@ -41,6 +42,23 @@ export function primaryMeaning(
   return meaningsFor(content, id, overrides)[0] ?? ''
 }
 
+/** Japanese written form shown for an item (kanji character or word writing). */
+export function writtenFormFor(
+  content: Content,
+  id: string,
+  overrides?: ReadonlyMap<string, string[]>,
+): string {
+  void overrides
+  const k = content.kanjiById.get(id)
+  if (k) return k.char
+  return content.wordById.get(id)?.written ?? ''
+}
+
+function scoredPairKey(a: string, b: string, direction: CardDirection): string {
+  const key = [a, b].sort().join('|')
+  return direction === 'reverse' ? `reverse:${key}` : key
+}
+
 function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, ' ')
 }
@@ -78,6 +96,8 @@ interface CandidateOpts {
   confusablePairs?: ReadonlySet<string>
   /** In-app definition edits: item id -> edited meanings (win over dictionary). */
   meaningOverrides?: ReadonlyMap<string, string[]>
+  /** Question direction: forward picks a meaning; reverse picks the Japanese form. */
+  direction?: CardDirection
   rng?: () => number
 }
 
@@ -94,9 +114,11 @@ export function buildQuestion(
   opts: CandidateOpts,
 ): Question {
   const rng = opts.rng ?? Math.random
+  const direction: CardDirection = opts.direction ?? 'forward'
   const targetEntry = entryOf(content, target.id)
   if (!targetEntry) return { targetId: target.id, optionIds: [target.id] }
   const targetGlosses = glossSet(content, target.id, opts.meaningOverrides)
+  const targetWritten = writtenFormFor(content, target.id, opts.meaningOverrides)
   const targetLevelIdx = LEVELS.indexOf(targetEntry.level)
 
   const allOfType = target.type === 'kanji' ? [...content.kanjiById.values()] : [...content.wordById.values()]
@@ -111,6 +133,11 @@ export function buildQuestion(
   const acceptable = (e: AnyEntry): boolean => {
     if (e.id === target.id) return false
     if (pairs.has(pairKey(target.id, e.id))) return false
+    // Reverse options are Japanese forms: two items with the same writing
+    // would render identical buttons, so never pair them.
+    if (direction === 'reverse' && writtenFormFor(content, e.id, opts.meaningOverrides) === targetWritten) {
+      return false
+    }
     const g = glossSet(content, e.id, opts.meaningOverrides)
     for (const x of g) if (targetGlosses.has(x)) return false
     return true
@@ -139,7 +166,7 @@ export function buildQuestion(
     const levelDiff = Math.abs(LEVELS.indexOf(e.level) - targetLevelIdx)
     if (levelDiff === 0) s += 2
     else if (levelDiff === 1) s += 1
-    const confused = opts.confusions.get(pairKey(target.id, e.id)) ?? 0
+    const confused = opts.confusions.get(scoredPairKey(target.id, e.id, direction)) ?? 0
     if (confused > 0) s += Math.min(3, confused)
     const tm = primaryMeaning(content, target.id, opts.meaningOverrides)
     const em = primaryMeaning(content, e.id, opts.meaningOverrides)
@@ -154,10 +181,16 @@ export function buildQuestion(
   const top = ranked.slice(0, Math.max(3, Math.min(12, ranked.length)))
   const distractors: AnyEntry[] = []
   const usedGlosses = new Set([norm(primaryMeaning(content, target.id, opts.meaningOverrides))])
+  const usedWritten = new Set([targetWritten])
   for (const pick of shuffle(top, rng)) {
     if (distractors.length >= 3) break
     const g = norm(primaryMeaning(content, pick.e.id, opts.meaningOverrides))
     if (usedGlosses.has(g)) continue
+    if (direction === 'reverse') {
+      const w = writtenFormFor(content, pick.e.id, opts.meaningOverrides)
+      if (usedWritten.has(w)) continue
+      usedWritten.add(w)
+    }
     usedGlosses.add(g)
     distractors.push(pick.e)
   }
@@ -166,7 +199,13 @@ export function buildQuestion(
   if (distractors.length < 3) {
     for (const { e } of ranked) {
       if (distractors.length >= 3) break
-      if (!distractors.includes(e)) distractors.push(e)
+      if (distractors.includes(e)) continue
+      if (direction === 'reverse') {
+        const w = writtenFormFor(content, e.id, opts.meaningOverrides)
+        if (usedWritten.has(w)) continue
+        usedWritten.add(w)
+      }
+      distractors.push(e)
     }
   }
 

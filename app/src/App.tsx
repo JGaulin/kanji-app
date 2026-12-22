@@ -22,8 +22,18 @@ import { leechOutcome, sweepLeeches } from './srs/leech'
 import { scheduleCard } from './srs/schedule'
 import { ensureVoices, primeSpeech, primeSpeechForText } from './lib/speech'
 import { speechTextForItem } from './lib/itemSpeech'
-import { confusionDetailsByItem, type ConfusionDetail } from './lib/confusions'
+import { confusionDetailsByItem, confusionPairKey, type ConfusionDetail } from './lib/confusions'
 import { incrementOptionShows } from './lib/optionShows'
+import {
+  cardDirection,
+  cardItemId,
+  isReverseCardId,
+  isReviewableCard,
+  itemTypeOfCard,
+  makeReverseCard,
+  reverseCardId,
+  shouldCreateReverseCard,
+} from './lib/cards'
 import { summarizeActivity, summarizeCards, type ActivityStats, type ProgressStats } from './lib/stats'
 import './App.css'
 
@@ -64,7 +74,10 @@ export default function App() {
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   const autoBackupAttemptedRef = useRef<string | null>(null)
   const [confusions, setConfusions] = useState<Map<string, number>>(new Map())
-  const [confusionDetails, setConfusionDetails] = useState<Map<string, ConfusionDetail[]>>(new Map())
+  const [confusionDetails, setConfusionDetails] = useState<{
+    forward: Map<string, ConfusionDetail[]>
+    reverse: Map<string, ConfusionDetail[]>
+  }>({ forward: new Map(), reverse: new Map() })
   const [dbPairKeys, setDbPairKeys] = useState<Set<string>>(new Set())
   const [definitionEdits, setDefinitionEdits] = useState<Map<string, string[]>>(new Map())
   // Once seeded, the DB pair list is authoritative (removals stick);
@@ -95,12 +108,28 @@ export default function App() {
   const loadCounts = () => {
     db.cards.toArray().then((cards) => {
       setStats(summarizeCards(cards))
-      db.reviewLogs.toArray().then((logs) => setActivity(summarizeActivity(cards, logs, now())))
-      // Introduced = has FSRS progress (placeholder suspended cards don't count)
-      setIntroducedIds(new Set(cards.filter((c) => c.fsrs != null || c.learnedAt > 0).map((c) => c.id)))
+      const nowMs = now()
+      db.reviewLogs.toArray().then((logs) => setActivity(summarizeActivity(cards, logs, nowMs)))
+      // Introduced = has FSRS progress (placeholder suspended cards don't count).
+      // Item-level sets dedupe reverse cards (#reverse) to their item id.
+      setIntroducedIds(
+        new Set(
+          cards
+            .filter((c) => c.fsrs != null || c.learnedAt > 0)
+            .map((c) => cardItemId(c.id)),
+        ),
+      )
       setCardsById(new Map(cards.map((c) => [c.id, c])))
-      setSuspendedIds(new Set(cards.filter((c) => c.suspended).map((c) => c.id)))
-      setDueCount(cards.filter((c) => !c.suspended && c.fsrs != null && c.due <= now()).length)
+      // Level/lesson gating is forward-based: suspending a reverse card does
+      // not remove the item from its level progress.
+      setSuspendedIds(
+        new Set(
+          cards
+            .filter((c) => c.suspended && !isReverseCardId(c.id))
+            .map((c) => cardItemId(c.id)),
+        ),
+      )
+      setDueCount(cards.filter((c) => isReviewableCard(c) && c.due <= nowMs).length)
     })
     db.excludedPairs.toArray().then((rows) => setDbPairKeys(new Set(rows.map((r) => r.id))))
   }
@@ -200,10 +229,16 @@ export default function App() {
     Promise.all([db.confusions.toArray(), db.optionShows.toArray()]).then(([rows, shows]) => {
       const m = new Map<string, number>()
       for (const r of rows) {
-        m.set([r.targetId, r.pickedId].sort().join('|'), effectiveConfusionWeight(r.count, r.streak ?? 0))
+        m.set(
+          confusionPairKey(r.targetId, r.pickedId, r.direction ?? 'forward'),
+          effectiveConfusionWeight(r.count, r.streak ?? 0),
+        )
       }
       setConfusions(m)
-      setConfusionDetails(confusionDetailsByItem(rows, shows))
+      setConfusionDetails({
+        forward: confusionDetailsByItem(rows, shows, 'forward'),
+        reverse: confusionDetailsByItem(rows, shows, 'reverse'),
+      })
     })
     db.definitionEdits.toArray().then((rows) =>
       setDefinitionEdits(new Map(rows.map((r) => [r.itemKey, r.meanings]))),
@@ -268,33 +303,49 @@ export default function App() {
 
   async function onLessonComplete(results: LessonResult[]) {
     const t = now()
-    const cards: Card[] = results.map((r) => {
+    const cards: Card[] = []
+    const newReverses: Card[] = []
+    for (const r of results) {
+      const targetId = r.itemId ?? r.id
+      const direction = r.direction ?? 'forward'
       const existing = cardsById.get(r.id)
       const sched = scheduleCard(existing?.fsrs, r.good ? 'good' : 'again', t)
       const outcome = leechOutcome(sched.fsrs, existing?.suspended ?? false, settings)
-      return {
+      const itemType = targetId.startsWith('kanji:') ? 'kanji' : 'word'
+      cards.push({
         id: r.id,
-        itemType: r.id.startsWith('kanji:') ? 'kanji' : 'word',
-        itemId: r.id.slice(r.id.indexOf(':') + 1),
+        itemType,
+        itemId: targetId.slice(targetId.indexOf(':') + 1),
+        ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
         due: sched.due,
         fsrs: sched.fsrs,
         suspended: outcome.suspended,
         leech: outcome.leech,
         learnedAt: existing?.learnedAt ?? t,
-      } as Card
-    })
+      } as Card)
+      if (
+        shouldCreateReverseCard(direction, r.good, sched.fsrs) &&
+        !cardsById.has(reverseCardId(targetId)) &&
+        !newReverses.some((c) => c.id === reverseCardId(targetId))
+      ) {
+        newReverses.push(makeReverseCard(itemType, targetId, t))
+      }
+    }
     await db.transaction('rw', db.cards, db.confusions, db.reviewLogs, db.optionShows, async () => {
       const rows = await db.confusions.toArray()
       const prevByKey = new Map(rows.map((r) => [r.id, r]))
       const byKey = new Map(rows.map((r) => [r.id, { ...r }]))
       for (const r of results) {
+        const targetId = r.itemId ?? r.id
+        const direction = r.direction ?? 'forward'
         for (const picked of r.wrongPicks) {
-          const key = [r.id, picked].sort().join('|')
+          const key = confusionPairKey(targetId, picked, direction)
           const prev = byKey.get(key)
           byKey.set(key, {
             id: key,
-            targetId: r.id,
+            targetId,
             pickedId: picked,
+            ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
             count: (prev?.count ?? 0) + 1,
             lastAt: t,
             streak: 0,
@@ -302,11 +353,13 @@ export default function App() {
         }
         if (r.good) {
           for (const row of byKey.values()) {
-            if (row.targetId === r.id) row.streak = (row.streak ?? 0) + 1
+            if (row.targetId === targetId && (row.direction ?? 'forward') === direction) {
+              row.streak = (row.streak ?? 0) + 1
+            }
           }
         }
       }
-      await db.cards.bulkPut(cards)
+      await db.cards.bulkPut([...cards, ...newReverses])
       await db.confusions.bulkPut([...byKey.values()])
       await db.reviewLogs.bulkAdd(
         results.map((r) => ({
@@ -322,12 +375,16 @@ export default function App() {
       for (const row of await db.optionShows.toArray()) existingShows.set(row.id, row)
       const updatedShows: OptionShow[] = []
       for (const r of results) {
+        const targetId = r.itemId ?? r.id
+        const direction = r.direction ?? 'forward'
         const updates = incrementOptionShows(
           existingShows,
-          r.id,
+          targetId,
           r.shownIds ?? [],
           t,
-          (optionId) => prevByKey.get([r.id, optionId].sort().join('|'))?.count ?? 0,
+          (optionId) =>
+            prevByKey.get(confusionPairKey(targetId, optionId, direction))?.count ?? 0,
+          direction,
         )
         for (const u of updates) {
           existingShows.set(u.id, u)
@@ -356,10 +413,13 @@ export default function App() {
     if (existing) {
       await db.cards.put({ ...existing, suspended })
     } else if (suspended) {
+      const itemId = cardItemId(id)
+      const direction = cardDirection(id)
       await db.cards.put({
         id,
         itemType,
-        itemId: id.slice(id.indexOf(':') + 1),
+        itemId: itemId.slice(itemId.indexOf(':') + 1),
+        ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
         due: now(),
         fsrs: null,
         suspended: true,
@@ -370,9 +430,10 @@ export default function App() {
     loadCounts()
   }
 
-  async function handleToggleSuspend(itemType: 'kanji' | 'word', id: string) {
-    const existing = await db.cards.get(id)
-    await setSuspended(itemType, id, !existing?.suspended)
+  /** Suspend/unsuspend one card (forward or reverse) from a detail page. */
+  async function handleToggleCardSuspend(cardId: string) {
+    const existing = await db.cards.get(cardId)
+    await setSuspended(itemTypeOfCard(cardId), cardId, !existing?.suspended)
   }
 
   function showSuspendToast(itemType: 'kanji' | 'word', id: string, wasSuspended: boolean) {
@@ -390,7 +451,11 @@ export default function App() {
   }
 
   async function handleResetCard(id: string, label: string) {
-    if (!confirm(`Reset progress for ${label}? It becomes new again and will be re-taught in a lesson.`)) return
+    const msg =
+      cardDirection(id) === 'reverse'
+        ? `Reset recall progress for ${label}? It will be recreated the next time Recognize schedules an interval of 28+ days.`
+        : `Reset recognize progress for ${label}? It becomes new again and will be re-taught in a lesson.`
+    if (!confirm(msg)) return
     await db.cards.delete(id)
     loadCounts()
   }
@@ -584,18 +649,17 @@ export default function App() {
               content={content}
               char={screen.char}
               cardsById={cardsById}
-              suspended={cardsById.get(`kanji:${screen.char}`)?.suspended ?? false}
-              onToggleSuspend={() => handleToggleSuspend('kanji', `kanji:${screen.char}`)}
+              onToggleCardSuspend={handleToggleCardSuspend}
               excludedPairKeys={combinedPairs}
               onExcludePair={handleExcludePair}
               meaningOverrides={definitionEdits}
               onSaveDefinitions={handleSaveDefinitions}
               onResetDefinitions={handleResetDefinitions}
-              hasCard={cardsById.has(`kanji:${screen.char}`)}
-              onResetCard={() => handleResetCard(`kanji:${screen.char}`, screen.char)}
+              onResetCard={handleResetCard}
               onOpenWord={openWord}
               onOpenKanji={openKanji}
-              confusionDetails={confusionDetails.get(`kanji:${screen.char}`)}
+              confusionDetailsForward={confusionDetails.forward.get(`kanji:${screen.char}`)}
+              confusionDetailsReverse={confusionDetails.reverse.get(`kanji:${screen.char}`)}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
@@ -607,20 +671,17 @@ export default function App() {
               content={content}
               wordId={screen.id}
               cardsById={cardsById}
-              suspended={cardsById.get(screen.id)?.suspended ?? false}
-              onToggleSuspend={() => handleToggleSuspend('word', screen.id)}
+              onToggleCardSuspend={handleToggleCardSuspend}
               excludedPairKeys={combinedPairs}
               onExcludePair={handleExcludePair}
               meaningOverrides={definitionEdits}
               onSaveDefinitions={handleSaveDefinitions}
               onResetDefinitions={handleResetDefinitions}
-              hasCard={cardsById.has(screen.id)}
-              onResetCard={() =>
-                handleResetCard(screen.id, content.wordById.get(screen.id)?.written ?? screen.id)
-              }
+              onResetCard={handleResetCard}
               onOpenKanji={openKanji}
               onOpenWord={openWord}
-              confusionDetails={confusionDetails.get(screen.id)}
+              confusionDetailsForward={confusionDetails.forward.get(screen.id)}
+              confusionDetailsReverse={confusionDetails.reverse.get(screen.id)}
             />
           ) : (
             !contentError && <p className="muted">Loading dictionary…</p>
@@ -715,8 +776,8 @@ export default function App() {
               meaningOverrides={definitionEdits}
               preferredIds={introducedIds}
               onProgress={loadCounts}
-              onSuspended={(id) =>
-                showSuspendToast(id.startsWith('kanji:') ? 'kanji' : 'word', id, false)
+              onSuspended={(cardId) =>
+                showSuspendToast(itemTypeOfCard(cardId), cardId, false)
               }
               onFinish={async () => {
                 await attemptAutoBackup()

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   confusionDetailsByItem,
+  confusionKeyHasItem,
+  confusionPairKey,
   confusionTint,
   distractorScoreBonus,
   topConfusedPairs,
@@ -83,5 +85,51 @@ describe('confusionDetailsByItem', () => {
     expect(confusionTint(0.5)).toBe('rgba(220, 38, 38, 0.06)')
     expect(confusionTint(3)).toBe('rgba(220, 38, 38, 0.40)')
     expect(confusionTint(9)).toBe('rgba(220, 38, 38, 0.40)')
+  })
+})
+
+describe('direction-scoped confusions', () => {
+  const reverseRow = (targetId: string, pickedId: string, count: number, streak = 0) => ({
+    id: confusionPairKey(targetId, pickedId, 'reverse'),
+    targetId,
+    pickedId,
+    direction: 'reverse' as const,
+    count,
+    lastAt: 0,
+    streak,
+  })
+
+  it('keeps forward and reverse lists separate', () => {
+    const rows = [
+      row('kanji:日', 'kanji:月', 3, 0),
+      reverseRow('kanji:日', 'kanji:火', 2, 0),
+    ]
+    const forward = confusionDetailsByItem(rows)
+    expect(forward.get('kanji:日')!.map((d) => d.otherId)).toEqual(['kanji:月'])
+    const reverse = confusionDetailsByItem(rows, undefined, 'reverse')
+    expect(reverse.get('kanji:日')!.map((d) => d.otherId)).toEqual(['kanji:火'])
+    expect(reverse.get('kanji:火')![0].asTarget).toBe(false)
+  })
+
+  it('uses reverse option-show keys for reverse denominators', () => {
+    const rows = [reverseRow('kanji:日', 'kanji:火', 2, 0)]
+    const shows = [
+      { id: 'kanji:日|kanji:火', targetId: 'kanji:日', optionId: 'kanji:火', shown: 99, lastAt: 0 },
+      { id: 'reverse:kanji:日|kanji:火', targetId: 'kanji:日', optionId: 'kanji:火', direction: 'reverse' as const, shown: 5, lastAt: 0 },
+    ]
+    expect(confusionDetailsByItem(rows, shows, 'reverse').get('kanji:日')![0].shown).toBe(5)
+    expect(confusionDetailsByItem(rows, shows).get('kanji:日')).toBeUndefined()
+  })
+
+  it('top pairs include direction and use the matching appearance count', () => {
+    const rows = [reverseRow('a', 'b', 2, 0)]
+    const shows = [
+      { id: 'reverse:a|b', targetId: 'a', optionId: 'b', direction: 'reverse' as const, shown: 6, lastAt: 0 },
+    ]
+    const top = topConfusedPairs(rows, 10, shows)
+    expect(top[0]).toMatchObject({ direction: 'reverse', count: 2, shown: 6, weight: 2 })
+    expect(confusionPairKey('a', 'b', 'reverse')).toBe('reverse:a|b')
+    expect(confusionKeyHasItem('reverse:a|b', 'b', 'reverse')).toBe(true)
+    expect(confusionKeyHasItem('reverse:a|b', 'b', 'forward')).toBe(false)
   })
 })

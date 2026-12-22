@@ -12,6 +12,7 @@ import type { Content, Level, WordEntry } from '../content/types'
 import { LEVELS } from '../content/types'
 import type { Card } from '../db/db'
 import { leechClass, statusClass, statusInfo, statusStyle } from '../lib/status'
+import { reverseCardId } from '../lib/cards'
 
 interface Props {
   content: Content
@@ -105,6 +106,19 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
                       onClick={() => onOpenKanji(k.char)}
                     >
                       {k.char}
+                      {cardsById?.get(reverseCardId(k.id)) && (
+                        <span
+                          className={`reverse-mark${cardsById.get(reverseCardId(k.id))!.suspended ? ' suspended' : ''}`}
+                          data-testid="reverse-marker"
+                          title={
+                            cardsById.get(reverseCardId(k.id))!.suspended
+                              ? 'Recall card suspended'
+                              : 'Recall card active'
+                          }
+                        >
+                          ⇄
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -136,6 +150,19 @@ export function BrowseScreen({ content, introducedIds, suspendedIds = new Set(),
               onClick={() => onOpenKanji(k.char)}
             >
               {k.char}
+              {cardsById?.get(reverseCardId(k.id)) && (
+                <span
+                  className={`reverse-mark${cardsById.get(reverseCardId(k.id))!.suspended ? ' suspended' : ''}`}
+                  data-testid="reverse-marker"
+                  title={
+                    cardsById.get(reverseCardId(k.id))!.suspended
+                      ? 'Recall card suspended'
+                      : 'Recall card active'
+                  }
+                >
+                  ⇄
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -175,6 +202,19 @@ function WordList({
             <span className="word-main">
               <span className="word-written">
                 {w.written} <LevelBadge level={w.level} />
+                {cardsById?.get(reverseCardId(w.id)) && (
+                  <span
+                    className={`reverse-mark${cardsById.get(reverseCardId(w.id))!.suspended ? ' suspended' : ''}`}
+                    data-testid="reverse-marker"
+                    title={
+                      cardsById.get(reverseCardId(w.id))!.suspended
+                        ? 'Recall card suspended'
+                        : 'Recall card active'
+                    }
+                  >
+                    ⇄
+                  </span>
+                )}
               </span>
               <span className="word-reading">{w.reading}</span>
             </span>

@@ -27,4 +27,28 @@ describe('incrementOptionShows', () => {
     const out = incrementOptionShows(new Map(), 'word:1', ['word:2'], 10, () => 3)
     expect(out[0].shown).toBe(4) // 3 legacy wrong picks + this appearance
   })
+
+  it('namespaces reverse appearance rows separately from forward rows', () => {
+    const revKey = optionShowKey('kanji:日', 'kanji:月', 'reverse')
+    expect(revKey).toBe('reverse:kanji:日|kanji:月')
+    const existing = new Map<string, OptionShow>([
+      [revKey, { id: revKey, targetId: 'kanji:日', optionId: 'kanji:月', direction: 'reverse', shown: 2, lastAt: 1 }],
+    ])
+    const out = incrementOptionShows(existing, 'kanji:日', ['kanji:日', 'kanji:月'], 20, () => 0, 'reverse')
+    expect(out).toEqual([
+      {
+        id: 'reverse:kanji:日|kanji:月',
+        targetId: 'kanji:日',
+        optionId: 'kanji:月',
+        direction: 'reverse',
+        shown: 3,
+        lastAt: 20,
+      },
+    ])
+    // Forward increment leaves the reverse row untouched.
+    const forwardOut = incrementOptionShows(existing, 'kanji:日', ['kanji:月'], 20, () => 0)
+    expect(forwardOut[0].id).toBe('kanji:日|kanji:月')
+    expect(forwardOut[0].shown).toBe(1)
+    expect(forwardOut[0].direction).toBeUndefined()
+  })
 })

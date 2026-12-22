@@ -93,6 +93,26 @@ describe('heatmapWeeks + dueForecast', () => {
   })
 })
 
+describe('reverse cards do not double-count items', () => {
+  const reverse = (over: Partial<Card>) =>
+    card({ id: 'kanji:日#reverse', direction: 'reverse', itemId: '日', ...over })
+  it('summarizeCards and statusBreakdown count only the forward card per item', () => {
+    const cards = [
+      card({ id: 'kanji:日', fsrs: { stability: 30 } }),
+      reverse({ fsrs: { stability: 3 }, learnedAt: 50 }),
+    ]
+    expect(summarizeCards(cards)).toEqual({ kanjiKnown: 1, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0 })
+    expect(statusBreakdown(cards, 1)).toEqual({ newItems: 0, learning: 0, young: 0, mature: 1, suspended: 0 })
+  })
+  it('includes fresh reverse cards in due buckets and activity', () => {
+    const t = new Date(2024, 5, 10, 14, 0, 0).getTime()
+    const fresh = reverse({ fsrs: null, due: t - 1000, learnedAt: t - 2000 })
+    expect(dueForecast([fresh], t, 3)).toEqual([1, 0, 0])
+    const later = reverse({ fsrs: null, due: t + 3_600_000, learnedAt: t - 2000 })
+    expect(summarizeActivity([later], [], t).dueLaterToday).toBe(1)
+  })
+})
+
 describe('placeholder exclusion (summarizeCards)', () => {
   it('excludes never-introduced placeholders', () => {
     const s = summarizeCards([

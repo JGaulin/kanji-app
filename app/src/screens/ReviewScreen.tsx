@@ -4,6 +4,15 @@ import { db, type Card, type Confusion, type OptionShow } from '../db/db'
 import { now } from '../lib/clock'
 import { endOfLocalDay } from '../lib/stats'
 import { incrementOptionShows, optionShowKey } from '../lib/optionShows'
+import { confusionKeyHasItem, confusionPairKey } from '../lib/confusions'
+import {
+  cardDirection,
+  cardItemId,
+  isReviewableCard,
+  makeReverseCard,
+  reverseCardId,
+  shouldCreateReverseCard,
+} from '../lib/cards'
 import type { AppSettings } from '../settings/settings'
 import { leechOutcome } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
@@ -36,13 +45,15 @@ interface UndoEntry {
   optionShowsBefore: Map<string, OptionShow | undefined>
   /** Session-local confusion weights before the answer. */
   confusionsLocalBefore: Map<string, number>
+  /** Reverse card created by this forward answer (removed again on undo). */
+  createdReverseCardId?: string
 }
 
 async function fetchDue(): Promise<Card[]> {
   return db.cards
     .where('due')
     .belowOrEqual(now())
-    .filter((c) => !c.suspended && c.fsrs != null)
+    .filter(isReviewableCard)
     .sortBy('due')
 }
 
@@ -78,7 +89,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         db.cards
           .where('due')
           .between(t, endOfLocalDay(t), false, false)
-          .filter((c) => !c.suspended && c.fsrs != null)
+          .filter(isReviewableCard)
           .count()
           .then((n) => {
             if (!cancelled) setLaterToday(n)
@@ -111,6 +122,8 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
       if (!card) return
       try {
         const t = now()
+        const targetId = cardItemId(card.id)
+        const direction = cardDirection(card.id)
         const sched = scheduleCard(card.fsrs, result.good ? 'good' : 'again', t)
         const outcome = leechOutcome(sched.fsrs, card.suspended, settings)
         const updated: Card = {
@@ -121,29 +134,46 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         const confusionsBefore = new Map<string, Confusion | undefined>()
         const optionShowsBefore = new Map<string, OptionShow | undefined>()
         let logId: number | undefined
+        let createdReverseCardId: string | undefined
         await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, db.optionShows, async () => {
+          // A forward Good reaching the 28-day interval creates the reverse card
+          // as a fresh card due now (never inherits the forward schedule).
+          let createdReverse: Card | undefined
+          if (shouldCreateReverseCard(direction, result.good, sched.fsrs)) {
+            const revId = reverseCardId(targetId)
+            if (!(await db.cards.get(revId))) {
+              createdReverse = makeReverseCard(card.itemType, targetId, t)
+              createdReverseCardId = revId
+            }
+          }
+
           // Snapshot every confusion row this answer will touch so Undo can restore it.
           const affected = new Set<string>()
-          for (const picked of result.wrongPicks) affected.add([card.id, picked].sort().join('|'))
+          for (const picked of result.wrongPicks) {
+            affected.add(confusionPairKey(targetId, picked, direction))
+          }
           if (result.good) {
-            const rows = await db.confusions.where('targetId').equals(card.id).toArray()
-            for (const row of rows) affected.add(row.id)
+            const rows = await db.confusions.where('targetId').equals(targetId).toArray()
+            for (const row of rows) {
+              if ((row.direction ?? 'forward') === direction) affected.add(row.id)
+            }
           }
           for (const id of affected) confusionsBefore.set(id, await db.confusions.get(id))
 
-          // Option appearance tracking (directed target -> shown option).
-          const shownOptions = (result.shownIds ?? []).filter((id) => id !== card.id)
+          // Option appearance tracking (directed target -> shown option, per direction).
+          const shownOptions = (result.shownIds ?? []).filter((id) => id !== targetId)
           for (const optionId of shownOptions) {
-            const key = optionShowKey(card.id, optionId)
+            const key = optionShowKey(targetId, optionId, direction)
             optionShowsBefore.set(key, await db.optionShows.get(key))
           }
           const legacyCounts = new Map<string, number>()
           for (const optionId of shownOptions) {
-            const row = await db.confusions.get([card.id, optionId].sort().join('|'))
+            const row = await db.confusions.get(confusionPairKey(targetId, optionId, direction))
             legacyCounts.set(optionId, row?.count ?? 0)
           }
 
           await db.cards.put(updated)
+          if (createdReverse) await db.cards.put(createdReverse)
           logId = await db.reviewLogs.add({
             cardId: card.id,
             rating: result.good ? 'good' : 'again',
@@ -151,20 +181,22 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
             timestamp: t,
           })
           for (const picked of result.wrongPicks) {
-            const key = [card.id, picked].sort().join('|')
+            const key = confusionPairKey(targetId, picked, direction)
             const prev = await db.confusions.get(key)
             await db.confusions.put({
               id: key,
-              targetId: card.id,
+              targetId,
               pickedId: picked,
+              ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
               count: (prev?.count ?? 0) + 1,
               lastAt: t,
               streak: 0,
             })
           }
           if (result.good) {
-            const rows = await db.confusions.where('targetId').equals(card.id).toArray()
+            const rows = await db.confusions.where('targetId').equals(targetId).toArray()
             for (const row of rows) {
+              if ((row.direction ?? 'forward') !== direction) continue
               await db.confusions.put({ ...row, streak: (row.streak ?? 0) + 1 })
             }
           }
@@ -173,10 +205,11 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
             for (const [key, prev] of optionShowsBefore) if (prev) existingShows.set(key, prev)
             const updates = incrementOptionShows(
               existingShows,
-              card.id,
+              targetId,
               shownOptions,
               t,
               (optionId) => legacyCounts.get(optionId) ?? 0,
+              direction,
             )
             await db.optionShows.bulkPut(updates)
           }
@@ -188,18 +221,19 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
           confusionsBefore,
           optionShowsBefore,
           confusionsLocalBefore,
+          createdReverseCardId,
         })
         setCanUndo(true)
         resultsRef.current.push(result)
         const nextConfusions = new Map(confusionsLocalRef.current)
         if (result.wrongPicks.length > 0) {
           for (const picked of result.wrongPicks) {
-            const key = [card.id, picked].sort().join('|')
+            const key = confusionPairKey(targetId, picked, direction)
             nextConfusions.set(key, (nextConfusions.get(key) ?? 0) + 1)
           }
         } else {
           for (const [k, v] of nextConfusions) {
-            if (k.split('|').includes(card.id)) nextConfusions.set(k, v / 2)
+            if (confusionKeyHasItem(k, targetId, direction)) nextConfusions.set(k, v / 2)
           }
         }
         confusionsLocalRef.current = nextConfusions
@@ -247,6 +281,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     try {
       await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, db.optionShows, async () => {
         await db.cards.put(entry.card)
+        if (entry.createdReverseCardId) await db.cards.delete(entry.createdReverseCardId)
         if (entry.logId != null) await db.reviewLogs.delete(entry.logId)
         for (const [id, prev] of entry.confusionsBefore) {
           if (prev) await db.confusions.put(prev)
@@ -270,6 +305,9 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
     confusionsLocalRef.current = restoredConfusions
     setConfusionsLocal(restoredConfusions)
     queueRef.current = queueRef.current.filter((c) => c.id !== entry.card.id)
+    if (entry.createdReverseCardId) {
+      queueRef.current = queueRef.current.filter((c) => c.id !== entry.createdReverseCardId)
+    }
     queueRef.current.unshift(entry.card)
     setSummary(null)
     setPhase('active')
@@ -295,7 +333,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   }, [advanceToNext, onProgress, onSuspended])
 
   const item = useMemo(
-    () => (current ? ({ type: current.itemType, id: current.id } as const) : null),
+    () => (current ? ({ type: current.itemType, id: cardItemId(current.id) } as const) : null),
     [current],
   )
 
@@ -346,6 +384,8 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         key={`${current.id}:${occurrence}:${current.due}`}
         content={content}
         item={item}
+        cardId={current.id}
+        direction={cardDirection(current.id)}
         preferredIds={preferredIds}
         confusions={confusionsLocal}
         confusablePairs={confusablePairs}

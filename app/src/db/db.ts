@@ -3,11 +3,14 @@ import Dexie, { type EntityTable } from 'dexie'
 // User-state database (progress, edits, settings). Content (kanji/words) ships as static JSON.
 
 export type ItemType = 'kanji' | 'word'
+export type CardDirection = 'forward' | 'reverse'
 
 export interface Card {
-  id: string // "kanji:日" | "word:1234"
+  id: string // "kanji:日" | "word:1234" | "kanji:日#reverse"
   itemType: ItemType
   itemId: string
+  /** Forward is recognition (Japanese → meaning); reverse is recall (meaning → Japanese). Omitted = forward. */
+  direction?: CardDirection
   due: number
   fsrs: unknown // ts-fsrs card state (filled in Phase 4)
   suspended: boolean
@@ -24,9 +27,11 @@ export interface ReviewLog {
 }
 
 export interface Confusion {
-  id: string // `${targetId}|${pickedId}`
+  id: string // `${targetId}|${pickedId}`, or `reverse:${targetId}|${pickedId}`
   targetId: string
   pickedId: string
+  /** Which card direction produced the confusion. Omitted = forward. */
+  direction?: CardDirection
   count: number
   lastAt: number
   /** Consecutive first-try-correct answers on target since last confusion with pickedId. */
@@ -39,9 +44,11 @@ export interface Confusion {
  * ratio; only counts answers recorded since this table was added.
  */
 export interface OptionShow {
-  id: string // `${targetId}|${optionId}`
+  id: string // `${targetId}|${optionId}`, or `reverse:${targetId}|${optionId}`
   targetId: string
   optionId: string
+  /** Which card direction showed this option. Omitted = forward. */
+  direction?: CardDirection
   shown: number
   lastAt: number
 }

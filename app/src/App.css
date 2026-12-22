@@ -295,3 +295,26 @@ ruby rt { font-size: 0.42em; }
   width: 100%; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px;
   border: 1px solid rgba(127, 127, 127, 0.4); background: transparent; color: inherit;
 }
+
+/* reverse cards */
+.meaning-prompt { text-align: center; padding: 0 4px; width: 100%; }
+.meaning-primary { font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.meaning-extras { margin-top: 8px; opacity: 0.75; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quiz-option.reverse-option { font-weight: 600; }
+.direction-tag {
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 1px 6px; border-radius: 99px; margin-right: 6px; vertical-align: middle;
+  background: var(--accent-soft); color: var(--accent);
+}
+.card-direction-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 0; flex-wrap: wrap;
+}
+.card-direction-row + .card-direction-row { border-top: 1px solid rgba(127, 127, 127, 0.2); }
+.card-direction-info { flex: 1; min-width: 0; }
+.card-direction-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-direction-actions button { margin: 0; padding: 6px 12px; font-size: 13px; }
+.reverse-mark { font-size: 11px; opacity: 0.8; margin-left: 3px; vertical-align: middle; }
+.reverse-mark.suspended { opacity: 0.4; }
+.confusion-direction-head { font-size: 13px; margin: 8px 0 2px; opacity: 0.75; }
+.confusion-direction-head:first-child { margin-top: 0; }

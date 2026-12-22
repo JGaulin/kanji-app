@@ -3,6 +3,8 @@ import { LevelBadge } from '../components/LevelBadge'
 import type { Content } from '../content/types'
 import { db, type Card, type ExcludedPair } from '../db/db'
 import { cardLapses } from '../srs/leech'
+import { cardDirection, cardItemId } from '../lib/cards'
+import { confusionRowDirection } from '../lib/confusions'
 
 function itemLabel(
   content: Content,
@@ -40,9 +42,14 @@ interface ListProps {
 }
 
 function openItem(content: Content, id: string, onOpenKanji: (c: string) => void, onOpenWord: (w: string) => void) {
-  if (id.startsWith('kanji:')) onOpenKanji(id.slice('kanji:'.length))
-  else onOpenWord(id)
+  const itemId = cardItemId(id)
+  if (itemId.startsWith('kanji:')) onOpenKanji(itemId.slice('kanji:'.length))
+  else onOpenWord(itemId)
   void content
+}
+
+function directionLabel(cardId: string): string {
+  return cardDirection(cardId) === 'reverse' ? 'Recall' : 'Recognize'
 }
 
 /** Suspended cards (including placeholders for never-introduced items). */
@@ -60,7 +67,7 @@ export function SuspendedScreen({ content, meaningOverrides, onOpenKanji, onOpen
   const q = query.trim().toLowerCase()
   const visible = cards.filter((c) => {
     if (!q) return true
-    const l = itemLabel(content, c.id, meaningOverrides)
+    const l = itemLabel(content, cardItemId(c.id), meaningOverrides)
     return l.main.toLowerCase().includes(q) || l.sub.toLowerCase().includes(q)
   })
 
@@ -79,11 +86,12 @@ export function SuspendedScreen({ content, meaningOverrides, onOpenKanji, onOpen
       ) : (
         <ul className="plain-list">
           {visible.map((c) => {
-            const l = itemLabel(content, c.id, meaningOverrides)
+            const l = itemLabel(content, cardItemId(c.id), meaningOverrides)
             return (
               <li key={c.id} className="manage-row">
                 <button className="manage-main" onClick={() => openItem(content, c.id, onOpenKanji, onOpenWord)}>
                   <span className="word-written">{l.main}</span> <LevelBadge level={l.level} />{' '}
+                  <span className="direction-tag">{directionLabel(c.id)}</span>{' '}
                   <span className="muted">{l.sub}</span>
                 </button>
                 <button
@@ -120,10 +128,11 @@ export function LeechScreen({ content, meaningOverrides, onOpenKanji, onOpenWord
     const best = new Map<string, string>()
     const counts = new Map<string, number>()
     for (const r of rows) {
-      const cur = counts.get(r.targetId) ?? 0
+      const key = `${confusionRowDirection(r)}|${r.targetId}`
+      const cur = counts.get(key) ?? 0
       if (r.count > cur) {
-        counts.set(r.targetId, r.count)
-        best.set(r.targetId, r.pickedId)
+        counts.set(key, r.count)
+        best.set(key, r.pickedId)
       }
     }
     setConfusedWith(best)
@@ -139,15 +148,19 @@ export function LeechScreen({ content, meaningOverrides, onOpenKanji, onOpenWord
       ) : (
         <ul className="plain-list">
           {cards.map((c) => {
-            const l = itemLabel(content, c.id, meaningOverrides)
+            const itemId = cardItemId(c.id)
+            const l = itemLabel(content, itemId, meaningOverrides)
+            const dir = cardDirection(c.id)
+            const confused = confusedWith.get(`${dir}|${itemId}`)
             return (
               <li key={c.id} className="manage-row status-leech">
                 <button className="manage-main" onClick={() => openItem(content, c.id, onOpenKanji, onOpenWord)}>
                   <span className="word-written">{l.main}</span> <LevelBadge level={l.level} />{' '}
+                  <span className="direction-tag">{directionLabel(c.id)}</span>{' '}
                   <span className="muted">
                     {l.sub} · {cardLapses(c)} lapses{c.suspended ? ' · suspended' : ''}
-                    {confusedWith.has(c.id)
-                      ? ` · often confused with ${itemLabel(content, confusedWith.get(c.id)!, meaningOverrides).main}`
+                    {confused
+                      ? ` · often confused with ${itemLabel(content, confused, meaningOverrides).main}`
                       : ''}
                   </span>
                 </button>
@@ -164,8 +177,12 @@ export function LeechScreen({ content, meaningOverrides, onOpenKanji, onOpenWord
                 <button
                   className="danger suspend-btn"
                   onClick={async () => {
-                    const label = itemLabel(content, c.id, meaningOverrides)
-                    if (!confirm(`Reset progress for ${label.main}? It becomes new again and will be re-taught in a lesson.`)) return
+                    const label = itemLabel(content, itemId, meaningOverrides)
+                    const msg =
+                      dir === 'reverse'
+                        ? `Reset recall progress for ${label.main}? It will be recreated the next time Recognize schedules an interval of 28+ days.`
+                        : `Reset progress for ${label.main}? It becomes new again and will be re-taught in a lesson.`
+                    if (!confirm(msg)) return
                     await db.cards.delete(c.id)
                     await load()
                     onChanged()

@@ -100,3 +100,70 @@ describe('buildQuestion', () => {
     }
   })
 })
+
+describe('buildQuestion reverse (meaning → Japanese)', () => {
+  const ks = [
+    kanji('日', 'n5', ['day']),
+    kanji('本', 'n5', ['book'], '木'),
+    kanji('月', 'n5', ['month'], '月'),
+    kanji('火', 'n5', ['fire'], '火'),
+    kanji('水', 'n5', ['water'], '水'),
+    kanji('木', 'n5', ['tree'], '木'),
+  ]
+  const ws = [
+    word('1', '日本', 'n3', ['Japan'], ['kanji:日', 'kanji:本'], ['noun']),
+    word('2', '日本', 'n3', ['Japan (alt)'], ['kanji:日', 'kanji:本'], ['noun']), // same written form
+    word('3', '本', 'n5', ['book'], ['kanji:本'], ['noun']),
+    word('4', '月曜日', 'n5', ['Monday'], ['kanji:月'], ['noun']),
+    word('5', '日曜日', 'n5', ['Sunday'], ['kanji:日'], ['noun']),
+    word('6', '水火', 'n1', ['water and fire'], ['kanji:水', 'kanji:火'], ['noun']),
+    word('7', '樹木', 'n1', ['trees'], ['kanji:木'], ['noun']),
+  ]
+  const content: Content = {
+    kanji: ks,
+    words: ws,
+    sequence: { n5: [], n4: [], n3: [], n2: [], n1: [] },
+    kanjiById: new Map(ks.map((k) => [k.id, k])),
+    wordById: new Map(ws.map((w) => [w.id, w])),
+    kanjiByChar: new Map(ks.map((k) => [k.char, k])),
+    confusablePairs: new Set(),
+  }
+
+  it('offers 4 same-type Japanese forms, never duplicate writings', () => {
+    const q = buildQuestion(
+      content,
+      { type: 'word', id: 'word:1' },
+      { preferredIds: new Set(ws.map((w) => w.id)), confusions: new Map(), direction: 'reverse', rng: () => 0.5 },
+    )
+    expect(q.optionIds).toContain('word:1')
+    expect(q.optionIds).toHaveLength(4)
+    expect(q.optionIds.every((id) => id.startsWith('word:'))).toBe(true)
+    expect(q.optionIds).not.toContain('word:2') // same written form 日本
+    const written = q.optionIds.map((id) => content.wordById.get(id)!.written)
+    expect(new Set(written).size).toBe(4)
+  })
+
+  it('applies excluded pairs and duplicate glosses in reverse too', () => {
+    const c2: Content = { ...content, confusablePairs: new Set([['word:1', 'word:3'].sort().join('|')]) }
+    const q = buildQuestion(
+      c2,
+      { type: 'word', id: 'word:1' },
+      { preferredIds: new Set(ws.map((w) => w.id)), confusions: new Map(), direction: 'reverse', rng: () => 0.5 },
+    )
+    expect(q.optionIds).not.toContain('word:3')
+    const kq = buildQuestion(
+      content,
+      { type: 'kanji', id: 'kanji:本' },
+      { preferredIds: new Set(ks.map((k) => k.id)), confusions: new Map(), direction: 'reverse', rng: () => 0.5 },
+    )
+    expect(kq.optionIds).toHaveLength(4)
+    expect(kq.optionIds.every((id) => id.startsWith('kanji:'))).toBe(true)
+    // Forward question of the same item still offers meanings (words/kanji mix by target type).
+    const fq = buildQuestion(
+      content,
+      { type: 'word', id: 'word:1' },
+      { preferredIds: new Set(ws.map((w) => w.id)), confusions: new Map(), rng: () => 0.5 },
+    )
+    expect(fq.optionIds).toContain('word:1')
+  })
+})

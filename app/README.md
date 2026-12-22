@@ -1,8 +1,9 @@
 # Kanji Study (personal PWA)
 
 Offline iPhone web app for learning kanji through JLPT vocabulary: lessons
-(next 4 items from a fixed sequence), FSRS reviews (Again/Good only),
-suspending, leeches, in-app definition editing, and local-only storage
+(next 4 items from a fixed sequence), FSRS reviews (Again/Good only) with
+separate two-way Recall cards created once Recognize schedules 28+ days,
+per-card suspending, leeches, in-app definition editing, and local-only storage
 with JSON export/import backups.
 
 ## Develop

@@ -65,8 +65,15 @@ const pairId = (a: string, b: string) => [a, b].sort().join('|')
 test('review undo: restores card, log, and confusions; works from the done screen', async ({
   page,
 }) => {
-  const dayCard = card('kanji:日', 'kanji', '日', 1000)
-  const wordCard = card('word:831bd5addd', 'word', '831bd5addd', 2000)
+  // Low stability + a recent review keep Good below the 28-day reverse-card
+  // creation threshold (a long-overdue state 2 card would balloon past 28d).
+  const recent = Date.now() - 86_400_000
+  const lowFsrs = (due: number) => ({
+    state: 2, stability: 2, difficulty: 5, lapses: 0, reps: 1,
+    last_review: recent, due, elapsed_days: 1, scheduled_days: 2,
+  })
+  const dayCard = { ...card('kanji:日', 'kanji', '日', 1000), fsrs: lowFsrs(1000) }
+  const wordCard = { ...card('word:831bd5addd', 'word', '831bd5addd', 2000), fsrs: lowFsrs(2000) }
   const seededConfusion = {
     id: pairId('kanji:日', 'kanji:月'),
     targetId: 'kanji:日',

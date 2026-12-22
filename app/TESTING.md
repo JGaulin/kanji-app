@@ -36,27 +36,38 @@ The sample is deterministic and synthetic. The Dev panel's **What to check** lis
 is generated from the same data.
 
 - **Home**: `New Lesson (133 left in N4 · 13%)` — all of N5 plus the first 80 N4
-  items introduced; `Review (13 due)`, `Due later today: 2 · Due tomorrow: 3`,
-  30-day retention populated.
+  items introduced; `Review (15 due)`, `Due later today: 2 · Due tomorrow: 3`,
+  30-day retention populated. Item counts are forward-only: the 3 Recall cards
+  never double-count kanji/words.
 - **Lesson**: the next 4 items are `京`, `目`, `目 (め)`, `通` (N4). Finish it to
   test teach → quiz, retry-until-correct, suspend-after-wrong, undo, auto-advance.
-- **Review**: 13 due, most overdue first (日, 下げる, 今日, 月, …). 今日 has edited
-  multi-definition options; Undo last works in the quiz and on the complete
+- **Review**: 15 due (13 forward + 2 Recall), most overdue first (日 Recognize,
+  下げる Recall, 下げる Recognize, 今日, 月, …). 下げる Recall is due and 下がる
+  Recall is brand new with no FSRS state; answering 日 or 手 Recognize with Good
+  schedules 28+ days and creates a fresh Recall card due now (Undo removes it).
+  Reverse questions show the meaning as a large prompt plus fitted extra meanings
+  on one line, four Japanese options, and hide Listen until revealed. 今日 has
+  edited multi-definition options; Undo last works in the quiz and on the complete
   screen; the leech 会う is auto-suspended on load.
 - **Browse / details**: 月, 今日 and 文 have edited definitions (search "edited").
-  Open 下げる → Confusions shows 4 rows sorted by weight (2, 1.5, 1, 0.5) and
-  hides 2 trivial rows; each row is tinted red more strongly as weight grows and
-  shows "Mixed up 2/5 times" (wrong picks / times that option appeared). 日
-  (3.0) and 会う (4.0) show the +3 score-bonus cap; 火事 and 一 show an
-  already-excluded pair; "Exclude pair" adds to Settings → Excluded pairs.
-- **Manage**: Suspended has 5 items (下 is suspended while its words stay in
-  play; 文 is an unintroduced placeholder); Leeches has 会う (8 lapses) and 一
-  (6 lapses), while 開ける has 4 lapses (below the threshold 5); Excluded pairs
-  has 1,598 (1 manual: 上手 × 下手).
-- **Stats**: heatmap, status pie, known-by-level, forecast (30d/1y/All), review
-  history (30d/1y/All), and at the end Most confused (top 10 pairs by weight,
-  red-tinted like the detail rows; each row shows wrong picks / appearances like
-  `4/6 · weight 4` and opens the first item).
+  A `⇄` marker shows items with a Recall card (dimmed when that Recall card is
+  suspended: 月). Open 下げる → Cards shows separate Recognize and Recall rows
+  with per-card Suspend/Reset; Confusions splits into Picking the meaning (4 rows,
+  weights 2, 1.5, 1, 0.5; 2 trivial hidden) and Recalling the kanji/word
+  (下りる 3/6 · weight 3). Each row is tinted red more strongly as weight grows and
+  shows "Mixed up 2/5 times" (wrong picks / times that option appeared). 日 (3.0)
+  and 会う (4.0) show the +3 score-bonus cap; 火事 and 一 show an already-excluded
+  pair; "Exclude pair" adds to Settings → Excluded pairs.
+- **Manage**: Suspended has 6 cards (下 Recognize is suspended while its words
+  stay in play; 月 Recall is suspended; 会う and 一 Recognize are leeches; 文 is
+  an unintroduced placeholder); Leeches has 会う (8 lapses) and 一 (6 lapses),
+  while 開ける has 4 lapses (below the threshold 5); Excluded pairs has 1,598
+  (1 manual: 上手 × 下手). Per-card actions show a Recall/Recognize tag.
+- **Stats**: heatmap, status pie, known-by-level (Recall cards ignored), forecast
+  (30d/1y/All, including fresh Recall cards), review history (30d/1y/All), and at
+  the end Most confused (top 10 pairs by weight, red-tinted like the detail rows;
+  each row shows direction + wrong picks / appearances like `Recognize 4/6 · weight
+  4` or `Recall 3/6 · weight 3` and opens the first item).
 - **Settings / backup**: audio autoplay off, auto-backup interval 72h. The fake
   date controls in the Dev panel make the interval due: tap **+7 days**, then
   finish a lesson or review to test the auto-backup download. Export / Import /

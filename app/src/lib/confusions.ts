@@ -1,4 +1,4 @@
-import type { Confusion, OptionShow } from '../db/db'
+import type { CardDirection, Confusion, OptionShow } from '../db/db'
 import { effectiveConfusionWeight } from '../lessons/lessonSession'
 import { optionShowKey } from './optionShows'
 
@@ -20,13 +20,47 @@ export interface ConfusionDetail {
 /** Confusions weaker than this are considered trivial and hidden from details. */
 export const TRIVIAL_CONFUSION_WEIGHT = 0.5
 
-/** Build per-item confusion lists from raw rows, strongest first. */
+/** Direction of a legacy or current confusion row (legacy rows are forward). */
+export function confusionRowDirection(row: Pick<Confusion, 'direction'>): CardDirection {
+  return row.direction ?? 'forward'
+}
+
+/**
+ * Stable key for a confusion pair in one direction. Forward keys keep the
+ * legacy sorted `a|b` format; reverse keys are prefixed `reverse:`.
+ */
+export function confusionPairKey(
+  aId: string,
+  bId: string,
+  direction: CardDirection = 'forward',
+): string {
+  const key = [aId, bId].sort().join('|')
+  return direction === 'reverse' ? `reverse:${key}` : key
+}
+
+/** Whether a confusion pair key (from `confusionPairKey`) belongs to item in direction. */
+export function confusionKeyHasItem(
+  key: string,
+  itemId: string,
+  direction: CardDirection = 'forward',
+): boolean {
+  const isReverse = key.startsWith('reverse:')
+  if (isReverse !== (direction === 'reverse')) return false
+  const body = isReverse ? key.slice('reverse:'.length) : key
+  return body.split('|').includes(itemId)
+}
+
+/** Build per-item confusion lists for one direction from raw rows, strongest first. */
 export function confusionDetailsByItem(
   rows: Iterable<Confusion>,
   optionShows?: Iterable<OptionShow>,
+  direction: CardDirection = 'forward',
 ): Map<string, ConfusionDetail[]> {
   const showsById = new Map<string, number>()
-  for (const s of optionShows ?? []) showsById.set(s.id, s.shown)
+  for (const s of optionShows ?? []) {
+    showsById.set(s.id, s.shown)
+    showsById.set(optionShowKey(s.targetId, s.optionId, s.direction ?? 'forward'), s.shown)
+  }
   const byItem = new Map<string, ConfusionDetail[]>()
   const push = (itemId: string, detail: ConfusionDetail) => {
     const list = byItem.get(itemId)
@@ -34,9 +68,10 @@ export function confusionDetailsByItem(
     else byItem.set(itemId, [detail])
   }
   for (const r of rows) {
+    if (confusionRowDirection(r) !== direction) continue
     const streak = r.streak ?? 0
     const weight = effectiveConfusionWeight(r.count, streak)
-    const shown = showsById.get(optionShowKey(r.targetId, r.pickedId))
+    const shown = showsById.get(optionShowKey(r.targetId, r.pickedId, direction))
     push(r.targetId, { otherId: r.pickedId, count: r.count, streak, weight, asTarget: true, shown })
     push(r.pickedId, { otherId: r.targetId, count: r.count, streak, weight, asTarget: false, shown })
   }
@@ -76,6 +111,7 @@ export function confusionTint(weight: number): string {
 export interface ConfusedPair {
   targetId: string
   pickedId: string
+  direction: CardDirection
   count: number
   streak: number
   weight: number
@@ -93,25 +129,32 @@ export function topConfusedPairs(
   optionShows?: Iterable<OptionShow>,
 ): ConfusedPair[] {
   const showsById = new Map<string, number>()
-  for (const s of optionShows ?? []) showsById.set(s.id, s.shown)
+  for (const s of optionShows ?? []) {
+    showsById.set(s.id, s.shown)
+    showsById.set(optionShowKey(s.targetId, s.optionId, s.direction ?? 'forward'), s.shown)
+  }
   const out: ConfusedPair[] = []
   for (const r of rows) {
     if (r.count <= 0) continue
     const streak = r.streak ?? 0
+    const direction = confusionRowDirection(r)
     out.push({
       targetId: r.targetId,
       pickedId: r.pickedId,
+      direction,
       count: r.count,
       streak,
       weight: effectiveConfusionWeight(r.count, streak),
-      shown: showsById.get(optionShowKey(r.targetId, r.pickedId)),
+      shown: showsById.get(optionShowKey(r.targetId, r.pickedId, direction)),
     })
   }
   out.sort(
     (a, b) =>
       b.weight - a.weight ||
       b.count - a.count ||
-      `${a.targetId}|${a.pickedId}`.localeCompare(`${b.targetId}|${b.pickedId}`),
+      `${a.targetId}|${a.pickedId}|${a.direction}`.localeCompare(
+        `${b.targetId}|${b.pickedId}|${b.direction}`,
+      ),
   )
   return out.slice(0, limit)
 }

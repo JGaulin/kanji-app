@@ -16,6 +16,7 @@ import {
   type Setting,
 } from '../db/db'
 import { confusionDetailsByItem, topConfusedPairs } from '../lib/confusions'
+import { isReviewableCard } from '../lib/cards'
 import { sweepLeeches } from '../srs/leech'
 import { scheduleCard } from '../srs/schedule'
 import {
@@ -72,9 +73,9 @@ describe('Everything scenario backup', () => {
     const settings = (await db.settings.toArray()) as Setting[]
     const pairs = (await db.excludedPairs.toArray()) as ExcludedPair[]
 
-    expect(cards).toHaveLength(471)
-    expect(rows).toHaveLength(13)
-    expect(shows).toHaveLength(13)
+    expect(cards).toHaveLength(474)
+    expect(rows).toHaveLength(16)
+    expect(shows).toHaveLength(16)
     expect(edits).toHaveLength(3)
     expect(pairs).toHaveLength(content.confusablePairs.size + 1)
     expect(settings.length).toBe(12)
@@ -82,22 +83,33 @@ describe('Everything scenario backup', () => {
 
     // Every referenced item exists in the dictionary.
     for (const card of cards) {
-      expect(content.kanjiById.has(card.id) || content.wordById.has(card.id)).toBe(true)
-      expect(card.itemType).toBe(itemTypeOf(card.id))
+      const baseId = card.id.endsWith('#reverse') ? card.id.slice(0, -'#reverse'.length) : card.id
+      expect(content.kanjiById.has(baseId) || content.wordById.has(baseId)).toBe(true)
+      expect(card.itemType).toBe(itemTypeOf(baseId))
+      expect(card.direction ?? 'forward').toBe(
+        card.id.endsWith('#reverse') ? 'reverse' : 'forward',
+      )
+      expect(card.itemId).toBe(baseId.slice(baseId.indexOf(':') + 1))
     }
     for (const row of rows) {
       expect(content.kanjiById.has(row.targetId) || content.wordById.has(row.targetId)).toBe(true)
       expect(content.kanjiById.has(row.pickedId) || content.wordById.has(row.pickedId)).toBe(true)
       expect(itemTypeOf(row.targetId)).toBe(itemTypeOf(row.pickedId))
-      expect(row.id).toBe([row.targetId, row.pickedId].sort().join('|'))
+      const baseKey = [row.targetId, row.pickedId].sort().join('|')
+      expect(row.id).toBe((row.direction ?? 'forward') === 'reverse' ? `reverse:${baseKey}` : baseKey)
     }
     for (const show of shows) {
       expect(content.kanjiById.has(show.targetId) || content.wordById.has(show.targetId)).toBe(true)
       expect(content.kanjiById.has(show.optionId) || content.wordById.has(show.optionId)).toBe(true)
-      expect(show.id).toBe(`${show.targetId}|${show.optionId}`)
+      const dir = show.direction ?? 'forward'
+      const baseKey = `${show.targetId}|${show.optionId}`
+      expect(show.id).toBe(dir === 'reverse' ? `reverse:${baseKey}` : baseKey)
       expect(show.shown).toBeGreaterThanOrEqual(1)
       const confusion = rows.find(
-        (r) => r.targetId === show.targetId && r.pickedId === show.optionId,
+        (r) =>
+          r.targetId === show.targetId &&
+          r.pickedId === show.optionId &&
+          (r.direction ?? 'forward') === dir,
       )
       expect(confusion).toBeDefined()
       expect(show.shown).toBeGreaterThanOrEqual(confusion!.count)
@@ -120,18 +132,19 @@ describe('Everything scenario backup', () => {
   it('matches the documented home, lesson, leech, suspended and confusion counts', () => {
     const summary = summarizeEverythingScenario(backup, content, NOW)
     expect(summary).toMatchObject({
-      cards: 471,
+      cards: 474,
+      reverseCards: 3,
       introduced: 470,
-      dueNow: 13,
+      dueNow: 15,
       dueLaterToday: 2,
       dueTomorrow: 3,
       level: 'n4' as Level,
       lessonsLeft: 133,
       levelPct: 13,
       nextLesson: ['京', '目', '目 (め)', '通'],
-      suspended: 5,
+      suspended: 6,
       leeches: 2,
-      visibleConfusions: 10,
+      visibleConfusions: 13,
       hiddenConfusions: 3,
       edits: 3,
       excludedPairs: content.confusablePairs.size + 1,
@@ -149,10 +162,11 @@ describe('Everything scenario backup', () => {
 
     const guide = describeEverythingScenario(summary)
     expect(guide[0]).toContain('New Lesson (133 left in N4 · 13%)')
-    expect(guide[0]).toContain('Review (13 due)')
+    expect(guide[0]).toContain('Review (15 due)')
     expect(guide[0]).toContain('Due later today: 2 · Due tomorrow: 3')
     expect(guide.join('\n')).toContain('下げる')
     expect(guide.join('\n')).toContain('Most confused')
+    expect(guide.join('\n')).toContain('Two-way cards')
 
     // Ratios: 下げる shows 2/5 times for 下りる; top confused is 会う ↔ 会話 (weight 4).
     const rows = backup.data.confusions as Confusion[]
@@ -161,6 +175,15 @@ describe('Everything scenario backup', () => {
     const sageru = details.get('word:92226ca7db')!
     expect(sageru[0]).toMatchObject({ otherId: 'word:4806278f5b', count: 2, shown: 5 })
     expect(sageru.every((d) => d.shown != null && d.shown >= d.count)).toBe(true)
+    // Reverse confusions are separate: 下げる Recall shows 下りる 3/6 (weight 3).
+    const reverseDetails = confusionDetailsByItem(rows, shows, 'reverse')
+    const sageruReverse = reverseDetails.get('word:92226ca7db')!
+    expect(sageruReverse[0]).toMatchObject({
+      otherId: 'word:4806278f5b',
+      count: 3,
+      shown: 6,
+      weight: 3,
+    })
     const top = topConfusedPairs(rows, 10)
     expect(top).toHaveLength(10)
     expect(top[0]).toMatchObject({
@@ -183,17 +206,21 @@ describe('Everything scenario backup', () => {
     expect(leeches.every((c) => c.suspended)).toBe(true)
 
     const due = (await db.cards.toArray()).filter(
-      (c) => !c.suspended && c.fsrs != null && c.due <= NOW,
+      (c) => isReviewableCard(c) && c.due <= NOW,
     )
-    expect(due).toHaveLength(13)
+    expect(due).toHaveLength(15)
     // Most overdue first, as the review queue orders them.
     due.sort((a, b) => a.due - b.due)
     expect(due.slice(0, 4).map((c) => c.id)).toEqual([
       'kanji:日',
+      'word:92226ca7db#reverse',
       'word:92226ca7db',
       'word:0400a204bd',
-      'kanji:月',
     ])
+    // Fresh reverse card has no FSRS state yet but is already reviewable.
+    const freshReverse = due.find((c) => c.id === 'word:608037bdca#reverse')
+    expect(freshReverse?.fsrs).toBeNull()
+    expect(freshReverse?.direction).toBe('reverse')
     for (const card of due) {
       for (const grade of ['good', 'again'] as const) {
         const sched = scheduleCard(card.fsrs, grade, NOW)

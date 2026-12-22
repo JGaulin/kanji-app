@@ -28,7 +28,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · **TBD** = decisi
 | Storage | Local only (IndexedDB). No accounts, no server, no sync. |
 | Backup | Export / Import button (JSON file). |
 | Writing | **No** handwriting / stroke drawing. |
-| Card direction | **Recall only**: Japanese shown → pick English meaning (and/or reading). No English → Japanese production cards. |
+| Card direction | **Two-way, going forward only**: forward (Japanese shown → pick meaning) is always the base card. A separate reverse Recall card (meaning shown → pick Japanese) is created when a forward Good answer schedules an interval of **≥28 days**; it is a brand-new card (due now, own FSRS state), never copied from the forward schedule. Existing mature cards get theirs on their next ≥28-day Good review; no bulk migration. Suspend/reset/leeches/confusions/option appearances are per card/direction; item counts stay forward-only. |
 | Lesson size | 4 new items per lesson (same as original app). |
 | Grading | Only **Again** / **Good**, derived automatically from a 4-option multiple-choice answer. |
 | Daily limits | None. User manages own pace. |

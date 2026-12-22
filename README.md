@@ -15,6 +15,12 @@ definitions in an existing app didn't work for me.
 - **Reviews** — FSRS scheduling (Again/Good only, derived from your first
   tap on each 4-option meaning question), Anki-style due order with
   wraparound and a configurable session cap.
+- **Two-way cards** — once a forward review (Japanese → meaning) is answered
+  Good and schedules an interval of 28+ days, a separate Recall card
+  (meaning → Japanese) is created with its own FSRS schedule, due now. Each
+  direction has its own suspend/reset, confusion history and option
+  appearance tracking; existing mature cards get a Recall card on their next
+  such review (no bulk migration).
 - **Your definitions win** — edit any kanji/word meaning in-app; your
   wording is used in details, lessons, quiz options and distractor
   exclusion. Includes a hand-checked list of ~1,600 confusable pairs that

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BigPrompt } from '../components/ItemPrompt'
 import { ListenButton } from '../components/ListenButton'
 import type { Content, SequenceItem } from '../content/types'
+import type { CardDirection } from '../db/db'
 import type { AppSettings } from '../settings/settings'
 import { speechTextForItem } from '../lib/itemSpeech'
 import { speakJa } from '../lib/speech'
@@ -9,7 +10,11 @@ import { speakJa } from '../lib/speech'
 import { QuizRunner } from './QuizRunner'
 
 export interface LessonResult {
+  /** Card id (forward card id equals the item id; reverse cards add #reverse). */
   id: string
+  /** Content item id behind the card (defaults to id for forward items). */
+  itemId?: string
+  direction?: CardDirection
   good: boolean
   wrongPicks: string[]
   /** Every option shown on this question (used for option-appearance tracking). */

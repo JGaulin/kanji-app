@@ -3,6 +3,7 @@ import { currentLevel } from '../content/browseLogic'
 import type { Content, Level, SequenceItem } from '../content/types'
 import type {
   Card,
+  CardDirection,
   Confusion,
   DefinitionEdit,
   ExcludedPair,
@@ -12,7 +13,8 @@ import type {
 } from '../db/db'
 import { lessonsLeft, levelCompletionPct } from '../lessons/lessonMath'
 import { effectiveConfusionWeight, selectNextLesson } from '../lessons/lessonSession'
-import { TRIVIAL_CONFUSION_WEIGHT } from '../lib/confusions'
+import { confusionPairKey, TRIVIAL_CONFUSION_WEIGHT } from '../lib/confusions'
+import { cardDirection, cardItemId, isReviewableCard, isReverseCardId } from '../lib/cards'
 import { endOfLocalDay, summarizeActivity, summarizeCards, type ProgressStats } from '../lib/stats'
 import { applyLeechSettings } from '../srs/leech'
 
@@ -44,6 +46,8 @@ interface CardSpec {
   reps?: number
   suspended?: boolean
   leech?: boolean
+  /** Fresh card with no FSRS state yet (new reverse card due now). */
+  fresh?: boolean
 }
 
 interface ConfusionSpec {
@@ -53,6 +57,8 @@ interface ConfusionSpec {
   streak: number
   /** Times this option appeared for the target (for "Mixed up N/M times"). */
   shown: number
+  /** Omitted = forward (picking meaning). */
+  direction?: CardDirection
 }
 
 /** 13 due-now cards, most overdue first. Mix of N5/N4, kanji/words, states 1/2/3. */
@@ -95,6 +101,17 @@ const SUSPENDED_SPECS: CardSpec[] = [
   { id: 'word:1cfccd0cdd', due: 7, stability: 22, reps: 8, suspended: true },
 ]
 
+/**
+ * Two-way sample: 下げる Recall is a live due reverse card (second in the due
+ * queue, right after 日), 下がる Recall is brand new (no FSRS state, due now),
+ * and 月 Recall is suspended (browse shows a dimmed ⇄ marker).
+ */
+const REVERSE_CARD_SPECS: CardSpec[] = [
+  { id: 'word:92226ca7db#reverse', due: 0, stability: 10, reps: 4 }, // due set to now - (2d 8h) below
+  { id: 'word:608037bdca#reverse', due: 0, stability: 0, fresh: true },
+  { id: 'kanji:月#reverse', due: 2 * DAY_MS, stability: 14, reps: 3, suspended: true },
+]
+
 const PLACEHOLDER_SUSPENDED = 'kanji:文'
 const MANUAL_PAIR = ['word:1763fc412a', 'word:619dae70e9'] // 上手 × 下手
 
@@ -117,6 +134,10 @@ const CONFUSION_SPECS: ConfusionSpec[] = [
   { targetId: 'word:ada066edfd', pickedId: 'word:81b9c23c14', count: 4, streak: 0, shown: 6 }, // 4 (会う/会話, bonus capped at +3)
   { targetId: 'word:9d8f862791', pickedId: 'word:537f8af3d6', count: 2, streak: 1, shown: 3 }, // 1 (一/一つ, built-in excluded)
   { targetId: 'word:fc3bc1e6f1', pickedId: 'word:321963ed35', count: 2, streak: 2, shown: 5 }, // 0.5 (開く/開ける)
+  // Reverse (meaning -> Japanese) confusions, tracked separately from forward.
+  { targetId: 'kanji:日', pickedId: 'kanji:月', count: 1, streak: 0, shown: 2, direction: 'reverse' }, // 1 (1/2)
+  { targetId: 'word:92226ca7db', pickedId: 'word:4806278f5b', count: 3, streak: 0, shown: 6, direction: 'reverse' }, // 3 (3/6)
+  { targetId: 'word:ada066edfd', pickedId: 'word:81b9c23c14', count: 2, streak: 0, shown: 4, direction: 'reverse' }, // 2 (2/4)
 ]
 
 const DEFINITION_EDITS: { itemKey: string; meanings: string[] }[] = [
@@ -132,12 +153,28 @@ function requireItem(content: Content, id: string): void {
 }
 
 function cardFromSpec(spec: CardSpec, nowMs: number): Card {
+  const baseId = cardItemId(spec.id)
+  const direction = cardDirection(spec.id)
+  if (spec.fresh) {
+    return {
+      id: spec.id,
+      itemType: baseId.startsWith('kanji:') ? 'kanji' : 'word',
+      itemId: baseId.slice(baseId.indexOf(':') + 1),
+      ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
+      due: spec.due,
+      fsrs: null,
+      suspended: spec.suspended ?? false,
+      leech: spec.leech ?? false,
+      learnedAt: nowMs,
+    }
+  }
   const stability = spec.stability
   const lastReview = Math.min(nowMs - HOUR_MS, spec.due - stability * DAY_MS)
   return {
     id: spec.id,
-    itemType: spec.id.startsWith('kanji:') ? 'kanji' : 'word',
-    itemId: spec.id.slice(spec.id.indexOf(':') + 1),
+    itemType: baseId.startsWith('kanji:') ? 'kanji' : 'word',
+    itemId: baseId.slice(baseId.indexOf(':') + 1),
+    ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
     due: spec.due,
     fsrs: {
       due: spec.due,
@@ -180,8 +217,9 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
 
   const explicit = new Map<string, Card>()
   const addExplicit = (spec: CardSpec) => {
-    requireItem(content, spec.id)
-    if (!introducedIds.has(spec.id)) {
+    const baseId = cardItemId(spec.id)
+    requireItem(content, baseId)
+    if (!introducedIds.has(baseId)) {
       throw new Error(`Everything scenario card is outside the introduced set: ${spec.id}`)
     }
     explicit.set(spec.id, cardFromSpec(spec, nowMs))
@@ -236,6 +274,20 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
       ),
     )
   }
+  for (const spec of REVERSE_CARD_SPECS) {
+    const baseId = cardItemId(spec.id)
+    requireItem(content, baseId)
+    if (!introducedIds.has(baseId)) {
+      throw new Error(`Everything scenario reverse card is outside the introduced set: ${spec.id}`)
+    }
+    const due =
+      spec.id === 'word:92226ca7db#reverse'
+        ? nowMs - (2 * DAY_MS + 8 * HOUR_MS)
+        : spec.id === 'word:608037bdca#reverse'
+          ? nowMs
+          : nowMs + spec.due
+    cards.push(cardFromSpec({ ...spec, due }, nowMs))
+  }
   requireItem(content, PLACEHOLDER_SUSPENDED)
   cards.push({
     id: PLACEHOLDER_SUSPENDED,
@@ -251,23 +303,30 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
   const confusions: Confusion[] = CONFUSION_SPECS.map((spec, i) => {
     requireItem(content, spec.targetId)
     requireItem(content, spec.pickedId)
+    const direction = spec.direction ?? 'forward'
     return {
-      id: [spec.targetId, spec.pickedId].sort().join('|'),
+      id: confusionPairKey(spec.targetId, spec.pickedId, direction),
       targetId: spec.targetId,
       pickedId: spec.pickedId,
+      ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
       count: spec.count,
       lastAt: nowMs - (i + 1) * 8 * HOUR_MS,
       streak: spec.streak,
     }
   })
 
-  const optionShows: OptionShow[] = CONFUSION_SPECS.map((spec, i) => ({
-    id: `${spec.targetId}|${spec.pickedId}`,
-    targetId: spec.targetId,
-    optionId: spec.pickedId,
-    shown: spec.shown,
-    lastAt: nowMs - (i + 1) * 8 * HOUR_MS,
-  }))
+  const optionShows: OptionShow[] = CONFUSION_SPECS.map((spec, i) => {
+    const direction = spec.direction ?? 'forward'
+    const base = `${spec.targetId}|${spec.pickedId}`
+    return {
+      id: direction === 'reverse' ? `reverse:${base}` : base,
+      targetId: spec.targetId,
+      optionId: spec.pickedId,
+      ...(direction === 'reverse' ? { direction: 'reverse' as const } : {}),
+      shown: spec.shown,
+      lastAt: nowMs - (i + 1) * 8 * HOUR_MS,
+    }
+  })
 
   const definitionEdits: DefinitionEdit[] = DEFINITION_EDITS.map((e, i) => {
     requireItem(content, e.itemKey)
@@ -384,6 +443,7 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
 
 export interface EverythingSummary {
   cards: number
+  reverseCards: number
   introduced: number
   dueNow: number
   dueLaterToday: number
@@ -424,9 +484,15 @@ export function summarizeEverythingScenario(
   }
   const cards = rawCards.map((c) => applyLeechSettings(c, leechSettings) ?? c)
   const introducedIds = new Set(
-    rawCards.filter((c) => c.fsrs != null || c.learnedAt > 0).map((c) => c.id),
+    rawCards
+      .filter((c) => c.fsrs != null || c.learnedAt > 0)
+      .map((c) => cardItemId(c.id)),
   )
-  const suspendedIds = new Set(cards.filter((c) => c.suspended).map((c) => c.id))
+  const suspendedIds = new Set(
+    cards
+      .filter((c) => c.suspended && !isReverseCardId(c.id))
+      .map((c) => cardItemId(c.id)),
+  )
   const level = currentLevel(content.sequence, introducedIds, suspendedIds)
   const activity = summarizeActivity(cards, logs, nowMs)
 
@@ -442,8 +508,9 @@ export function summarizeEverythingScenario(
 
   return {
     cards: rawCards.length,
+    reverseCards: rawCards.filter((c) => isReverseCardId(c.id)).length,
     introduced: introducedIds.size,
-    dueNow: cards.filter((c) => !c.suspended && c.fsrs != null && c.due <= nowMs).length,
+    dueNow: cards.filter((c) => isReviewableCard(c) && c.due <= nowMs).length,
     dueLaterToday: activity.dueLaterToday,
     dueTomorrow: activity.dueTomorrow,
     retentionPct: activity.retentionPct,
@@ -470,13 +537,14 @@ export function describeEverythingScenario(s: EverythingSummary): string[] {
   return [
     `Home: New Lesson (${s.lessonsLeft} left in ${s.level.toUpperCase()} · ${s.levelPct}%) · Review (${s.dueNow} due) · Due later today: ${s.dueLaterToday} · Due tomorrow: ${s.dueTomorrow}${s.retentionPct != null ? ` · Retention (30d): ${s.retentionPct}%` : ''}`,
     `Next lesson: ${s.nextLesson.join(' · ')} (${s.level.toUpperCase()} items in sequence order).`,
-    `Cards: ${s.cards} (${s.introduced} introduced, ${s.suspended} suspended, ${s.leeches} leeches). ${s.progress.kanjiKnown} kanji known / ${s.progress.kanjiLearning} learning; ${s.progress.wordsKnown} words known / ${s.progress.wordsLearning} learning.`,
+    `Cards: ${s.cards} (${s.introduced} items introduced, ${s.reverseCards} Recall cards, ${s.suspended} suspended, ${s.leeches} leeches). ${s.progress.kanjiKnown} kanji known / ${s.progress.kanjiLearning} learning; ${s.progress.wordsKnown} words known / ${s.progress.wordsLearning} learning.`,
+    'Two-way cards: 下げる Recall is due (second in the review queue after 日 Recognize); 下がる Recall is brand new (no FSRS state, due now); 月 Recall is suspended (dimmed ⇄ marker in Browse; 月 Recognize still works). Answer 日 or 手 Recognize (Good) to see a new Recall card spawn at 28+ days. Listen is hidden on Recall until revealed.',
     `Definitions: ${s.edits} edits win in Browse, search, details, lessons and reviews — search "edited".`,
-    `Confusions: ${s.visibleConfusions} visible (weight ≥ 0.5), ${s.hiddenConfusions} trivial hidden, tinted red by weight. Open 下げる for a sorted 4-row card (2/5, 3/7, 2/4, 2/6 times); 日 and 会う show the +3 bonus cap; 火事 and 一 show an already-excluded pair.`,
-    'Leeches: 会う (8 lapses) is auto-suspended on load; 一 (6 lapses) is pre-suspended; 開ける has 4 lapses (below threshold 5).',
-    `Suspended: ${s.suspended} items — 下 is suspended while its words stay in play; 文 is an unintroduced placeholder.`,
+    `Confusions: ${s.visibleConfusions} visible (weight ≥ 0.5), ${s.hiddenConfusions} trivial hidden, tinted red by weight. Open 下げる for separate Picking the meaning (4 rows: 2/5, 3/7, 2/4, 2/6 times) and Recalling the kanji/word (下りる 3/6 · weight 3) lists; 日 and 会う show forward + reverse rows; 火事 and 一 show an already-excluded pair.`,
+    'Leeches: per card — 会う Recognize (8 lapses) is auto-suspended on load; 一 Recognize (6 lapses) is pre-suspended; 開ける Recognize has 4 lapses (below threshold 5).',
+    `Suspended: ${s.suspended} cards — 下 Recognize is suspended while its words stay in play; 月 Recall is suspended; 文 is an unintroduced placeholder.`,
     `Excluded pairs: ${s.excludedPairs} (${s.manualPairs} manual: 上手 × 下手). Tap "Exclude pair" on a confusion row to add one.`,
-    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; "Most confused" lists the top 10 pairs by weight (e.g. 4/6 · weight 4), red-tinted, and each opens the first item.`,
-    `Review: ${s.dueNow} due, most overdue first; 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
+    `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; item counts ignore Recall cards. "Most confused" lists the top 10 pairs by weight with Recognize/Recall direction tags (e.g. 4/6 · weight 4), red-tinted, and each opens the first item.`,
+    `Review: ${s.dueNow} due, most overdue first (日 Recognize, 下げる Recall, 下げる Recognize…), including fresh Recall cards with no FSRS state. 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
   ]
 }
