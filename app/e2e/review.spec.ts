@@ -1,4 +1,24 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function storedReviewLimit(page: Page): Promise<number | undefined> {
+  return page.evaluate(
+    () =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const req = indexedDB.open('kanji-app')
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+          const db = req.result
+          const tx = db.transaction('settings', 'readonly')
+          const get = tx.objectStore('settings').get('reviewLimit')
+          get.onsuccess = () => {
+            db.close()
+            resolve((get.result as { value?: number } | undefined)?.value)
+          }
+          get.onerror = () => reject(get.error)
+        }
+      }),
+  )
+}
 
 test('settings: review limit defaults to 50, steps by 10, persists', async ({ page }) => {
   await page.goto('/')
@@ -6,6 +26,8 @@ test('settings: review limit defaults to 50, steps by 10, persists', async ({ pa
   await expect(page.getByTestId('review-limit-value')).toHaveText('50')
   await page.getByRole('button', { name: 'Increase Review session limit' }).click()
   await expect(page.getByTestId('review-limit-value')).toHaveText('60')
+  // Let the async IndexedDB write commit before reloading immediately.
+  await expect.poll(() => storedReviewLimit(page)).toBe(60)
   await page.reload()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByTestId('review-limit-value')).toHaveText('60')
@@ -113,4 +135,79 @@ test('review empty state: shows later-today count with time until next', async (
   await expect(page.getByTestId('due-later-today')).toHaveText(
     /^1 due later today \(next in \d+[mh]\)\.$/,
   )
+})
+
+test('review prompt: long words stay one line and fit inside the app on wide windows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  page.once('dialog', (d) => d.accept())
+  const due = 1000
+  const backup = {
+    app: 'kanji-app',
+    schema: 1,
+    exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [
+        {
+          id: 'word:7225b79db5',
+          itemType: 'word',
+          itemId: '7225b79db5',
+          due,
+          fsrs: {
+            state: 2,
+            stability: 30,
+            difficulty: 5,
+            lapses: 0,
+            reps: 5,
+            due,
+            last_review: Date.now() - 86_400_000,
+            elapsed_days: 1,
+            scheduled_days: 30,
+          },
+          suspended: false,
+          leech: false,
+          learnedAt: 0,
+        },
+      ],
+      reviewLogs: [],
+      confusions: [],
+      optionShows: [],
+      definitionEdits: [],
+      settings: [],
+      excludedPairs: [],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+  await page.getByRole('button', { name: /Review \(1 due\)/ }).click()
+  const prompt = page.locator('.prompt-stage .detail-word')
+  await expect(prompt).toContainText('こえる')
+  const info = await prompt.evaluate((el) => {
+    const cs = getComputedStyle(el)
+    const rect = el.getBoundingClientRect()
+    const stage = document.querySelector('.prompt-stage')!.getBoundingClientRect()
+    const listen = document.querySelector('.quiz-listen-row')!.getBoundingClientRect()
+    return {
+      fontSize: parseFloat(cs.fontSize),
+      lineHeight: parseFloat(cs.lineHeight),
+      height: rect.height,
+      right: rect.right,
+      bottom: rect.bottom,
+      stageRight: stage.right,
+      listenTop: listen.top,
+    }
+  })
+  // 4-char word: 72% of the 532px app content = 383px total => ~95.8px per glyph.
+  expect(info.fontSize).toBeGreaterThan(90)
+  expect(info.fontSize).toBeLessThan(100)
+  // One line (ruby makes it ~1.45× line-height) and fully inside the stage.
+  expect(info.height).toBeLessThan(info.lineHeight * 1.8)
+  expect(info.right).toBeLessThanOrEqual(info.stageRight + 1)
+  expect(info.bottom).toBeLessThanOrEqual(info.listenTop + 1)
 })

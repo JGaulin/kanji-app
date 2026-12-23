@@ -64,23 +64,29 @@ test('misclick undo: wrong pick can be undone before answering', async ({ page }
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Start Quiz' }).click()
 
-  let undone = false
-  for (let q = 0; q < 4 && !undone; q++) {
-    await page.locator('.quiz-option:enabled').first().click()
-    const undoBtn = page.getByRole('button', { name: 'Undo', exact: true })
-    const appeared = await expect(undoBtn)
-      .toBeVisible({ timeout: 1500 })
-      .then(() => true)
-      .catch(() => false)
-    if (appeared) {
-      await undoBtn.click()
-      await expect(page.locator('.quiz-option:enabled')).toHaveCount(4)
-      undone = true
-    } else {
-      await page.locator('.quiz-next').click()
-    }
+  // The first N4 lesson is 間, 上がる, 生きる, 行う. Read the furigana text to
+  // know which meaning is correct, then deliberately pick a wrong option.
+  const readingToMeaning: Record<string, string> = {
+    あいだ: 'space (between)',
+    あがる: 'to rise',
+    いきる: 'to live',
+    おこなう: 'to perform',
   }
-  expect(undone).toBe(true)
+  const promptText = (await page.locator('.prompt-stage').textContent()) ?? ''
+  const correct = Object.entries(readingToMeaning).find(([reading]) =>
+    promptText.includes(reading),
+  )?.[1]
+  expect(correct).toBeTruthy()
+  const options = page.locator('.quiz-option:enabled')
+  const labels = (await options.allTextContents()).map((s) => s.trim())
+  const wrongIdx = labels.findIndex((t) => t !== correct && !t.startsWith(`${correct} ·`))
+  expect(wrongIdx).toBeGreaterThanOrEqual(0)
+  await options.nth(wrongIdx).click()
+
+  const undoBtn = page.getByRole('button', { name: 'Undo', exact: true })
+  await expect(undoBtn).toBeVisible()
+  await undoBtn.click()
+  await expect(page.locator('.quiz-option:enabled')).toHaveCount(4)
 })
 
 test('settings: auto-backup interval is a days slider and persists', async ({ page }) => {

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { FuriganaText } from '../content/furigana'
 import type { Content, SequenceItem } from '../content/types'
-import { promptFontSize } from '../lib/promptSize'
+import { promptFontSize, promptWidthCss } from '../lib/promptSize'
 import { extraMeaningsLine } from '../lib/optionLabel'
 
 /**
@@ -28,7 +28,7 @@ export function BigPrompt({
     const hasKanji = /[一-鿿]/.test(w.written)
     // Furigana ruby adds height above the glyphs, so its font budget is smaller.
     const vh = furigana && hasKanji ? Math.round(heightVh * 0.78 * 10) / 10 : heightVh
-    const widthVar = { '--pw': `${(72 / Math.max(1, [...w.written].length)).toFixed(2)}vw` } as CSSProperties
+    const widthVar = { '--pw': promptWidthCss(w.written) } as CSSProperties
     return (
       <div
         className={`detail-word${stage ? ' prompt-text' : ''}${stage && furigana && hasKanji ? ' prompt-ruby' : ''}`}
@@ -39,7 +39,7 @@ export function BigPrompt({
     )
   }
   const ch = content.kanjiById.get(item.id)?.char ?? ''
-  const widthVar = { '--pw': '72.00vw' } as CSSProperties
+  const widthVar = { '--pw': promptWidthCss(ch) } as CSSProperties
   return (
     <div
       className={`detail-kanji${stage ? ' prompt-text' : ''}`}
