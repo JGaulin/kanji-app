@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Content } from '../content/types'
 import { db, type Card, type Confusion, type OptionShow } from '../db/db'
 import { now } from '../lib/clock'
+import { formatUntil } from '../lib/interval'
 import { endOfLocalDay } from '../lib/stats'
 import { incrementOptionShows, optionShowKey } from '../lib/optionShows'
 import { confusionKeyHasItem, confusionPairKey } from '../lib/confusions'
@@ -68,7 +69,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   const [occurrence, setOccurrence] = useState(0)
   const [summary, setSummary] = useState<{ good: number; again: number; remaining: number } | null>(null)
   const [error, setError] = useState('')
-  const [laterToday, setLaterToday] = useState(0)
+  const [laterToday, setLaterToday] = useState<{ count: number; nextInMs: number } | null>(null)
   const [confusionsLocal, setConfusionsLocal] = useState<Map<string, number>>(new Map(confusions))
   const [canUndo, setCanUndo] = useState(false)
 
@@ -90,9 +91,11 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
           .where('due')
           .between(t, endOfLocalDay(t), false, false)
           .filter(isReviewableCard)
-          .count()
-          .then((n) => {
-            if (!cancelled) setLaterToday(n)
+          .toArray()
+          .then((later) => {
+            if (cancelled || later.length === 0) return
+            const earliest = Math.min(...later.map((c) => c.due))
+            setLaterToday({ count: later.length, nextInMs: earliest - t })
           })
         setPhase('empty')
       } else {
@@ -344,9 +347,9 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
       <div className="lesson-screen">
         <h1 className="screen-title center">Review</h1>
         <p className="center muted">No reviews due right now.</p>
-        {laterToday > 0 && (
+        {laterToday && (
           <p className="center muted" data-testid="due-later-today">
-            {laterToday} due later today.
+            {laterToday.count} due later today (next in {formatUntil(laterToday.nextInMs)}).
           </p>
         )}
         <button className="big-button" onClick={onFinish}>

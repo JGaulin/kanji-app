@@ -59,3 +59,58 @@ test('review: seeded N5 due cards form a session; answering reschedules', async 
   await page.getByRole('button', { name: '← Back' }).click()
   await expect(page.getByRole('button', { name: /Review \(12 due\)/ })).toBeVisible()
 })
+
+test('review empty state: shows later-today count with time until next', async ({ page }) => {
+  await page.goto('/')
+  page.once('dialog', (d) => d.accept())
+  const t = Date.now()
+  const d = new Date(t)
+  const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()
+  // Due later today, with enough margin that the test cannot cross midnight.
+  const due = t + Math.min(90 * 60_000, Math.floor((midnight - t) / 2))
+  const backup = {
+    app: 'kanji-app',
+    schema: 1,
+    exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [
+        {
+          id: 'kanji:日',
+          itemType: 'kanji',
+          itemId: '日',
+          due,
+          fsrs: {
+            state: 2,
+            stability: 30,
+            difficulty: 5,
+            lapses: 0,
+            reps: 5,
+            due,
+            last_review: t - 86_400_000,
+            elapsed_days: 1,
+            scheduled_days: 30,
+          },
+          suspended: false,
+          leech: false,
+          learnedAt: 0,
+        },
+      ],
+      reviewLogs: [],
+      confusions: [],
+      optionShows: [],
+      definitionEdits: [],
+      settings: [],
+      excludedPairs: [],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByTestId('due-later-today')).toHaveText(
+    /^1 due later today \(next in \d+[mh]\)\.$/,
+  )
+})

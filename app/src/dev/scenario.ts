@@ -545,6 +545,6 @@ export function describeEverythingScenario(s: EverythingSummary): string[] {
     `Suspended: ${s.suspended} cards — 下 Recognize is suspended while its words stay in play; 月 Recall is suspended; 文 is an unintroduced placeholder.`,
     `Excluded pairs: ${s.excludedPairs} (${s.manualPairs} manual: 上手 × 下手). Tap "Exclude pair" on a confusion row to add one.`,
     `Stats: ${s.reviewLogs} review logs populate the heatmap, pie, forecast and history charts; item counts ignore Recall cards. "Most confused" lists the top 10 pairs by weight with Recognize/Recall direction tags (e.g. 4/6 · weight 4), red-tinted, and each opens the first item.`,
-    `Review: ${s.dueNow} due, most overdue first (日 Recognize, 下げる Recall, 下げる Recognize…), including fresh Recall cards with no FSRS state. 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
+    `Review: ${s.dueNow} due, most overdue first (日 Recognize, 下げる Recall, 下げる Recognize…), including fresh Recall cards with no FSRS state. When nothing is due, the empty screen shows how many cards are due later today and the time until the next one. 今日 has an edited multi-definition option. Audio autoplay is off (toggle in Settings). Auto-backup is 72h: +7 days in Dev panel, then finish a lesson or review to test the download.`,
   ]
 }

@@ -48,7 +48,8 @@ is generated from the same data.
   Reverse questions show the meaning as a large prompt plus fitted extra meanings
   on one line, four Japanese options, and hide Listen until revealed. 今日 has
   edited multi-definition options; Undo last works in the quiz and on the complete
-  screen; the leech 会う is auto-suspended on load.
+  screen; the leech 会う is auto-suspended on load. Once all 15 due cards are done,
+  the empty Review screen shows "2 due later today (next in Nh)".
 - **Browse / details**: 月, 今日 and 文 have edited definitions (search "edited").
   A `⇄` marker shows items with a Recall card (dimmed when that Recall card is
   suspended: 月). Open 下げる → Cards shows separate Recognize and Recall rows
