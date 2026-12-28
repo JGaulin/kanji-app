@@ -49,7 +49,9 @@ is generated from the same data.
   on one line, four Japanese options, and hide Listen until revealed. 今日 has
   edited multi-definition options; Undo last works in the quiz and on the complete
   screen; the leech 会う is auto-suspended on load. Once all 15 due cards are done,
-  the empty Review screen shows "2 due later today (next in Nh)".
+  the empty Review screen shows "2 due later today (next in Nh)". New schedules
+  with intervals ≥1 day snap to local midnight of the due date (day-synced);
+  the scenario's pre-built dues keep their times of day until reviewed.
 - **Browse / details**: 月, 今日 and 文 have edited definitions (search "edited").
   A `⇄` marker shows items with a Recall card (dimmed when that Recall card is
   suspended: 月). Open 下げる → Cards shows separate Recognize and Recall rows

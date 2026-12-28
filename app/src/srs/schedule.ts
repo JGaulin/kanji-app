@@ -28,6 +28,24 @@ export function deserializeFsrsCard(raw: unknown): FsrsCard {
 
 const scheduler = fsrs({ enable_fuzz: true })
 
+/** Local midnight at the start of the calendar day containing `ms`. */
+export function startOfLocalDay(ms: number): number {
+  const d = new Date(ms)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+
+/**
+ * Day-synced due dates (Anki-style, simplified): intervals of at least one
+ * day are snapped to local midnight of their due date, so tomorrow's reviews
+ * are available tomorrow morning regardless of today's review time.
+ * Learning/relearning steps (scheduled_days 0, minute-scale) keep exact times.
+ * Going forward only: existing dues keep their time until their next review
+ * reschedules them (no migration sweep).
+ */
+export function snapDueToDay(dueMs: number, scheduledDays: number): number {
+  return scheduledDays >= 1 ? startOfLocalDay(dueMs) : dueMs
+}
+
 /** Schedule a card with a Good/Again grade. Returns serialized FSRS state + due timestamp. */
 export function scheduleCard(
   existingFsrs: unknown,
@@ -37,6 +55,7 @@ export function scheduleCard(
   const now = new Date(nowMs)
   const card = existingFsrs ? deserializeFsrsCard(existingFsrs) : createEmptyCard(now)
   const { card: next } = scheduler.next(card, now, gradeToRating(grade))
+  next.due = new Date(snapDueToDay(next.due.getTime(), next.scheduled_days))
   return { fsrs: serializeFsrsCard(next), due: next.due.getTime() }
 }
 
@@ -49,7 +68,8 @@ export function knownFsrsCard(stabilityDays: number, dueMs: number, nowMs: numbe
   card.scheduled_days = stabilityDays
   card.reps = 1
   card.lapses = 0
-  card.due = new Date(dueMs)
+  card.due = new Date(snapDueToDay(dueMs, stabilityDays))
   card.last_review = new Date(nowMs - stabilityDays * 86_400_000)
   return serializeFsrsCard(card)
 }
+

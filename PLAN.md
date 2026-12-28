@@ -509,18 +509,20 @@ public hosting **only once**, when the app is done.
   queue at session start and on refill; the finish screen's remaining count
   stays strictly due-now. Mainly affects FSRS learning-step cards (Again +1m,
   Good +10m from new).
-- **Day-synced due dates** (future, discussed 2026-12-28): intervals of ≥1 day
-  currently preserve the review's time of day, so an afternoon lesson creates
-  afternoon reviews tomorrow. Anki-style alternative: ≥1-day intervals become
-  due at the start of the due day (time-of-day ignored), with a guard against
-  reviewing far too early (e.g. late-evening review due at midnight an hour
-  later). Early review should not hurt retention — retrievability is higher
-  than the target at the original interval; the cost is slightly more reviews.
-- **Desired-retention control** (future, discussed 2026-12-28): the scheduler
-  already defaults to 90% desired retention (ts-fsrs default, weights untrained).
-  Possible later steps: expose a slider, show actual mature-card retention vs
-  target, then optionally auto-nudge desired retention in small bounded steps.
-  Full FSRS weight training is out of scope unless review logs are enriched.
+- **Day-synced due dates** (built 2026-12-28, simplified per user): intervals
+  of ≥1 day snap to local midnight of the due date at scheduling time
+  (`scheduleCard`/`knownFsrsCard`), so tomorrow's reviews are available
+  tomorrow morning regardless of today's review time. Learning steps
+  (<1 day) keep exact minute times. Going forward only — no migration sweep;
+  existing dues keep their time until their next review reschedules them.
+  Early review does not hurt retention (retrievability is above target);
+  FSRS still updates from actual elapsed time.
+- **Desired-retention control** (future, discussed 2026-12-28; deferred again
+  2026-12-28): the scheduler already defaults to 90% desired retention
+  (ts-fsrs default, weights untrained). Possible later steps: expose a slider,
+  show actual mature-card retention vs target, then optionally auto-nudge
+  desired retention in small bounded steps. Full FSRS weight training is out
+  of scope unless review logs are enriched.
 - **Full stats beyond the slim Statistics page** (heatmap, status pie,
   per-level known, due forecast, retention shipped): trends/charts over time
   only if wanted later.

@@ -281,3 +281,75 @@ test('learn ahead: card due in 12 minutes waits until the window is widened', as
   await page.getByRole('button', { name: 'Review', exact: true }).click()
   await expect(page.locator('.prompt-stage')).toContainText('日')
 })
+
+test('day snap: a Good review landing >=1 day out is due at local midnight', async ({ page }) => {
+  await page.goto('/')
+  page.once('dialog', (d) => d.accept())
+  const t = Date.now()
+  const backup = {
+    app: 'kanji-app',
+    schema: 1,
+    exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [
+        {
+          id: 'kanji:日',
+          itemType: 'kanji',
+          itemId: '日',
+          due: 1000,
+          fsrs: {
+            state: 2,
+            stability: 1,
+            difficulty: 5,
+            lapses: 0,
+            reps: 1,
+            due: 1000,
+            last_review: t - 86_400_000,
+            elapsed_days: 1,
+            scheduled_days: 1,
+          },
+          suspended: false,
+          leech: false,
+          learnedAt: t - 2 * 86_400_000,
+        },
+      ],
+      reviewLogs: [],
+      confusions: [],
+      optionShows: [],
+      definitionEdits: [],
+      settings: [],
+      excludedPairs: [],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+  await page.getByRole('button', { name: /Review \(1 due\)/ }).click()
+  await page.locator('.quiz-option:enabled').filter({ hasText: /^day · sun/ }).click()
+  await expect(page.getByTestId('review-done')).toBeVisible()
+  const due = await page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const req = indexedDB.open('kanji-app')
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+          const db = req.result
+          const tx = db.transaction('cards', 'readonly')
+          const get = tx.objectStore('cards').get('kanji:日')
+          get.onsuccess = () => {
+            db.close()
+            resolve((get.result as { due: number }).due)
+          }
+          get.onerror = () => reject(get.error)
+        }
+      }),
+  )
+  const d = new Date(due)
+  expect(d.getHours()).toBe(0)
+  expect(d.getMinutes()).toBe(0)
+  expect(d.getSeconds()).toBe(0)
+  expect(due).toBeGreaterThan(Date.now() + 86_400_000)
+})
