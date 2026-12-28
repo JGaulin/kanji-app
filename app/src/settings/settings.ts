@@ -7,6 +7,8 @@ export interface AppSettings {
   autoAdvance: boolean
   /** Max cards per review session (default 50). */
   reviewLimit: number
+  /** Show cards due within this many minutes early in reviews (default 10; 0 = off). */
+  learnAheadMinutes: number
   /** Lapses (Again ratings) at which a card becomes a leech (default 5). */
   leechThreshold: number
   /** Suspend leeches automatically when they cross the threshold (default on). */
@@ -31,6 +33,9 @@ export function clampAutoBackupHours(n: number): number {
 export const REVIEW_LIMIT_MIN = 10
 export const REVIEW_LIMIT_MAX = 200
 export const REVIEW_LIMIT_STEP = 10
+export const LEARN_AHEAD_MIN = 0
+export const LEARN_AHEAD_MAX = 60
+export const LEARN_AHEAD_STEP = 5
 export const LEECH_THRESHOLD_MIN = 1
 export const LEECH_THRESHOLD_MAX = 20
 
@@ -40,6 +45,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   audioAutoplay: true,
   autoAdvance: true,
   reviewLimit: 50,
+  learnAheadMinutes: 10,
   leechThreshold: 5,
   leechAutoSuspend: true,
   autoBackup: true,
@@ -53,6 +59,11 @@ export function clampLeechThreshold(n: number): number {
   return Math.min(LEECH_THRESHOLD_MAX, Math.max(LEECH_THRESHOLD_MIN, Math.round(n)))
 }
 
+export function clampLearnAhead(n: number): number {
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.learnAheadMinutes
+  return Math.min(LEARN_AHEAD_MAX, Math.max(LEARN_AHEAD_MIN, Math.round(n)))
+}
+
 export function clampReviewLimit(n: number): number {
   if (!Number.isFinite(n)) return DEFAULT_SETTINGS.reviewLimit
   return Math.min(REVIEW_LIMIT_MAX, Math.max(REVIEW_LIMIT_MIN, Math.round(n)))
@@ -60,13 +71,14 @@ export function clampReviewLimit(n: number): number {
 
 export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
   const [
-    furigana, audioAutoplay, autoAdvance, reviewLimit, leechThreshold, leechAutoSuspend,
+    furigana, audioAutoplay, autoAdvance, reviewLimit, learnAheadMinutes, leechThreshold, leechAutoSuspend,
     lastExportAt, autoBackup, autoBackupHours, seededPairs,
   ] = await Promise.all([
     db.settings.get('furigana'),
     db.settings.get('audioAutoplay'),
     db.settings.get('autoAdvance'),
     db.settings.get('reviewLimit'),
+    db.settings.get('learnAheadMinutes'),
     db.settings.get('leechThreshold'),
     db.settings.get('leechAutoSuspend'),
     db.settings.get('lastExportAt'),
@@ -84,6 +96,10 @@ export async function loadSettings(db: KanjiDB): Promise<AppSettings> {
       typeof reviewLimit?.value === 'number'
         ? clampReviewLimit(reviewLimit.value)
         : DEFAULT_SETTINGS.reviewLimit,
+    learnAheadMinutes:
+      typeof learnAheadMinutes?.value === 'number'
+        ? clampLearnAhead(learnAheadMinutes.value)
+        : DEFAULT_SETTINGS.learnAheadMinutes,
     leechThreshold:
       typeof leechThreshold?.value === 'number'
         ? clampLeechThreshold(leechThreshold.value)

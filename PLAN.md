@@ -504,10 +504,11 @@ public hosting **only once**, when the app is done.
   come due. Prototype as a separate mode so normal Review/Lesson flows are
   untouched; needs an exit/progress affordance and suppression of per-batch
   auto-backup prompts.
-- **Learn ahead** (future, discussed 2026-12-28): Anki-style setting (proposed
-  default 10 min, adjustable) that pulls cards due within the next few minutes
-  into the session rather than making the user wait. In this app that mainly
-  affects FSRS learning-step cards (Again +1m, Good +10m from new).
+- **Learn ahead** (built 2026-12-28): setting (default 10 min, 0–60 in 5-min
+  steps, 0 = off) that pulls any card due within the window into the review
+  queue at session start and on refill; the finish screen's remaining count
+  stays strictly due-now. Mainly affects FSRS learning-step cards (Again +1m,
+  Good +10m from new).
 - **Day-synced due dates** (future, discussed 2026-12-28): intervals of ≥1 day
   currently preserve the review's time of day, so an afternoon lesson creates
   afternoon reviews tomorrow. Anki-style alternative: ≥1-day intervals become

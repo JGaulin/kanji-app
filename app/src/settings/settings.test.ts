@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { KanjiDB } from '../db/db'
-import { clampAutoBackupHours, clampReviewLimit, loadSettings } from './settings'
+import { clampAutoBackupHours, clampLearnAhead, clampReviewLimit, loadSettings } from './settings'
 
 let dbs: KanjiDB[] = []
 const freshDB = () => {
@@ -18,7 +18,7 @@ describe('loadSettings', () => {
     const s = await loadSettings(freshDB())
     expect(s).toEqual({
       furigana: true, audioAutoplay: true, autoAdvance: true, reviewLimit: 50,
-      leechThreshold: 5, leechAutoSuspend: true, autoBackup: true,
+      learnAheadMinutes: 10, leechThreshold: 5, leechAutoSuspend: true, autoBackup: true,
       autoBackupHours: 24, lastExportAt: null, pairsSeeded: false,
     })
   })
@@ -26,9 +26,11 @@ describe('loadSettings', () => {
     const db = freshDB()
     await db.settings.put({ key: 'autoAdvance', value: false })
     await db.settings.put({ key: 'reviewLimit', value: 80 })
+    await db.settings.put({ key: 'learnAheadMinutes', value: 25 })
     const s = await loadSettings(db)
     expect(s.autoAdvance).toBe(false)
     expect(s.reviewLimit).toBe(80)
+    expect(s.learnAheadMinutes).toBe(25)
   })
 })
 
@@ -47,5 +49,15 @@ describe('clampReviewLimit', () => {
     expect(clampReviewLimit(5)).toBe(10)
     expect(clampReviewLimit(500)).toBe(200)
     expect(clampReviewLimit(Number.NaN)).toBe(50)
+  })
+})
+
+describe('clampLearnAhead', () => {
+  it('allows 0 (off) through 60 and falls back on garbage', () => {
+    expect(clampLearnAhead(0)).toBe(0)
+    expect(clampLearnAhead(10)).toBe(10)
+    expect(clampLearnAhead(999)).toBe(60)
+    expect(clampLearnAhead(-5)).toBe(0)
+    expect(clampLearnAhead(Number.NaN)).toBe(10)
   })
 })

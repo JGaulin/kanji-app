@@ -363,6 +363,7 @@ export function buildEverythingScenario(content: Content, nowMs: number): Backup
     { key: 'audioAutoplay', value: false },
     { key: 'autoAdvance', value: true },
     { key: 'reviewLimit', value: 50 },
+    { key: 'learnAheadMinutes', value: 10 },
     { key: 'leechThreshold', value: LEECH_THRESHOLD },
     { key: 'leechAutoSuspend', value: true },
     { key: 'autoBackup', value: true },

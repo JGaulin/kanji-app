@@ -211,3 +211,73 @@ test('review prompt: long words stay one line and fit inside the app on wide win
   expect(info.right).toBeLessThanOrEqual(info.stageRight + 1)
   expect(info.bottom).toBeLessThanOrEqual(info.listenTop + 1)
 })
+
+async function importLearnAheadBackup(page: import('@playwright/test').Page, dueInMs: number) {
+  await page.goto('/')
+  page.once('dialog', (d) => d.accept())
+  const t = Date.now()
+  const due = t + dueInMs
+  const backup = {
+    app: 'kanji-app',
+    schema: 1,
+    exportedAt: '2026-12-11T00:00:00.000Z',
+    data: {
+      cards: [
+        {
+          id: 'kanji:日',
+          itemType: 'kanji',
+          itemId: '日',
+          due,
+          fsrs: {
+            state: 1,
+            stability: 2,
+            difficulty: 5,
+            lapses: 0,
+            reps: 1,
+            due,
+            last_review: t - 600_000,
+            elapsed_days: 0,
+            scheduled_days: 0,
+          },
+          suspended: false,
+          leech: false,
+          learnedAt: t - 3_600_000,
+        },
+      ],
+      reviewLogs: [],
+      confusions: [],
+      optionShows: [],
+      definitionEdits: [],
+      settings: [],
+      excludedPairs: [],
+    },
+  }
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByTestId('message')).toHaveText('Backup imported.')
+}
+
+test('learn ahead: card due in 5 minutes starts a review session (default 10m)', async ({ page }) => {
+  await importLearnAheadBackup(page, 5 * 60_000)
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.locator('.prompt-stage')).toContainText('日')
+})
+
+test('learn ahead: card due in 12 minutes waits until the window is widened', async ({ page }) => {
+  await importLearnAheadBackup(page, 12 * 60_000)
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByTestId('due-later-today')).toHaveText(
+    /^1 due later today \(next in 1[12]m\)\.$/,
+  )
+  await page.getByRole('button', { name: 'Home' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByTestId('learn-ahead-value')).toHaveText('10')
+  await page.getByRole('button', { name: 'Increase Learn ahead (minutes)' }).click()
+  await expect(page.getByTestId('learn-ahead-value')).toHaveText('15')
+  await page.getByRole('button', { name: 'Home' }).click()
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.locator('.prompt-stage')).toContainText('日')
+})

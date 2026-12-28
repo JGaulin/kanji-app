@@ -296,6 +296,9 @@ test('option appearances: answered quiz increments denominator for shown options
 }) => {
   await importBackup(page, {
     cards: [card('kanji:日', 'kanji', '日', 1000)],
+    // Keep learn-ahead out of this test: the Again reschedule (~10m) would
+    // otherwise be pulled straight back into the session instead of finishing.
+    settings: [{ key: 'learnAheadMinutes', value: 0 }],
   })
   await page.getByRole('button', { name: /Review \(1 due\)/ }).click()
   await expect(page.locator('.prompt-stage')).toContainText('日')

@@ -78,7 +78,7 @@ describe('Everything scenario backup', () => {
     expect(shows).toHaveLength(16)
     expect(edits).toHaveLength(3)
     expect(pairs).toHaveLength(content.confusablePairs.size + 1)
-    expect(settings.length).toBe(12)
+    expect(settings.length).toBe(13)
     expect(logs.length).toBeGreaterThan(500)
 
     // Every referenced item exists in the dictionary.

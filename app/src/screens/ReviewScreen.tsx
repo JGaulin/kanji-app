@@ -50,10 +50,10 @@ interface UndoEntry {
   createdReverseCardId?: string
 }
 
-async function fetchDue(): Promise<Card[]> {
+async function fetchDue(untilMs: number = now()): Promise<Card[]> {
   return db.cards
     .where('due')
-    .belowOrEqual(now())
+    .belowOrEqual(untilMs)
     .filter(isReviewableCard)
     .sortBy('due')
 }
@@ -62,6 +62,8 @@ async function fetchDue(): Promise<Card[]> {
  * Review session (standard Anki-style due order):
  * most-overdue first; when the queue empties, newly-due cards are wrapped in
  * and the session continues until none are due or the session cap is reached.
+ * Learn-ahead widens the queue fetch by that many minutes (any card), while
+ * the finish screen's remaining count stays strictly due-now.
  */
 export function ReviewScreen({ content, settings, confusions, confusablePairs, meaningOverrides, preferredIds, onFinish, onProgress, onSuspended }: Props) {
   const [phase, setPhase] = useState<Phase>('loading')
@@ -77,12 +79,18 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
   const reviewedRef = useRef(0)
   const resultsRef = useRef<LessonResult[]>([])
   const limitRef = useRef(settings.reviewLimit)
+  const learnAheadRef = useRef(settings.learnAheadMinutes * 60_000)
+
+  useEffect(() => {
+    limitRef.current = settings.reviewLimit
+    learnAheadRef.current = settings.learnAheadMinutes * 60_000
+  }, [settings.reviewLimit, settings.learnAheadMinutes])
   const undoStackRef = useRef<UndoEntry[]>([])
   const confusionsLocalRef = useRef(confusionsLocal)
 
   useEffect(() => {
     let cancelled = false
-    fetchDue().then((due) => {
+    fetchDue(now() + learnAheadRef.current).then((due) => {
       if (cancelled) return
       queueRef.current = due
       if (due.length === 0) {
@@ -262,7 +270,7 @@ export function ReviewScreen({ content, settings, confusions, confusablePairs, m
         return
       }
       if (queueRef.current.length === 0) {
-        queueRef.current = await fetchDue()
+        queueRef.current = await fetchDue(now() + learnAheadRef.current)
       }
       const next = queueRef.current[0]
       if (!next) {

@@ -72,7 +72,7 @@ is generated from the same data.
   the end Most confused (top 10 pairs by weight, red-tinted like the detail rows;
   each row shows direction + wrong picks / appearances like `Recognize 4/6 · weight
   4` or `Recall 3/6 · weight 3` and opens the first item).
-- **Settings / backup**: audio autoplay off, auto-backup interval 72h. The fake
+- **Settings / backup**: audio autoplay off, auto-backup interval 72h, learn-ahead 10 minutes (Settings stepper). The fake
   date controls in the Dev panel make the interval due: tap **+7 days**, then
   finish a lesson or review to test the auto-backup download. Export / Import /
   Verify work as usual.

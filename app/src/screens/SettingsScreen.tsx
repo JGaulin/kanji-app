@@ -4,8 +4,12 @@ import {
   LEECH_THRESHOLD_MIN,
   REVIEW_LIMIT_MAX,
   REVIEW_LIMIT_MIN,
+  LEARN_AHEAD_MAX,
+  LEARN_AHEAD_MIN,
+  LEARN_AHEAD_STEP,
   REVIEW_LIMIT_STEP,
   clampAutoBackupHours,
+  clampLearnAhead,
   clampLeechThreshold,
   clampReviewLimit,
   type AppSettings,
@@ -134,6 +138,16 @@ export function SettingsScreen({ settings, counts, onChange, onOpenManage, onRes
           step={REVIEW_LIMIT_STEP}
           testId="review-limit-value"
           onChange={(v) => onChange('reviewLimit', clampReviewLimit(v))}
+        />
+        <StepperRow
+          label="Learn ahead (minutes)"
+          description="Show cards due within this many minutes early in reviews (0 = off)"
+          value={settings.learnAheadMinutes}
+          min={LEARN_AHEAD_MIN}
+          max={LEARN_AHEAD_MAX}
+          step={LEARN_AHEAD_STEP}
+          testId="learn-ahead-value"
+          onChange={(v) => onChange('learnAheadMinutes', clampLearnAhead(v))}
         />
         <StepperRow
           label="Leech threshold"
