@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../db/db'
-import { dueForecast, heatmapWeeks, reviewHistory, statusBreakdown, summarizeActivity, summarizeCards } from './stats'
+import type { Level } from '../content/types'
+import { dueForecast, heatmapWeeks, newHistory, newHistoryDays, reviewHistory, statusBreakdown, summarizeActivity, summarizeCards } from './stats'
 
 const card = (over: Partial<Card>): Card => ({
   id: 'kanji:日', itemType: 'kanji', itemId: '日', due: 0,
@@ -121,4 +122,43 @@ describe('placeholder exclusion (summarizeCards)', () => {
     expect(s).toEqual({ kanjiKnown: 0, kanjiLearning: 0, wordsKnown: 0, wordsLearning: 0 })
   })
 })
+})
+
+describe('newHistory', () => {
+  const t = new Date(2026, 11, 11, 12).getTime() // Fri Dec 11 2026 local noon
+  const levels = new Map<string, Level>([
+    ['kanji:日', 'n5'],
+    ['word:1', 'n5'],
+    ['word:2', 'n4'],
+    ['kanji:月', 'n3'],
+  ])
+  const levelOf = (id: string) => levels.get(id)
+  it('buckets forward introductions by day and level, excluding reverse/placeholders', () => {
+    const h = newHistory(
+      [
+        card({ id: 'kanji:日', learnedAt: t }),
+        card({ id: 'word:2', itemType: 'word', itemId: '2', learnedAt: t }),
+        card({ id: 'word:1', itemType: 'word', itemId: '1', learnedAt: t - 86_400_000 }),
+        card({ id: 'kanji:日#reverse', direction: 'reverse', learnedAt: t }),
+        card({ id: 'kanji:水', itemId: '水', fsrs: null, learnedAt: 0, suspended: true }),
+        card({ id: 'kanji:月', itemId: '月', learnedAt: t - 5 * 86_400_000 }),
+      ],
+      t,
+      3,
+      levelOf,
+    )
+    expect(h).toEqual([
+      { counts: { n5: 0, n4: 0, n3: 0, n2: 0, n1: 0 }, total: 0 },
+      { counts: { n5: 1, n4: 0, n3: 0, n2: 0, n1: 0 }, total: 1 },
+      { counts: { n5: 1, n4: 1, n3: 0, n2: 0, n1: 0 }, total: 2 },
+    ])
+  })
+  it('spans from the earliest forward introduction, clamped 30..1095', () => {
+    expect(newHistoryDays([], t)).toBe(30)
+    expect(newHistoryDays([card({ learnedAt: t - 10 * 86_400_000 })], t)).toBe(30)
+    expect(newHistoryDays([card({ learnedAt: t - 40 * 86_400_000 })], t)).toBe(41)
+    expect(
+      newHistoryDays([card({ id: 'kanji:日#reverse', direction: 'reverse', learnedAt: t - 900 * 86_400_000 })], t),
+    ).toBe(30)
+  })
 })

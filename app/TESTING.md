@@ -65,7 +65,10 @@ is generated from the same data.
   while 開ける has 4 lapses (below the threshold 5); Excluded pairs has 1,598
   (1 manual: 上手 × 下手). Per-card actions show a Recall/Recognize tag.
 - **Stats**: heatmap, status pie, known-by-level (Recall cards ignored), forecast
-  (30d/1y/All, including fresh Recall cards), review history (30d/1y/All), and at
+  (30d/1y/All, including fresh Recall cards), review history (30d/1y/All answers
+  per day), new history (30d/1y/All new items per day, stacked by JLPT level —
+  in the scenario the mass-seeded N5 items appear as one tall N5 bar in the
+  All range), and at
   the end Most confused (top 10 pairs by weight, red-tinted like the detail rows;
   each row shows direction + wrong picks / appearances like `Recognize 4/6 · weight
   4` or `Recall 3/6 · weight 3` and opens the first item).

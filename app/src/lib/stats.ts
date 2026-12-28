@@ -1,4 +1,5 @@
 import type { Card } from '../db/db'
+import type { Level } from '../content/types'
 import { cardDirection, isReviewableCard } from './cards'
 
 export interface ProgressStats {
@@ -192,6 +193,64 @@ export function reviewHistory(
     out.push(counts.get(dateKeyOf(d)) ?? 0)
   }
   return out
+}
+
+export interface NewHistoryDay {
+  counts: Record<Level, number>
+  total: number
+}
+
+function emptyNewDay(): NewHistoryDay {
+  return { counts: { n5: 0, n4: 0, n3: 0, n2: 0, n1: 0 }, total: 0 }
+}
+
+/**
+ * New items introduced per day over the last `days` days, split by JLPT level.
+ * Derived from forward cards' `learnedAt` (reverse cards and never-introduced
+ * placeholders are excluded). Note the initial mark-known seeding stamps many
+ * cards with the same `learnedAt`, which appears as one large historical bar.
+ */
+export function newHistory(
+  cards: Iterable<Card>,
+  nowMs: number,
+  days: number,
+  levelOf: (itemId: string) => Level | undefined,
+): NewHistoryDay[] {
+  const byDay = new Map<string, NewHistoryDay>()
+  for (const c of cards) {
+    if (cardDirection(c.id) === 'reverse') continue
+    if (c.learnedAt <= 0) continue
+    const level = levelOf(c.id)
+    if (!level) continue
+    const key = dateKeyOf(new Date(c.learnedAt))
+    let day = byDay.get(key)
+    if (!day) {
+      day = emptyNewDay()
+      byDay.set(key, day)
+    }
+    day.counts[level]++
+    day.total++
+  }
+  const today = new Date(nowMs)
+  today.setHours(0, 0, 0, 0)
+  const out: NewHistoryDay[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * DAY_MS)
+    out.push(byDay.get(dateKeyOf(d)) ?? emptyNewDay())
+  }
+  return out
+}
+
+/** Days spanned by new-item history (for the "All" range), clamped 30..1095. */
+export function newHistoryDays(cards: Iterable<Card>, nowMs: number): number {
+  let first: number | null = null
+  for (const c of cards) {
+    if (cardDirection(c.id) === 'reverse' || c.learnedAt <= 0) continue
+    if (first == null || c.learnedAt < first) first = c.learnedAt
+  }
+  if (first == null) return 30
+  const days = Math.floor((nowMs - first) / DAY_MS) + 1
+  return Math.min(1095, Math.max(30, days))
 }
 
 export function summarizeCards(cards: Iterable<Card>): ProgressStats {

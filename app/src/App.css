@@ -76,6 +76,9 @@ h2 { font-size: 17px; margin: 0 0 6px; }
   overflow: hidden; display: flex;
 }
 .forecast-bar { display: block; height: 100%; background: var(--lvl, var(--accent)); border-radius: 99px; }
+.new-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.new-stack { display: flex; flex-direction: column; width: 100%; border-radius: 4px; overflow: hidden; }
+.new-segment { display: block; width: 100%; background: var(--lvl, var(--accent)); }
 .gear-button {
   background: transparent; color: inherit; margin: 0; padding: 8px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;

@@ -10,6 +10,8 @@ import {
   heatmapWeeks,
   historyDays,
   maxDueDays,
+  newHistory,
+  newHistoryDays,
   reviewHistory,
   statusBreakdown,
   summarizeActivity,
@@ -89,6 +91,18 @@ export function StatsScreen({
   }, [logs, historyRange])
   const history = useMemo(() => reviewHistory(logs, now(), histDays), [logs, histDays])
   const maxHistory = Math.max(1, ...history)
+  const [newRange, setNewRange] = useState<'30' | '365' | 'all'>('30')
+  const newSpan = useMemo(
+    () => (newRange === '30' ? 30 : newRange === '365' ? 365 : newHistoryDays(cards, now())),
+    [cards, newRange],
+  )
+  const newHist = useMemo(
+    () => newHistory(cards, now(), newSpan, (id) => levelOf(content, id)),
+    [cards, content, newSpan],
+  )
+  const maxNew = Math.max(1, ...newHist.map((d) => d.total))
+  const [selectedNewDay, setSelectedNewDay] = useState<number | null>(null)
+  const selectedNewIdx = Math.min(selectedNewDay ?? newHist.length - 1, newHist.length - 1)
   const fmtDate = (offsetDays: number) =>
     new Date(now() + offsetDays * 86_400_000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
   const activity = useMemo(() => summarizeActivity(cards, logs, now()), [cards, logs])
@@ -241,6 +255,94 @@ export function StatsScreen({
           <span>Today</span>
         </div>
         <p className="muted small">{history.reduce((a, b) => a + b, 0)} answers in this range</p>
+      </section>
+
+      <section className="card">
+        <h2>New history</h2>
+        <div className="segmented">
+          {(
+            [
+              ['30', '30d'],
+              ['365', '1y'],
+              ['all', 'All'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              className={newRange === value ? 'seg active' : 'seg'}
+              data-testid={`new-history-range-${value}`}
+              onClick={() => {
+                setNewRange(value)
+                setSelectedNewDay(null)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="new-legend" aria-label="JLPT level colours">
+          {LEVELS.map((lv) => (
+            <span key={lv} className={`lvl-badge lvl-${lv}`}>
+              {lv.toUpperCase()}
+            </span>
+          ))}
+        </div>
+        <div
+          className="forecast-chart"
+          data-testid="new-history"
+          style={{ gap: newSpan > 60 ? 0 : 2 }}
+          role="img"
+          aria-label="New items per day chart, colour-coded by JLPT level"
+        >
+          {newHist.map((day, i) => {
+            const dateLabel = fmtDate(-(newSpan - 1) + i)
+            const breakdown = LEVELS.filter((lv) => day.counts[lv] > 0)
+              .map((lv) => `${lv.toUpperCase()} ${day.counts[lv]}`)
+              .join(' · ')
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`forecast-col new-history-col${i === selectedNewIdx ? ' selected' : ''}`}
+                title={day.total > 0 ? `${dateLabel}: ${day.total} new (${breakdown})` : undefined}
+                aria-label={`${dateLabel}: ${day.total} new${breakdown ? ` (${breakdown})` : ''}`}
+                onClick={() => setSelectedNewDay(i)}
+              >
+                {day.total > 0 && (
+                  <span
+                    className="new-stack"
+                    style={{ height: `${Math.max(4, Math.round((day.total / maxNew) * 100))}%` }}
+                  >
+                    {[...LEVELS].reverse().map(
+                      (lv) =>
+                        day.counts[lv] > 0 && (
+                          <span
+                            key={lv}
+                            className={`new-segment lvl-${lv}`}
+                            style={{ height: `${(day.counts[lv] / day.total) * 100}%` }}
+                          />
+                        ),
+                    )}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <div className="forecast-axis">
+          <span>{fmtDate(-(newSpan - 1))}</span>
+          <span>Today</span>
+        </div>
+        <p className="muted small" data-testid="new-history-detail">
+          {(() => {
+            const day = newHist[selectedNewIdx] ?? { total: 0, counts: { n5: 0, n4: 0, n3: 0, n2: 0, n1: 0 } }
+            const breakdown = LEVELS.filter((lv) => day.counts[lv] > 0)
+              .map((lv) => `${lv.toUpperCase()} ${day.counts[lv]}`)
+              .join(' · ')
+            const inRange = newHist.reduce((sum, d) => sum + d.total, 0)
+            return `${fmtDate(-(newSpan - 1) + selectedNewIdx)}: ${day.total} new${breakdown ? ` (${breakdown})` : ''} · ${inRange} in this range — tap a bar for its day`
+          })()}
+        </p>
       </section>
 
       <section className="card">

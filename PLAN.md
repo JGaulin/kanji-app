@@ -498,6 +498,28 @@ public hosting **only once**, when the app is done.
   change; ~+1–2MB content). User decided not needed for 1.0.
 - **Kanji decomposition**: components with meanings on detail pages (not teach).
   Deferred — user agreed to skip for now.
+- **Infinite Mode** (future, discussed 2026-12-28, on hold): reviews without the
+  session cap; when nothing is due, introduce the next new batch (teach-then-quiz
+  vs quiz-only undecided, batch size undecided), then return to reviews as they
+  come due. Prototype as a separate mode so normal Review/Lesson flows are
+  untouched; needs an exit/progress affordance and suppression of per-batch
+  auto-backup prompts.
+- **Learn ahead** (future, discussed 2026-12-28): Anki-style setting (proposed
+  default 10 min, adjustable) that pulls cards due within the next few minutes
+  into the session rather than making the user wait. In this app that mainly
+  affects FSRS learning-step cards (Again +1m, Good +10m from new).
+- **Day-synced due dates** (future, discussed 2026-12-28): intervals of ≥1 day
+  currently preserve the review's time of day, so an afternoon lesson creates
+  afternoon reviews tomorrow. Anki-style alternative: ≥1-day intervals become
+  due at the start of the due day (time-of-day ignored), with a guard against
+  reviewing far too early (e.g. late-evening review due at midnight an hour
+  later). Early review should not hurt retention — retrievability is higher
+  than the target at the original interval; the cost is slightly more reviews.
+- **Desired-retention control** (future, discussed 2026-12-28): the scheduler
+  already defaults to 90% desired retention (ts-fsrs default, weights untrained).
+  Possible later steps: expose a slider, show actual mature-card retention vs
+  target, then optionally auto-nudge desired retention in small bounded steps.
+  Full FSRS weight training is out of scope unless review logs are enriched.
 - **Full stats beyond the slim Statistics page** (heatmap, status pie,
   per-level known, due forecast, retention shipped): trends/charts over time
   only if wanted later.

@@ -52,6 +52,15 @@ test('statistics page: heatmap, status pie, per-level counts', async ({ page }) 
   await page.getByTestId('forecast-chart').locator('.forecast-col').first().click()
   await expect(page.getByTestId('forecast-detail')).toContainText('due now')
   await expect(page.getByTestId('history-chart').locator('.forecast-col')).toHaveCount(30)
+  // New history: the initial N5 seeding stamps 390 cards 30 days ago, so the
+  // All range (31 days) shows one full-height N5 segment; today shows 0 new.
+  await expect(page.getByTestId('new-history').locator('.new-history-col')).toHaveCount(30)
+  await page.getByTestId('new-history-range-all').click()
+  await expect(page.getByTestId('new-history').locator('.new-history-col')).toHaveCount(31)
+  await expect(page.getByTestId('new-history').locator('.new-segment.lvl-n5')).toHaveCount(1)
+  await expect(page.getByTestId('new-history-detail')).toContainText('0 new')
+  await page.getByTestId('new-history').locator('.new-history-col').filter({ has: page.locator('.new-segment') }).first().click()
+  await expect(page.getByTestId('new-history-detail')).toContainText('390 new (N5 390)')
 })
 
 test('misclick undo: wrong pick can be undone before answering', async ({ page }) => {
